@@ -1,0 +1,9 @@
+{
+  "appId": "com.theo.me",
+  "appName": "Me",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "ios": {
+    "contentInset": "always"
+  }
+}

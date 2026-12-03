@@ -1,0 +1,90 @@
+# Compile l'app iPhone « Me » sur un Mac de GitHub (gratuit) et publie Me.ipa (non signée).
+# Sideloadly la signe ensuite avec ton Apple ID gratuit et l'installe sur l'iPhone (valable 7 jours).
+name: iOS · Me.ipa
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Dépendances
+        run: npm ci
+
+      - name: Copier l'app web dans le projet iOS (+ CocoaPods)
+        run: npx cap sync ios
+
+      - name: Versions
+        run: |
+          xcodebuild -version
+          pod --version
+
+      - name: Compiler (sans signature)
+        working-directory: ios/App
+        run: |
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            build > xcodebuild.log 2>&1 || { grep -E "error:|\*\* BUILD FAILED" xcodebuild.log | head -40; tail -80 xcodebuild.log; exit 1; }
+          tail -3 xcodebuild.log
+
+      - name: Fabriquer Me.ipa
+        working-directory: ios/App
+        run: |
+          APP=build/Build/Products/Release-iphoneos/App.app
+          test -d "$APP"
+          test -f "$APP/public/index.html"
+          rm -rf Payload && mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry "$GITHUB_WORKSPACE/Me.ipa" Payload
+          ls -lh "$GITHUB_WORKSPACE/Me.ipa"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Me-ipa-${{ github.run_number }}
+          path: Me.ipa
+          retention-days: 30
+
+      - name: Publier la release (lien de téléchargement stable)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-${{ github.run_number }}" Me.ipa \
+            --target "${{ github.sha }}" \
+            --title "Me · build ${{ github.run_number }}" \
+            --notes "App iPhone non signée. À installer avec Sideloadly (voir le README). Commit ${{ github.sha }}."
+
+      - name: Journal de compilation (en cas d'échec)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log
+          path: ios/App/xcodebuild.log
+          if-no-files-found: ignore

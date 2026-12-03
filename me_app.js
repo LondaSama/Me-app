@@ -10,6 +10,13 @@ Object.assign(IC,{
 });
 function svg(n,s,c){const g=IC[n]||IC.caret;return '<svg viewBox="0 0 '+g.w+' '+g.h+'" width="'+s+'" height="'+s+'" style="display:block'+(c?';color:'+c:'')+'" aria-hidden="true">'+g.b+'</svg>'}
 
+/* ---------- pont natif (Capacitor, app iPhone) ---------- */
+const CAP=window.Capacitor||null;
+const isNative=!!(CAP&&((typeof CAP.isNativePlatform==='function'&&CAP.isNativePlatform())||(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.bridge)));
+const P=(CAP&&CAP.Plugins)||{};
+function nat(plugin,method,opts){try{const p=P[plugin];if(!isNative||!p||typeof p[method]!=='function')return Promise.resolve(null);return Promise.resolve(p[method](opts||{})).catch(()=>null);}catch(e){return Promise.resolve(null)}}
+function hap(k){if(!isNative)return;if(k==='success'||k==='warning'||k==='error')nat('Haptics','notification',{type:k.toUpperCase()});else nat('Haptics','impact',{style:(k||'light').toUpperCase()});}
+
 /* ---------- state ---------- */
 const THEMES={encre:{bg:'#0A0A0B',card:'#151518',card2:'#1C1C20',hair:'rgba(255,255,255,.07)',ink:'#F5F4F2',mut:'#86868C',mut2:'#605F66',track:'rgba(255,255,255,.1)',bar:'#3A3A40'},ardoise:{bg:'#0E1016',card:'#171A22',card2:'#1E222C',hair:'rgba(255,255,255,.07)',ink:'#EEF1F6',mut:'#828A99',mut2:'#5A6170',track:'rgba(255,255,255,.1)',bar:'#363B47'},chaude:{bg:'#120E0B',card:'#1C1713',card2:'#241D17',hair:'rgba(255,255,255,.07)',ink:'#F4EFEA',mut:'#94887C',mut2:'#6A6054',track:'rgba(255,255,255,.1)',bar:'#3E372F'},foret:{bg:'#0A100D',card:'#141B17',card2:'#1B241E',hair:'rgba(255,255,255,.07)',ink:'#EDF3EF',mut:'#7E9089',mut2:'#586860',track:'rgba(255,255,255,.1)',bar:'#2F3A34'},clair:{bg:'#FFFFFF',card:'#FFFFFF',card2:'#F1F4F8',hair:'rgba(16,22,38,.10)',ink:'#0E1116',mut:'#6A7280',mut2:'#AAB0BA',track:'rgba(16,22,38,.10)',bar:'#CBD2DB'}};
 const THEME_LABEL={encre:'Encre',ardoise:'Ardoise',chaude:'Chaude',foret:'Forêt',clair:'Clair'};
@@ -33,8 +40,9 @@ function seed(){return{
   {id:uid(),client:'SOCAS',title:'Montage vidéo promo',block:'15:00',done:false},
   {id:uid(),client:null,title:'Lecture 20 min',block:'13:00',done:false}
  ],
- focus:{todayMin:0,sessions:0,week:[48,70,36,92,60,22,44]},
+ focus:{todayMin:0,sessions:0,log:{}},
  reading:{todayMin:0,goalMin:20},
+ read:{size:19,font:'serif',theme:'auto'},readPos:{},
  ideas:[
   {id:uid(),kind:'reel',title:'Transition produit au poignet',sub:'Perfect Lady · à reproduire',url:''},
   {id:uid(),kind:'note',title:'Hook interviews ferraille',sub:'Fabrimetal',url:''},
@@ -53,11 +61,16 @@ function seed(){return{
  parking:[],
  textSize:17
 }}
-function todayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function dayKey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function todayKey(){return dayKey(new Date())}
 let S;
 function load(){try{const r=localStorage.getItem('me-state');if(r){S=JSON.parse(r);if(!S||S.v!==1)S=seed();}else S=seed();}catch(e){S=seed();}
- // daily reset of day counters
- if(S.lastDay!==todayKey()){S.focus.todayMin=0;S.focus.sessions=0;S.reading.todayMin=0;S.lastDay=todayKey();save();}}
+ // migrations douces (anciennes données conservées)
+ S.focus=S.focus||{todayMin:0,sessions:0};S.focus.log=S.focus.log||{};S.reading=S.reading||{todayMin:0,goalMin:20};
+ S.read=Object.assign({size:19,font:'serif',theme:'auto'},S.read||{});S.readPos=S.readPos||{};S.parking=S.parking||[];S.concepts=S.concepts||[];
+ rollDay();}
+// remise à zéro des compteurs du jour (au lancement ET au retour dans l'app)
+function rollDay(){if(S.lastDay!==todayKey()){S.focus.todayMin=0;S.focus.sessions=0;S.reading.todayMin=0;S.lastDay=todayKey();save();return true}return false}
 function save(){try{localStorage.setItem('me-state',JSON.stringify(S))}catch(e){}}
 
 /* ---------- helpers ---------- */
@@ -73,6 +86,13 @@ function dateLine(){const d=new Date();const D=['dimanche','lundi','mardi','merc
 /* ---------- derived ---------- */
 function dayProgress(){const t=S.tasks,done=t.filter(x=>x.done).length;const pct=t.length?Math.round(done/t.length*100):0;return{done,total:t.length,pct}}
 function focusHM(){const m=S.focus.todayMin;if(m<60)return{v:m,u:' min'};const h=Math.floor(m/60),mm=m%60;return{v:h+(mm?':'+String(mm).padStart(2,'0'):' h'),u:''}}
+// vrai suivi : minutes de focus par jour (S.focus.log), semaine du lundi au dimanche
+function weekMins(){const log=S.focus.log||{},t=new Date(),off=(t.getDay()+6)%7;return Array.from({length:7},(_,i)=>log[dayKey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-off+i))]||0)}
+function todayIdx(){return(new Date().getDay()+6)%7}
+function barH(v,arr){const mx=Math.max(60,...arr);return v>0?Math.max(8,Math.round(v/mx*100)):0}
+function streakDays(){const log=S.focus.log||{};const d=new Date();if(!(log[dayKey(d)]>0))d.setDate(d.getDate()-1);let n=0;while(log[dayKey(d)]>0&&n<3650){n++;d.setDate(d.getDate()-1)}return n}
+function spark(){const w=weekMins(),ti=todayIdx();return w.map((v,i)=>'<i class="'+(i===ti?'a':'')+'" style="height:'+Math.max(12,barH(v,w))+'%"></i>').join('')}
+function fmtDate(d){return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+' à '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
 
 /* ---------- gauge ---------- */
 function gauge(pct,size,label){const r=52,c=2*Math.PI*r,dash=Math.max(0,Math.min(100,pct))/100*c;return '<div class="gauge" style="width:'+size+'px;height:'+size+'px"><svg width="'+size+'" height="'+size+'" viewBox="0 0 118 118" fill="none"><circle cx="59" cy="59" r="52" stroke="var(--track)" stroke-width="9"/><circle cx="59" cy="59" r="52" stroke="var(--acc)" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+dash.toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 59 59)"/></svg><div class="pct"><b>'+pct+'%</b><span>'+label+'</span></div></div>'}
@@ -83,16 +103,18 @@ function render(){renderJour();renderClients();renderFocus();renderIdees();rende
 function renderTabs(){const tabs=[['jour','home','Jour'],['clients','clients','Clients'],['focus','focus','Focus'],['idees','idees','Idées'],['moi','moi','Moi']];
  document.getElementById('tabs').innerHTML=tabs.map(t=>'<button class="tab" data-act="go:'+t[0]+'" data-tab="'+t[0]+'"><span class="ib">'+svg(t[1],27)+'</span>'+t[2]+'</button>').join('');
  syncTabs();}
-function syncTabs(){const cur=document.querySelector('.screen.on').dataset.s;const map={biblio:'jour',lecteur:'jour',install:'moi'};const active=map[cur]||cur;document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.tab===active));}
+function syncTabs(){const cur=document.querySelector('.screen.on').dataset.s;const map={biblio:'jour',install:'moi'};const active=map[cur]||cur;document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.tab===active));}
 
 function renderJour(){const p=S.profile,dp=dayProgress(),fh=focusHM();const rest=dp.total-dp.done;
  const prio=S.clients.find(c=>c.priority)||S.clients[0];
  const prioTask=S.tasks.find(t=>!t.done)||S.tasks[0];
- const wk=S.focus.week.map((v,i)=>'<i class="'+(i===3?'a':'')+'" style="height:'+Math.max(12,v)+'%"></i>').join('');
+ const wk=spark();
  const rbook=S.books.find(b=>b.status==='reading');
+ const ed=expiryDays();
  document.getElementById('sc-jour').innerHTML=
  '<div class="hd rise" style="animation-delay:.02s"><div><div class="ov">'+dateLine()+'</div><div class="hi">Bonjour, '+esc(p.name)+'</div></div>'+
- '<div class="streak">'+svg('fire',18)+S.streak+'</div><div class="ava">'+initial(p.name)+'</div></div>'+
+ '<div class="streak">'+svg('fire',18)+streakDays()+'</div><div class="ava">'+initial(p.name)+'</div></div>'+
+ (isNative&&ed!==null&&ed<=2?'<button class="expb rise" data-act="go:install" style="animation-delay:.05s">'+svg('bell',18)+'<span>Me expire '+(ed<=0?'aujourd\'hui':ed===1?'demain':'dans '+ed+' jours')+' — re-signe-la avec Sideloadly</span>'+svg('caret',16)+'</button>':'')+
  '<button class="hero rise" data-act="sheet:jour" style="animation-delay:.08s"><div class="hglow"></div><div class="l"><div class="t">TA JOURNÉE</div><div class="big">'+dp.done+'<em>/'+dp.total+'</em></div><div class="s">'+(rest>0?('blocs faits — il te reste '+rest+' bloc'+(rest>1?'s':'')+'.'):'tout est fait, bravo.')+'</div></div>'+gauge(dp.pct,118,'FAIT')+'</button>'+
  '<div class="ov2 rise" style="animation-delay:.12s">MAINTENANT</div>'+
  '<div class="bento rise" style="animation-delay:.16s">'+
@@ -118,7 +140,7 @@ function renderClients(){const feat=S.clients.find(c=>c.priority)||S.clients[0];
  '<button class="clientC" data-act="addclient"><div class="ci" style="background:#2A2A30">+</div><div class="cn">Ajouter</div><div class="ct">Nouveau client</div></button></div>';
 }
 
-function renderFocus(){const fh=focusHM();const wk=S.focus.week.map((v,i)=>'<i class="'+(i===3?'a':'')+'" style="height:'+Math.max(12,v)+'%"></i>').join('');
+function renderFocus(){const fh=focusHM();const wk=spark();
  const open=S.parking.filter(p=>!p.done).length;
  document.getElementById('sc-focus').innerHTML=
  '<div class="tt rise" style="animation-delay:.02s"><div><div class="ov">CONCENTRATION</div><h1>Focus</h1></div><span class="tpill">'+S.focus.sessions+' session'+(S.focus.sessions!==1?'s':'')+'</span></div>'+
@@ -126,7 +148,7 @@ function renderFocus(){const fh=focusHM();const wk=S.focus.week.map((v,i)=>'<i c
  '<button class="decomp rise" data-act="decompose" style="animation-delay:.12s"><span class="di">'+svg('magic',24)+'</span><span class="dt"><b>Pas clair ? Décompose-la</b><span>Des étapes intelligentes et un suivi</span></span><span style="color:var(--acc)">'+svg('caret',18)+'</span></button>'+
  '<div class="bento rise" style="animation-delay:.16s;grid-template-columns:1fr 1fr">'+
   '<button class="sm" data-act="sheet:focus"><span class="cnr">'+svg('caret',16)+'</span><span class="ic" style="color:var(--acc)">'+svg('clock',30)+'</span><div class="v">'+fh.v+fh.u+'</div><div class="l">focus aujourd\'hui</div><div class="spark">'+wk+'</div></button>'+
-  '<button class="sm" data-act="sheet:bilan"><span class="ic" style="color:var(--gold)">'+svg('fire',30)+'</span><div class="v">'+S.streak+' jours</div><div class="l">série de focus</div><div style="height:22px"></div></button>'+
+  '<button class="sm" data-act="sheet:bilan"><span class="ic" style="color:var(--gold)">'+svg('fire',30)+'</span><div class="v">'+streakDays()+' j</div><div class="l">série de focus</div><div style="height:22px"></div></button>'+
  '</div>'+
  '<button class="park rise" data-act="park" style="animation-delay:.2s;width:100%"><span class="pi">'+svg('bolt',22,'var(--acc)')+'</span><div style="flex:1"><div style="font-size:13.5px;font-weight:600">Parking à distractions'+(open?' · '+open:'')+'</div><div style="font-size:12.5px;color:var(--mut);margin-top:3px;line-height:1.35">Une idée t\'interrompt ? Note-la, tu y reviens après.</div></div><span style="width:40px;height:40px;border-radius:11px;background:var(--card2);display:flex;align-items:center;justify-content:center;flex:none">'+svg('add',20)+'</span></button>';
 }
@@ -137,7 +159,8 @@ function renderIdees(){const filters=[['tout','Tout'],['reel','Reels'],['note','
  let items=S.ideas.slice();if(ideaFilter!=='tout')items=items.filter(i=>i.kind===ideaFilter);
  const cards=items.map((i,idx)=>{const k=IDEA_KIND[i.kind]||IDEA_KIND.note;
   if(idx===0&&i.kind==='reel')return '<div class="ideaBig"><div class="et">REEL · RÉFÉRENCE</div><h4>'+esc(i.title)+'</h4><div class="cl">'+esc(i.sub)+'</div>'+(i.url?'<a class="pl" href="'+esc(i.url)+'" target="_blank" rel="noopener">'+svg('playf',24)+'</a>':'<span class="pl">'+svg('playf',24)+'</span>')+'</div>';
-  return '<div class="sm"><span class="ic" style="color:'+k[1]+'">'+svg(k[0],28)+'</span><div class="v" style="font-size:16px;letter-spacing:-.01em;line-height:1.15">'+esc(i.title)+'</div><div class="l">'+k[2]+(i.sub?' · '+esc(i.sub):'')+'</div></div>'}).join('');
+  const act=i.kind==='read'?'readidea:'+i.id:(i.url?'openurl:'+i.id:'');const tag=act?'button':'div';
+  return '<'+tag+' class="sm"'+(act?' data-act="'+act+'"':'')+'>'+(i.kind==='read'?'<span class="cnr">'+svg(i.done?'check':'caret',16)+'</span>':'')+'<span class="ic" style="color:'+k[1]+'">'+svg(k[0],28)+'</span><div class="v" style="font-size:16px;letter-spacing:-.01em;line-height:1.15">'+esc(i.title)+'</div><div class="l">'+(i.kind==='read'&&i.done?'Lu':k[2])+(i.sub?' · '+esc(i.sub):'')+'</div></'+tag+'>'}).join('');
  document.getElementById('sc-idees').innerHTML=
  '<div class="tt rise" style="animation-delay:.02s"><div><div class="ov">INSPIRATION & CONTENUS</div><h1>Idées</h1></div><span class="tpill">'+S.ideas.length+'</span></div>'+
  '<button class="decomp rise" data-act="idea-add" style="animation-delay:.06s;background:var(--card);box-shadow:inset 0 0 0 1px var(--hair)"><span class="di" style="background:var(--card2);color:var(--ink)">'+svg('add',24)+'</span><span class="dt"><b>Colle un lien ou écris une idée</b><span>Un Reel, une note, un plan de tournage…</span></span></button>'+
@@ -145,16 +168,15 @@ function renderIdees(){const filters=[['tout','Tout'],['reel','Reels'],['note','
  (items.length?'<div class="bento rise" style="animation-delay:.14s">'+cards+'</div>':'<div class="empty">Rien ici pour l’instant. Colle un lien ou écris une idée.</div>');
 }
 
-function renderMoi(){const p=S.profile;const weekFocus=S.focus.week.reduce((a,b)=>a+ (b>0?1:0),0);
+function renderMoi(){const p=S.profile;const ed=expiryDays();
  const sw=Object.keys(THEMES).map(k=>'<div class="swo"><button class="sw'+(S.theme===k?' on':'')+'" data-act="theme:'+k+'" style="background:'+THEMES[k].bg+'"></button><span>'+THEME_LABEL[k]+'</span></div>').join('');
- const totalFocus=S.focus.week.reduce((a,b)=>a+b,0);
  document.getElementById('sc-moi').innerHTML=
  '<div class="tt rise" style="animation-delay:.02s"><div><div class="ov">TON PROFIL</div><h1>Moi</h1></div></div>'+
  '<button class="pcard rise" data-act="editprofile" style="animation-delay:.06s;width:100%"><span class="pa">'+initial(p.name)+'</span><div style="flex:1"><div style="font-size:17px;font-weight:600">'+esc(p.name)+'</div><div style="font-size:13px;color:var(--mut);margin-top:2px">'+esc(p.city)+' · '+esc(p.role)+'</div></div><span style="color:var(--mut2)">'+svg('edit',18)+'</span></button>'+
  '<button class="hero rise" data-act="sheet:bilan" style="animation-delay:.1s;padding:18px"><div class="hglow"></div><div class="l"><div class="t" style="color:var(--acc)">CE QUE JE VEUX CHANGER</div><div style="font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.16;margin-top:10px">'+esc(p.goal)+'</div><div style="font-size:12.5px;color:var(--mut);margin-top:10px;display:flex;align-items:center;gap:3px">Voir mon bilan '+svg('caret',14)+'</div></div></button>'+
  '<div class="bento rise" style="animation-delay:.14s">'+
   '<div class="sm"><span class="ic" style="color:var(--acc)">'+svg('clock',30)+'</span><div class="v">'+S.focus.sessions+'</div><div class="l">focus aujourd\'hui</div></div>'+
-  '<div class="sm"><span class="ic" style="color:var(--gold)">'+svg('fire',30)+'</span><div class="v">'+S.streak+' jours</div><div class="l">série de focus</div></div>'+
+  '<div class="sm"><span class="ic" style="color:var(--gold)">'+svg('fire',30)+'</span><div class="v">'+streakDays()+' j</div><div class="l">série de focus</div></div>'+
  '</div>'+
  '<div class="ov2 rise" style="animation-delay:.18s">RÉGLAGES</div>'+
  '<div class="setcard rise" style="animation-delay:.2s"><div class="setlabel">COULEUR DU FOND</div><div class="swrow">'+sw+'</div></div>'+
@@ -162,7 +184,7 @@ function renderMoi(){const p=S.profile;const weekFocus=S.focus.week.reduce((a,b)
   '<button class="setrow" data-act="editmorning"><span class="si">'+svg('bell',20)+'</span><span class="sl">Rappel du matin</span><span class="sv">'+esc(p.morning)+'</span><span style="color:var(--mut2)">'+svg('caret',16)+'</span></button>'+
   '<button class="setrow" data-act="editfocus"><span class="si">'+svg('clock',20)+'</span><span class="sl">Durée du focus</span><span class="sv">'+p.focusMin+' min</span><span style="color:var(--mut2)">'+svg('caret',16)+'</span></button>'+
   '<button class="setrow" data-act="notif"><span class="si">'+svg('bell',20)+'</span><span class="sl">Notifications</span><span class="sv">'+(S.notif?'Activées':'Activer')+'</span><span style="color:var(--mut2)">'+svg('caret',16)+'</span></button>'+
-  '<button class="setrow" data-act="go:install"><span class="si">'+svg('share',20)+'</span><span class="sl">Installer sur l\'iPhone</span><span class="sv"></span><span style="color:var(--mut2)">'+svg('caret',16)+'</span></button>'+
+  '<button class="setrow" data-act="go:install"><span class="si">'+svg(isNative?'check':'share',20)+'</span><span class="sl">'+(isNative?'Ton app iPhone':'Installer sur l\'iPhone')+'</span><span class="sv">'+(isNative&&ed!==null?(ed>0?'J-'+ed:'expire'):'')+'</span><span style="color:var(--mut2)">'+svg('caret',16)+'</span></button>'+
  '</div>'+
  '<div class="empty" style="padding:12px 6px 30px">Me · tes données restent sur cet appareil.</div>';
 }
@@ -173,27 +195,182 @@ function renderBiblio(){const reading=S.books.filter(b=>b.status==='reading');co
  '<button class="backb" data-act="go:jour">'+'<span style="transform:scaleX(-1);display:flex">'+svg('caret',18)+'</span>Retour</button>'+
  '<div class="tt" style="margin-top:2px"><div><div class="ov">MA BIBLIOTHÈQUE</div><h1>Lecture</h1></div><span class="tpill">'+S.books.length+' livres</span></div>'+
  (resume?'<button class="resume" data-act="reader:'+resume.id+'"><span class="rc" style="background:'+resume.color+'">'+initial(resume.title)+'</span><div style="flex:1"><div style="font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--mut)">REPRENDRE</div><div style="font-size:16px;font-weight:600;margin-top:4px">'+esc(resume.title)+'</div><div style="font-size:12.5px;color:var(--mut);margin-top:4px">Page '+resume.page+' / '+resume.pages+' · '+Math.max(0,S.reading.goalMin-S.reading.todayMin)+' min pour ton objectif</div></div><span style="width:44px;height:44px;border-radius:50%;background:var(--acc);color:#160A05;display:flex;align-items:center;justify-content:center;flex:none">'+svg('playf',20)+'</span></button>':'')+
- '<div class="bgrid">'+bks+'<button class="bk" data-act="importbook"><span class="import">'+svg('add',26)+'<span style="font-size:12.5px;font-weight:600">Importer un PDF</span></span></button></div>';
+ '<div class="bgrid">'+bks+'<button class="bk" data-act="importbook"><span class="import">'+svg('add',26)+'<span style="font-size:12.5px;font-weight:600">Importer un livre</span></span></button></div>'+
+ (S.concepts.length?'<div class="ov2">MON CARNET · '+S.concepts.length+'</div>'+S.concepts.slice(0,30).map(c=>'<div class="listrow" style="display:block"><div style="font-family:ui-serif,Georgia,serif;font-size:15px;line-height:1.5">'+esc(c.explanation)+'</div><div style="font-size:12px;color:var(--mut);margin-top:6px">'+esc(c.ref)+'</div></div>').join(''):'');
 }
 
-let readerBook=null,readerTimer=null,readerStart=0;
-const READER_TEXT={default:["Le plus dur n'est jamais de faire l'action, mais de la commencer. Une fois lancé, le cerveau suit presque toujours, et l'effort que l'on redoutait disparaît en quelques minutes.","Il suffit de réduire la première étape jusqu'à ce qu'elle paraisse ridicule : ouvrir le fichier, poser une seule phrase, lancer le minuteur pour cinq minutes. Le reste vient ensuite, sans effort de volonté.","Cette semaine, choisis une tâche que tu repousses et découpe son premier geste en moins de deux minutes."]};
-function openReader(id){readerBook=S.books.find(b=>b.id===id);if(!readerBook)return;renderReader();go('lecteur');readerStart=Date.now();clearInterval(readerTimer);readerTimer=setInterval(()=>{S.reading.todayMin=Math.min(999,S.reading.todayMin+1);save();},60000);}
-function leaveReader(){if(readerTimer){clearInterval(readerTimer);readerTimer=null;}}
-function renderReader(){const b=readerBook;if(!b)return;const pct=Math.round(b.page/b.pages*100);const ts=S.textSize;
- const paras=READER_TEXT.default.map(p=>'<p style="margin:0 0 15px;font-size:'+ts+'px;line-height:1.68">'+esc(p)+'</p>').join('');
- document.getElementById('sc-lecteur').innerHTML=
- '<div class="rdtop"><button class="rdbtn" data-act="backbiblio"><span style="transform:scaleX(-1);display:flex">'+svg('caret',20)+'</span></button><div style="text-align:center"><div style="font-size:13px;font-weight:600">'+esc(b.title)+'</div><div style="font-size:11px;color:var(--mut)">Page '+b.page+' / '+b.pages+'</div></div><button class="rdbtn" data-act="textsize" style="font-weight:600;font-size:19px">Aa</button></div>'+
- '<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin:0 2px 7px"><span style="font-weight:600;color:var(--ink)">'+S.reading.todayMin+' min sur '+S.reading.goalMin+' aujourd\'hui</span><span>'+pct+'%</span></div>'+
- '<div style="height:4px;border-radius:2px;background:var(--track);margin:0 2px 20px"><div style="width:'+pct+'%;height:4px;border-radius:2px;background:var(--acc)"></div></div>'+
- '<div style="font-size:11.5px;letter-spacing:.1em;font-weight:600;color:var(--mut);margin:0 2px 8px">CHAPITRE 4</div>'+
- '<h2 style="margin:0 2px 16px;font-size:29px;font-weight:600;letter-spacing:-.02em;line-height:1.05">Commencer petit</h2>'+
- '<div style="color:var(--ink);padding:0 2px">'+paras+'</div>'+
- '<div style="display:flex;gap:10px;margin-top:20px"><button class="pbtn ghost" data-act="pageprev" style="flex:1;margin-top:0">− page</button><button class="pbtn" data-act="pagenext" style="flex:1;margin-top:0">+ page</button></div>'+
- '<button class="askbtn" data-act="sheet:ask">'+svg('magic',18)+'Demander à l\'assistant</button>';
-}
+/* ========== LECTEUR IMMERSIF (livres + articles) ========== */
+// Texte d'exemple rédigé pour Me, affiché tant que l'import de livres n'est pas branché
+const BOOK_SAMPLE={kicker:'CHAPITRE 4',title:'Commencer petit',blocks:[
+ ['p',"Le plus dur n'est presque jamais de faire l'action. C'est de la commencer. Tant qu'elle reste une idée, elle paraît immense : on imagine chaque étape, chaque obstacle, et le cerveau trouve toujours une bonne raison de remettre à plus tard. Une fois lancé, pourtant, l'élan prend le relais, et l'effort que l'on redoutait se dissout en quelques minutes."],
+ ['p',"La solution tient en une règle : réduire la première étape jusqu'à ce qu'elle paraisse ridicule. Pas « monter la vidéo », mais ouvrir le projet. Pas « écrire l'article », mais poser une seule phrase. Pas « faire du sport », mais enfiler ses chaussures. Un geste si petit qu'il serait absurde de le refuser."],
+ ['h2',"Deux minutes, pas plus"],
+ ['p',"Donne à chaque nouvelle habitude une version qui tient en deux minutes. Ce n'est pas une façon de tricher, c'est une porte d'entrée. Personne ne devient régulier en courant un marathon le premier jour ; on le devient en se montrant, encore et encore, jusqu'à ce que se montrer ne coûte plus rien."],
+ ['p',"Ces deux minutes changent qui tu es avant de changer tes résultats. Chaque fois que tu ouvres le fichier, tu votes pour la personne qui termine ce qu'elle commence. Les votes s'accumulent, et un jour la question n'est plus « est-ce que j'en ai envie ? » mais « c'est ce que je fais »."],
+ ['q',"Fais en sorte que commencer soit plus facile que ne pas commencer."],
+ ['h2',"Préparer le terrain"],
+ ['p',"Un environnement bien réglé fait la moitié du travail. Laisse le projet ouvert la veille, pose le livre sur l'oreiller, range le téléphone dans une autre pièce pendant le premier bloc. Chaque friction retirée est une décision de moins à prendre au moment où ta volonté est la plus fragile."],
+ ['p',"À l'inverse, ajoute de la friction à ce qui te disperse. Déconnecte les réseaux sur l'ordinateur, coupe les notifications, garde une feuille près de toi pour noter les idées qui surgissent au lieu de les suivre. Tu n'as pas besoin de plus de discipline : tu as besoin de moins de tentations à portée de main."],
+ ['p',"Cette semaine, choisis une seule tâche que tu repousses. Écris son premier geste de deux minutes sur un post-it, colle-le là où tu commences ta journée, et fais-le avant d'ouvrir quoi que ce soit d'autre. Rien de plus. Demain, recommence."]
+]};
+let RD=null,rdTimer=null,rdChromeT=null,rdScrollT=null,rdSaveT=null,rdLastY=0,rdSel='',rdSelClearedAt=0,rdPanelSel='';
+function rdTheme(){const t=S.read.theme;return t==='auto'?(S.theme==='clair'?'papier':'nuit'):t}
+function rdIsLight(){return rdTheme()!=='nuit'}
+function rdData(kind,id){
+ if(kind==='b'){const b=S.books.find(x=>x.id===id);if(!b)return null;const own=!!(b.body&&b.body.length);
+  return{kind,id,key:'b:'+id,book:b,sample:!own,title:own?(b.chapter||b.title):BOOK_SAMPLE.title,kicker:(own?'':BOOK_SAMPLE.kicker+' · ')+b.title.toUpperCase(),meta:b.author,blocks:own?b.body:BOOK_SAMPLE.blocks}}
+ const it=S.ideas.find(x=>x.id===id);if(!it||!it.body||!it.body.length)return null;
+ return{kind,id,key:'a:'+id,item:it,title:it.title,kicker:(it.site||'ARTICLE').toUpperCase(),meta:'',blocks:it.body}}
+// typographie française : espaces insécables autour des guillemets et avant : ; ! ?
+function typoFR(t){return t.replace(/« /g,'«\u00A0').replace(/ »/g,'\u00A0»').replace(/ :/g,'\u00A0:').replace(/ ([;!?])/g,'\u202F$1')}
+function rdBlocksHTML(blocks){return blocks.map(b=>{const t=typoFR(esc(b[1]));return b[0]==='h2'?'<h2>'+t+'</h2>':b[0]==='q'?'<blockquote>'+t+'</blockquote>':b[0]==='li'?'<p class="li">'+t+'</p>':'<p>'+t+'</p>'}).join('')}
+function rdEndHTML(){if(RD.kind==='b'){const b=RD.book;
+  return '<div class="rd-end"><div class="rde-k">'+(RD.sample?'FIN DE L\'EXTRAIT':'FIN DU CHAPITRE')+'</div><div class="rde-t">Où en es-tu dans « '+esc(b.title)+' » ?</div>'+
+  '<div class="rde-pg"><button class="rp-b" data-act="rd-page:-10">−10</button><button class="rp-b" data-act="rd-page:-1">−1</button><div class="rde-n" id="rdPage">p. '+b.page+' / '+b.pages+'</div><button class="rp-b" data-act="rd-page:1">+1</button><button class="rp-b" data-act="rd-page:10">+10</button></div>'+
+  (RD.sample?'<div class="rde-note">Texte d\'exemple. L\'import de tes propres livres arrive à la prochaine étape.</div>':'')+'</div>'}
+ const it=RD.item;return '<div class="rd-end"><div class="rde-k">FIN DE L\'ARTICLE</div><div class="rde-row"><button class="rp-b acc" data-act="rd-done">'+svg('check',18)+(it.done?'Lu':'Marquer comme lu')+'</button>'+(it.url?'<button class="rp-b" data-act="rd-source">Source</button>':'')+'</div></div>'}
+function rdProgress(){const sc=document.getElementById('rdScroll');if(!sc)return 0;const max=sc.scrollHeight-sc.clientHeight;return max>0?Math.min(1,Math.max(0,sc.scrollTop/max)):1}
+function rdLeftText(p){const left=Math.max(0,Math.ceil(RD.mins*(1-p)));return Math.round(p*100)+' % · '+(left?left+' min restante'+(left>1?'s':''):'terminé')}
+function rdUpdate(){if(!RD)return;const p=rdProgress();const bar=document.getElementById('rdBar');if(bar)bar.style.width=(p*100).toFixed(1)+'%';const l=document.getElementById('rdLeft');if(l)l.textContent=rdLeftText(p)}
+function rdPopHTML(){const st=S.read,th=rdTheme();
+ return '<div class="rp-row"><button class="rp-b" data-act="rd-size:-1" aria-label="Texte plus petit" style="font-size:14px">A</button><div class="rp-v">'+st.size+'</div><button class="rp-b" data-act="rd-size:1" aria-label="Texte plus grand" style="font-size:22px">A</button></div>'+
+ '<div class="rp-row"><button class="rp-b'+(st.font==='serif'?' on':'')+'" data-act="rd-font:serif" style="font-family:ui-serif,Georgia,serif">Serif</button><button class="rp-b'+(st.font==='sans'?' on':'')+'" data-act="rd-font:sans" style="font-family:-apple-system,system-ui,sans-serif">Sans</button></div>'+
+ '<div class="rp-row">'+[['nuit','Nuit','#0C0C0E','#E7E5E1'],['sepia','Sépia','#F3EAD8','#4A3A2A'],['papier','Papier','#FAF9F6','#1D1D1F']].map(t=>'<button class="rp-sw'+(th===t[0]?' on':'')+'" data-act="rd-theme:'+t[0]+'" style="background:'+t[2]+';color:'+t[3]+'">'+t[1]+'</button>').join('')+'</div>'}
+function rdApply(keep){const el=document.getElementById('reader');const p=keep?rdProgress():0;
+ el.classList.remove('t-nuit','t-sepia','t-papier','f-serif','f-sans');el.classList.add('t-'+rdTheme(),'f-'+S.read.font);el.style.setProperty('--rfs',S.read.size+'px');
+ const pop=document.getElementById('rdPop');if(pop)pop.innerHTML=rdPopHTML();
+ if(keep){const sc=document.getElementById('rdScroll');sc.scrollTop=p*(sc.scrollHeight-sc.clientHeight);rdUpdate()}
+ if(isNative&&el.classList.contains('chrome'))statusBarFor(true)}
+function openReader(kind,id){const d=rdData(kind,id);if(!d){if(kind==='a')openArticleEdit(id);return}
+ RD=d;const words=d.blocks.reduce((a,b)=>a+(b[1]||'').split(/\s+/).length,0);RD.mins=Math.max(1,Math.round(words/230));
+ const el=document.getElementById('reader');el.className='reader';
+ el.innerHTML='<div class="rd-scroll" id="rdScroll"><article class="rd" lang="fr">'+
+  '<div class="rd-kicker">'+esc(d.kicker)+'</div><h1 class="rd-title">'+esc(d.title)+'</h1>'+
+  '<div class="rd-meta">'+(d.meta?esc(d.meta)+' · ':'')+RD.mins+' min de lecture</div>'+
+  '<div class="rd-body" id="rdBody">'+rdBlocksHTML(d.blocks)+'</div>'+rdEndHTML()+'</article></div>'+
+  '<div class="rd-fade-t"><i id="rdBar"></i></div><div class="rd-fade-b"></div>'+
+  '<div class="rd-top"><div class="rd-tt"><b>'+esc(kind==='b'?d.book.title:(d.item.site||d.title))+'</b><span id="rdLeft"></span></div><button class="rd-aa" data-act="rd-aa" aria-label="Affichage">Aa</button></div>'+
+  '<div class="rd-pop" id="rdPop"></div>'+
+  '<button class="glass rd-exit" data-act="rd-exit" aria-label="Quitter la lecture">'+svg('close',22)+'</button>'+
+  '<button class="glass rd-ask" data-act="rd-ask" aria-label="Assistant de lecture">'+svg('magic',22)+'</button>'+
+  '<div class="rd-panel" id="rdPanel"></div>';
+ rdApply(false);
+ const sc=document.getElementById('rdScroll');sc.addEventListener('scroll',rdOnScroll,{passive:true});sc.addEventListener('click',rdOnTap);
+ document.body.classList.add('reading');
+ requestAnimationFrame(()=>{const pos=S.readPos[d.key]||0;sc.scrollTop=pos*(sc.scrollHeight-sc.clientHeight);rdLastY=sc.scrollTop;rdUpdate()});
+ clearInterval(rdTimer);rdTimer=setInterval(()=>{if(document.visibilityState==='visible'){rollDay();S.reading.todayMin=Math.min(999,S.reading.todayMin+1);save()}},60000);
+ if(kind==='b'&&d.book.status==='to_read'){d.book.status='reading';save()}
+ if(isNative)nat('StatusBar','hide',{animation:'FADE'});
+ hap('light')}
+function closeReader(){if(!RD)return;S.readPos[RD.key]=rdProgress();save();clearInterval(rdTimer);rdTimer=null;clearTimeout(rdChromeT);
+ const el=document.getElementById('reader');el.classList.remove('chrome','pop','ask','scrolling');document.body.classList.remove('reading');
+ if(isNative){statusBarFor(false);nat('StatusBar','show',{animation:'FADE'})}
+ RD=null;hap('light');render()}
+function setChrome(on){const el=document.getElementById('reader');if(!el)return;el.classList.toggle('chrome',on);if(!on)el.classList.remove('pop');clearTimeout(rdChromeT);
+ if(isNative){if(on){statusBarFor(true);nat('StatusBar','show',{animation:'FADE'})}else nat('StatusBar','hide',{animation:'FADE'})}
+ if(on)rdChromeT=setTimeout(()=>{if(!el.classList.contains('pop'))setChrome(false)},4000)}
+function rdOnTap(e){if(e.target.closest('[data-act],a,button'))return;const s=window.getSelection();if(s&&s.toString().trim())return;
+ const el=document.getElementById('reader');if(el.classList.contains('ask')){el.classList.remove('ask');return}
+ if(el.classList.contains('pop')){el.classList.remove('pop');setChrome(true);return}
+ setChrome(!el.classList.contains('chrome'))}
+function rdOnScroll(){const sc=document.getElementById('rdScroll');if(!sc||!RD)return;const el=document.getElementById('reader');const y=sc.scrollTop;
+ if(Math.abs(y-rdLastY)>3){el.classList.add('scrolling');if(el.classList.contains('chrome')&&!el.classList.contains('pop'))setChrome(false)}
+ rdLastY=y;clearTimeout(rdScrollT);rdScrollT=setTimeout(()=>el.classList.remove('scrolling'),650);
+ rdUpdate();clearTimeout(rdSaveT);rdSaveT=setTimeout(()=>{if(RD){S.readPos[RD.key]=rdProgress();save()}},400)}
+// sélection de texte : mémorisée pour l'assistant (toucher le bouton peut l'effacer juste avant)
+document.addEventListener('selectionchange',()=>{if(!RD)return;const s=window.getSelection();const t=s?s.toString().replace(/\s+/g,' ').trim():'';const body=document.getElementById('rdBody');
+ if(t&&body&&s.anchorNode&&body.contains(s.anchorNode))rdSel=t;else if(!t)rdSelClearedAt=Date.now()});
+function rdCurrentSel(){const s=window.getSelection();const t=s?s.toString().replace(/\s+/g,' ').trim():'';if(t)return t;return(rdSel&&Date.now()-rdSelClearedAt<1200)?rdSel:''}
+// résumé express : les phrases les plus porteuses du texte (extraction, pas d'IA)
+function summarize(blocks,n){const text=blocks.filter(b=>b[0]==='p'||b[0]==='q').map(b=>b[1]).join(' ');
+ const sents=(text.match(/[^.!?…]+[.!?…]+[»"”)]*/g)||[text]).map(s=>s.trim());
+ const stop=new Set('les des une est pas que qui dans pour par sur plus ses son leur leurs elle elles ils nous vous mais donc car comme avec sans tout tous toute cette ces cet aux sont ont été être avoir fait faire peut même aussi très bien encore alors quand dont entre chaque autre autres the and for that with this from are was were have has not you your their they will would can could about into than then them there what which when who how its our out'.split(' '));
+ const words=s=>(s.toLowerCase().match(/[a-zà-öø-ÿœ]{3,}/g)||[]).filter(w=>!stop.has(w));
+ const freq={};sents.forEach(s=>words(s).forEach(w=>freq[w]=(freq[w]||0)+1));
+ return sents.map((s,i)=>{const ws=words(s);return{s,i,sc:ws.reduce((a,w)=>a+freq[w],0)/Math.max(5,ws.length)*(i<2?1.15:1)}})
+  .filter(x=>x.s.length>40&&x.s.length<420).sort((a,b)=>b.sc-a.sc).slice(0,n).sort((a,b)=>a.i-b.i).map(x=>x.s)}
+function rdPanelHTML(sel){const p=rdProgress();const left=Math.max(0,Math.ceil(RD.mins*(1-p)));
+ return '<div class="grip" data-act="rd-close"></div><div class="rpe">ASSISTANT DE LECTURE</div>'+
+ (sel?'<div class="rq">'+esc(sel.length>420?sel.slice(0,420)+'…':sel)+'</div><button class="rpa acc" data-act="rd-keep">'+svg('check',18)+'Garder dans mon carnet</button>'
+     :'<div class="rph">Astuce : sélectionne un passage (appui long sur le texte) pour le garder dans ton carnet.</div>')+
+ '<button class="rpa" data-act="rd-sum">'+svg('magic',18)+'Résumé express</button><div id="rdSum"></div>'+
+ '<div class="rps"><div><b>'+Math.round(p*100)+' %</b><span>lu</span></div><div><b>'+left+' min</b><span>restantes</span></div><div><b>'+S.reading.todayMin+' min</b><span>lues aujourd\'hui</span></div></div>'+
+ '<div class="rph" style="margin:14px 2px 0">Poser tes questions sur le texte : l\'assistant IA arrive à la prochaine étape.</div>'}
+function rdOpenAsk(){const el=document.getElementById('reader');rdPanelSel=rdCurrentSel();el.classList.remove('pop');setChrome(false);
+ const pnl=document.getElementById('rdPanel');pnl.innerHTML=rdPanelHTML(rdPanelSel);pnl.scrollTop=0;el.classList.add('ask');hap('light')}
+function rdAct(cmd,arg){const el=document.getElementById('reader');if(!RD||!el)return;
+ switch(cmd){
+  case 'rd-exit':closeReader();break;
+  case 'rd-ask':rdOpenAsk();break;
+  case 'rd-close':el.classList.remove('ask');break;
+  case 'rd-aa':{const on=!el.classList.contains('pop');el.classList.toggle('pop',on);clearTimeout(rdChromeT);if(on)document.getElementById('rdPop').innerHTML=rdPopHTML();else setChrome(true);break}
+  case 'rd-size':S.read.size=Math.max(15,Math.min(26,S.read.size+(+arg)));save();rdApply(true);hap('light');break;
+  case 'rd-font':S.read.font=arg;save();rdApply(true);hap('light');break;
+  case 'rd-theme':S.read.theme=arg;save();rdApply(true);hap('light');break;
+  case 'rd-keep':{const t=rdPanelSel;if(!t)break;const ref=(RD.kind==='b'?RD.book.title+' · p. '+RD.book.page:(RD.item.site||RD.item.title))+' · '+Math.round(rdProgress()*100)+' %';
+   S.concepts.unshift({title:t.split(' ').slice(0,6).join(' ')+'…',explanation:t.length>600?t.slice(0,600)+'…':t,ref});save();el.classList.remove('ask');try{window.getSelection().removeAllRanges()}catch(e){}rdSel='';hap('success');toast('Gardé dans ton carnet');break}
+  case 'rd-sum':{const box=document.getElementById('rdSum');const s=summarize(RD.blocks,3);box.innerHTML=s.length?'<div class="rph" style="margin:12px 2px 0">Les phrases clés du texte :</div><ol>'+s.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'<div class="rph" style="margin-top:12px">Texte trop court pour un résumé.</div>';hap('light');break}
+  case 'rd-page':{const b=RD.book;b.page=Math.max(0,Math.min(b.pages,b.page+(+arg)));b.status=b.page>=b.pages?'done':(b.page>0?'reading':b.status);save();const n=document.getElementById('rdPage');if(n)n.textContent='p. '+b.page+' / '+b.pages;hap('light');if(b.status==='done')toast('Livre terminé 🎉');break}
+  case 'rd-done':{RD.item.done=true;save();hap('success');toast('Article marqué comme lu');closeReader();break}
+  case 'rd-source':if(RD.item&&RD.item.url)window.open(RD.item.url,'_blank');break;
+ }}
+// glisser depuis le bord gauche = sortir (comme le retour iOS) · glisser le panneau vers le bas = le fermer
+(function(){const el=document.getElementById('reader');let sx=null,sy=0,py=null;
+ el.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX<24?t.clientX:null;sy=t.clientY;const p=document.getElementById('rdPanel');py=(p&&p.contains(e.target)&&p.scrollTop<=0)?t.clientY:null},{passive:true});
+ el.addEventListener('touchmove',e=>{const t=e.touches[0];if(sx!=null&&t.clientX-sx>80&&Math.abs(t.clientY-sy)<60){sx=null;closeReader();return}if(py!=null&&t.clientY-py>70){el.classList.remove('ask');py=null}},{passive:true})})();
 
-function renderInstall(){const standalone=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
+/* ---------- articles : lien → texte propre, lisible hors-ligne ---------- */
+function textToBlocks(t){return t.replace(/\r/g,'').split(/\n+/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean).map(s=>[(s.length<80&&!/[.!?…:;,»"”)]$/.test(s))?'h2':'p',s])}
+function extractArticle(html,url){let doc;try{doc=new DOMParser().parseFromString(html,'text/html')}catch(e){return null}
+ const meta=n=>{const m=doc.querySelector('meta[property="'+n+'"],meta[name="'+n+'"]');return m?(m.getAttribute('content')||'').trim():''};
+ let host='';try{host=new URL(url).hostname.replace(/^www\./,'')}catch(e){}
+ const h1=doc.querySelector('h1');const title=(meta('og:title')||(h1?h1.textContent:'')||doc.title||'').replace(/\s+/g,' ').trim();
+ const site=meta('og:site_name')||host;
+ doc.querySelectorAll('script,style,noscript,template,iframe,svg,form,nav,header,footer,aside,button,input,select,textarea,figure,picture,video,audio,[role=navigation],[role=banner],[role=contentinfo],[role=complementary],[aria-hidden=true],[hidden]').forEach(e=>e.remove());
+ const score=new Map();
+ doc.querySelectorAll('p').forEach(p=>{const t=p.textContent.replace(/\s+/g,' ').trim();if(t.length<60)return;let ln=0;p.querySelectorAll('a').forEach(a=>ln+=a.textContent.length);if(ln/t.length>.5)return;
+  const s=Math.min(t.length,600)+t.split(',').length*10;const par=p.parentElement;if(par)score.set(par,(score.get(par)||0)+s);const gp=par&&par.parentElement;if(gp)score.set(gp,(score.get(gp)||0)+s/2)});
+ let best=null,bs=0;score.forEach((s,el)=>{if(s>bs){bs=s;best=el}});if(!best)return null;
+ const blocks=[],seen=new Set();
+ best.querySelectorAll('h2,h3,h4,p,li,blockquote,pre').forEach(el=>{const tag=el.tagName;
+  if(tag!=='BLOCKQUOTE'&&el.parentElement&&el.parentElement.closest('blockquote'))return;
+  if(tag==='LI'&&el.querySelector('p'))return;if(tag==='P'&&el.closest('li'))return;
+  const t=el.textContent.replace(/\s+/g,' ').trim();if(!t||seen.has(t))return;seen.add(t);
+  if(tag==='P'||tag==='PRE'){if(t.length<25&&!/[.!?…:»"”]$/.test(t))return;blocks.push(['p',t])}
+  else if(tag==='LI'){if(t.length>2)blocks.push(['li',t])}
+  else if(tag==='BLOCKQUOTE')blocks.push(['q',t]);else blocks.push(['h2',t])});
+ while(blocks.length&&blocks[blocks.length-1][0]==='h2')blocks.pop();
+ const words=blocks.reduce((a,b)=>a+b[1].split(/\s+/).length,0);
+ return{title,site,blocks,mins:Math.max(1,Math.round(words/230))}}
+async function prepArticle(it){if(!it||!it.url)return false;let html='';
+ try{const H=P.CapacitorHttp;
+  if(isNative&&H&&typeof H.get==='function'){const r=await H.get({url:it.url,headers:{'Accept':'text/html,application/xhtml+xml','Accept-Language':'fr-FR,fr;q=0.9,en;q=0.7','User-Agent':navigator.userAgent},responseType:'text',connectTimeout:12000,readTimeout:15000});html=r&&typeof r.data==='string'?r.data:''}
+  else{const r=await fetch(it.url);html=await r.text()}}catch(e){return false}
+ if(!html)return false;const ex=extractArticle(html,it.url);if(!ex||ex.blocks.length<3)return false;
+ it.body=ex.blocks;if(!it.title||it.title===it.url)it.title=ex.title||it.title;it.site=ex.site;it.mins=ex.mins;it.sub=(ex.site?ex.site+' · ':'')+ex.mins+' min';save();render();return true}
+async function openArticle(id){const it=S.ideas.find(x=>x.id===id);if(!it)return;
+ if(it.body&&it.body.length){openReader('a',id);return}
+ if(!it.url){openArticleEdit(id);return}
+ toast('Préparation de l\'article…');
+ if(await prepArticle(it)){openReader('a',id);return}
+ toast(isNative?'Article non lisible ici — ouverture du lien':'Lecture intégrée dans l\'app iPhone — ouverture du lien');
+ setTimeout(()=>window.open(it.url,'_blank'),500)}
+function openArticleEdit(id){const it=S.ideas.find(x=>x.id===id);if(!it)return;
+ promptSheet({eye:'À LIRE',title:it.title,fields:[{id:'aU',ph:'Lien de l\'article',val:it.url||''},{id:'aX',type:'textarea',ph:'Ou colle ici le texte de l\'article'}],ok:'Lire',onok:()=>{
+  const u=document.getElementById('aU').value.trim(),x=document.getElementById('aX').value.trim();it.url=u;
+  if(x){it.body=textToBlocks(x);it.mins=Math.max(1,Math.round(x.split(/\s+/).length/230));it.sub=it.mins+' min'}
+  save();closeSheet();if(it.body&&it.body.length)openReader('a',id);else if(u)openArticle(id);else toast('Ajoute un lien ou colle un texte')}})}
+
+function renderInstallNative(){const ed=expiryDays(),exp=S.expiry?new Date(S.expiry):null;
+ document.getElementById('sc-install').innerHTML=
+ '<button class="backb" data-act="go:moi"><span style="transform:scaleX(-1);display:flex">'+svg('caret',18)+'</span>Retour</button>'+
+ '<div class="tt" style="margin-top:2px"><div><div class="ov">APP NATIVE · IPHONE</div><h1>Ton app</h1></div></div>'+
+ '<div class="setcard"><div style="display:flex;align-items:center;gap:12px"><span class="iconbtn" style="color:var(--ok)">'+svg('check',22)+'</span><div><div style="font-weight:600">Me est installée</div><div style="font-size:13px;color:var(--mut);margin-top:3px">Vraie app iPhone : notifications, vibrations, hors-ligne.</div></div></div></div>'+
+ '<div class="setcard"><div class="setlabel">SIGNATURE · APPLE ID GRATUIT</div><div style="font-size:14.5px;line-height:1.5">'+(exp?'Valable jusqu\'au <b>'+fmtDate(exp)+'</b>'+(ed!==null?' · '+(ed>0?ed+' jour'+(ed>1?'s':'')+' restant'+(ed>1?'s':''):'expire aujourd\'hui'):''):'Valable 7 jours après chaque installation.')+'</div>'+
+ '<div style="font-size:13px;line-height:1.55;color:var(--mut);margin-top:8px">Pour prolonger de 7 jours : branche l\'iPhone au Mac, ouvre <b style="color:var(--ink)">Sideloadly</b>, glisse <b style="color:var(--ink)">Me.ipa</b> et clique <b style="color:var(--ink)">Start</b>. Tes données restent sur le téléphone, et Me te prévient la veille.</div></div>'+
+ '<div class="setcard"><div class="setlabel">CE QUE ME PEUT FAIRE</div><div style="font-size:13.5px;line-height:1.55;color:var(--mut)"><b style="color:var(--ink)">Dans l\'app :</b> focus anti-distraction avec alerte de fin même écran verrouillé, suivi de ton temps de focus et de lecture, rappel du matin, clients, idées, lecture immersive. Tout reste sur ton téléphone.<br><br><b style="color:var(--ink)">Bloquer tes autres apps :</b> seul « Temps d\'écran » d\'Apple le fait (Réglages › Temps d\'écran › Limites d\'apps). Pour qu\'une app perso y accède, Apple exige un compte développeur payant et une autorisation spéciale.</div></div>';}
+
+function renderInstall(){if(isNative){renderInstallNative();return}const standalone=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
  document.getElementById('sc-install').innerHTML=
  '<button class="backb" data-act="go:moi"><span style="transform:scaleX(-1);display:flex">'+svg('caret',18)+'</span>Retour</button>'+
  '<div class="tt" style="margin-top:2px"><div><div class="ov">PWA · SANS APP STORE</div><h1>Installer</h1></div></div>'+
@@ -207,10 +384,11 @@ function renderInstall(){const standalone=matchMedia('(display-mode:standalone)'
 /* ========== SHEETS (blur) ========== */
 function barsHTML(d){return '<div class="bars rev d2"><div class="cap">'+d.cap+'</div><div class="brow">'+d.bars.map(b=>'<div class="bcol'+(b[2]?' hi':'')+'"><div class="bw"><span class="bar" style="--h:'+b[0]+'%"></span></div><span class="dl">'+b[1]+'</span></div>').join('')+'</div></div>'}
 function sheetData(key){
- if(key==='jour'){const dp=dayProgress();return{type:'stat',eye:'AVANCEMENT DE TA JOURNÉE',big:''+dp.pct,u:'%',delta:dp.done+'/'+dp.total,sub:dp.done+' bloc'+(dp.done>1?'s':'')+' fait'+(dp.done>1?'s':'')+' sur '+dp.total+'. Ton meilleur élan est le matin — garde l\'après-midi pour le montage.',bars:[[70,'08h',0],[90,'10h',1],[55,'12h',0],[dp.pct>60?60:20,'14h',0],[0,'16h',0],[0,'18h',0]],cap:'TES BLOCS · AUJOURD\'HUI',foot:'Prochain bloc conseillé : '+((S.tasks.find(t=>!t.done)||{}).title||'repos')+'.',fic:'flag'}}
- if(key==='focus'){const fh=focusHM();return{type:'stat',eye:'TEMPS DE FOCUS · AUJOURD\'HUI',big:''+(S.focus.todayMin||0),u:'min',delta:'+'+S.focus.sessions+' sess',sub:S.focus.sessions+' session'+(S.focus.sessions!==1?'s':'')+' aujourd\'hui. Lance le mode focus pour avancer sans distraction.',bars:S.focus.week.map((v,i)=>[Math.max(10,v),DAYS[(i+1)%7][0],i===3?1:0]),cap:'CETTE SEMAINE · MINUTES',foot:'Ton meilleur créneau reste avant 9 h.',fic:'clock'}}
- if(key==='bilan'){return{type:'stat',eye:'BILAN · CETTE SEMAINE',big:''+dayProgress().pct,u:'%',delta:'+'+S.streak+' j',sub:S.focus.sessions+' session'+(S.focus.sessions!==1?'s':'')+' de focus, série de '+S.streak+' jours. Ton matin reste ton moment fort.',bars:[[60,'L',0],[80,'M',0],[50,'M',0],[90,'J',1],[70,'V',0],[40,'S',0],[30,'D',0]],cap:'RÉGULARITÉ · CETTE SEMAINE',foot:'Lundi : commence par Hoballahome.',fic:'flag'}}
- if(key==='ask'){return{type:'ask',quote:'Réduire la première étape jusqu\'à ce qu\'elle paraisse ridicule.',q:'C\'est quoi un premier geste « ridicule » ?',a:['Un geste si petit qu\'on ne peut pas refuser de le faire : ouvrir le document, écrire une ligne, lancer un minuteur de cinq minutes.','L\'idée est que le démarrage ne coûte presque rien, pour que la suite vienne sans effort de volonté.']}}
+ if(key==='jour'){const dp=dayProgress();const nh=new Date().getHours();const next=S.tasks.find(t=>!t.done);
+  const bars=[8,10,12,14,16,18].map(h=>{const ts=S.tasks.filter(t=>{const th=parseInt(t.block,10);return th>=h&&th<h+2});const d=ts.filter(t=>t.done).length;return[ts.length?Math.max(14,Math.round(d/ts.length*100)):0,(h<10?'0':'')+h+'h',nh>=h&&nh<h+2?1:0]});
+  return{type:'stat',eye:'AVANCEMENT DE TA JOURNÉE',big:''+dp.pct,u:'%',delta:dp.done+'/'+dp.total,sub:dp.done+' bloc'+(dp.done>1?'s':'')+' fait'+(dp.done>1?'s':'')+' sur '+dp.total+'.'+(next?' Le prochain : '+esc(next.title)+'.':' Journée bouclée.'),bars,cap:'TES BLOCS · AUJOURD\'HUI',foot:next?'Lance-le en focus : un geste de 2 minutes suffit pour démarrer.':'Tout est fait — prends du recul ou lis 20 min.',fic:'flag'}}
+ if(key==='focus'){const w=weekMins(),ti=todayIdx();const tot=w.reduce((a,b)=>a+b,0);return{type:'stat',eye:'TEMPS DE FOCUS · AUJOURD\'HUI',big:''+(S.focus.todayMin||0),u:'min',delta:'+'+S.focus.sessions+' sess',sub:S.focus.sessions+' session'+(S.focus.sessions!==1?'s':'')+' aujourd\'hui. Lance le mode focus pour avancer sans distraction.',bars:w.map((v,i)=>[barH(v,w),'LMMJVSD'[i],i===ti?1:0]),cap:'CETTE SEMAINE · MINUTES',foot:tot?'Cette semaine : '+fmtMin(tot)+' de focus.':'Ta première session de la semaine t\'attend.',fic:'clock'}}
+ if(key==='bilan'){const w=weekMins(),ti=todayIdx(),st=streakDays(),act=w.filter(v=>v>0).length;return{type:'stat',eye:'BILAN · CETTE SEMAINE',big:''+dayProgress().pct,u:'%',delta:'+'+st+' j',sub:'Série de '+st+' jour'+(st>1?'s':'')+' de focus. '+act+' jour'+(act>1?'s':'')+' actif'+(act>1?'s':'')+' sur 7 cette semaine.',bars:w.map((v,i)=>[barH(v,w),'LMMJVSD'[i],i===ti?1:0]),cap:'RÉGULARITÉ · CETTE SEMAINE',foot:'Ton cap : '+esc(S.profile.goal),fic:'flag'}}
  if(key.startsWith('client:')){const c=S.clients.find(x=>x.id===key.slice(7));if(!c)return null;return{type:'client',id:c.id,name:c.name,tag:c.tag||'CLIENT',sub:c.rules[0]||'',chips:c.rules.slice(0,3).map(r=>r.length>22?r.slice(0,20)+'…':r),checks:c.checks,foot:(c.rules[1]||''),fic:'flag'}}
  if(key==='plan'&&curPlan)return curPlan;
  return null;
@@ -287,8 +465,11 @@ function setupSeg(id){const box=document.getElementById(id);if(!box)return;box.a
 function segVal(id){const b=document.querySelector('#'+id+' .segb.on');return b?b.dataset.seg:''}
 
 /* ========== FOCUS LOCKDOWN ========== */
-let focusState={running:false,remain:0,total:0,label:'',timer:null};
-function openFocus(label){const mins=S.profile.focusMin;focusState={running:false,remain:mins*60,total:mins*60,label:label||'Session de focus',timer:null};renderLock();document.body.classList.add('lockon');startFocus();}
+// Minuteur basé sur l'heure de fin (endAt) : reste juste même si iOS met l'app en pause ou la ferme.
+let focusState={running:false,remain:0,total:0,label:'',timer:null,endAt:0};
+function persistFocus(){S.activeFocus=focusState.total?{label:focusState.label,total:focusState.total,remain:focusState.remain,running:focusState.running,endAt:focusState.endAt}:null;save();}
+function openFocus(label){const mins=S.profile.focusMin;focusState={running:false,remain:mins*60,total:mins*60,label:label||'Session de focus',timer:null,endAt:0};renderLock();document.body.classList.add('lockon');startFocus();}
+function remainNow(){return focusState.running?Math.max(0,Math.ceil((focusState.endAt-Date.now())/1000)):focusState.remain}
 function renderLock(){const r=52,c=2*Math.PI*r;const pct=focusState.total?focusState.remain/focusState.total:0;const dash=pct*c;
  const mm=Math.floor(focusState.remain/60),ss=focusState.remain%60;const time=mm+':'+String(ss).padStart(2,'0');
  document.getElementById('lock').innerHTML=
@@ -298,28 +479,54 @@ function renderLock(){const r=52,c=2*Math.PI*r;const pct=focusState.total?focusS
   (focusState.running?'<button class="lb-ghost" data-act="focus-pause">'+svg('pause',20)+'Pause</button>':'<button class="lb-main" data-act="focus-start">'+svg('playf',20)+'Reprendre</button>')+
   '<button class="lb-ghost" data-act="focus-end">'+svg('check',20)+'Terminer</button></div>'+
  '<button class="parkbtn" data-act="park">'+svg('bolt',18)+'Une distraction ? Note-la</button>'+
- '<div class="hint">Reste ici jusqu\'à la fin. iOS ne laisse pas une app web bloquer tes autres apps — mais toi, tu peux rester sur l\'essentiel.</div>';
+ '<div class="hint">'+(isNative?'Pose le téléphone : Me te prévient à la fin, même écran verrouillé. Pour bloquer d\'autres apps : Réglages › Temps d\'écran.':'Reste ici jusqu\'à la fin. iOS ne laisse pas une app web bloquer tes autres apps — mais toi, tu peux rester sur l\'essentiel.')+'</div>';
 }
-function tick(){if(!focusState.running)return;focusState.remain--;if(focusState.remain<=0){focusState.remain=0;completeFocus();return}renderLock();}
-function startFocus(){if(focusState.running)return;focusState.running=true;clearInterval(focusState.timer);focusState.timer=setInterval(tick,1000);renderLock();}
-function pauseFocus(){focusState.running=false;clearInterval(focusState.timer);renderLock();}
-function endFocus(completed){focusState.running=false;clearInterval(focusState.timer);document.body.classList.remove('lockon');
+function tick(){if(!focusState.running)return;focusState.remain=remainNow();if(focusState.remain<=0){focusState.remain=0;completeFocus();return}renderLock();}
+function startFocus(){if(focusState.running||!focusState.total)return;focusState.running=true;focusState.endAt=Date.now()+focusState.remain*1000;clearInterval(focusState.timer);focusState.timer=setInterval(tick,1000);persistFocus();scheduleFocusEnd();renderLock();hap('medium');}
+function pauseFocus(){if(!focusState.running)return;focusState.remain=remainNow();focusState.running=false;focusState.endAt=0;clearInterval(focusState.timer);persistFocus();cancelFocusEnd();renderLock();hap('light');}
+function endFocus(completed){if(focusState.running)focusState.remain=remainNow();focusState.running=false;clearInterval(focusState.timer);if(!completed)cancelFocusEnd();document.body.classList.remove('lockon');
  const done=Math.round((focusState.total-focusState.remain)/60);
- if(done>=1){S.focus.todayMin+=done;S.focus.sessions++;save();}
- render();
- if(completed){S.streak=S.streak;save();notify('Session terminée 🎯',done+' min de focus. Beau boulot.');toast('Bravo — '+done+' min de focus ajoutées');}
+ if(done>=1){rollDay();S.focus.todayMin+=done;S.focus.sessions++;const k=todayKey();S.focus.log[k]=(S.focus.log[k]||0)+done;}
+ focusState.total=0;S.activeFocus=null;save();render();
+ if(completed){hap('success');notify('Session terminée 🎯',done+' min de focus. Beau boulot.');toast('Bravo — '+done+' min de focus ajoutées');}
  else if(done>=1)toast(done+' min de focus comptées');
 }
 function completeFocus(){endFocus(true);}
+// au relancement : reprendre la session en cours (ou la valider si elle s'est terminée app fermée)
+function restoreFocus(){const a=S.activeFocus;if(!a||!a.total)return;focusState={running:!!a.running,remain:a.remain,total:a.total,label:a.label||'Session de focus',timer:null,endAt:a.endAt||0};
+ if(focusState.running&&remainNow()<=0){focusState.remain=0;completeFocus();return}
+ document.body.classList.add('lockon');renderLock();if(focusState.running){focusState.timer=setInterval(tick,1000);tick();}}
 
 /* ========== NOTIFICATIONS ========== */
-function notify(title,body){if(!S.notif)return;if(!('Notification'in window)||Notification.permission!=='granted')return;try{new Notification(title,{body:body,icon:'icon-192.png'})}catch(e){}}
-function requestNotif(){if(!('Notification'in window)){toast('Notifications non supportées ici');return}
+// App iPhone : vraies notifications locales iOS (programmées, arrivent même app fermée).
+// Web : API Notification (seulement app ouverte).
+const NID={morning:1,focus:2,exp1:3,exp2:4};
+function notify(title,body){if(isNative||!S.notif)return;if(!('Notification'in window)||Notification.permission!=='granted')return;try{new Notification(title,{body:body,icon:'icon-192.png'})}catch(e){}}
+async function nativePerm(ask){if(!isNative)return false;let r=await nat('LocalNotifications','checkPermissions');if(r&&r.display==='granted')return true;if(!ask)return false;r=await nat('LocalNotifications','requestPermissions');return !!(r&&r.display==='granted');}
+function nSchedule(list){return list.length?nat('LocalNotifications','schedule',{notifications:list}):Promise.resolve(null)}
+function nCancel(ids){return nat('LocalNotifications','cancel',{notifications:ids.map(id=>({id}))})}
+async function toggleNotif(){
+ if(S.notif){S.notif=false;save();render();if(isNative)nCancel([NID.morning,NID.focus]);else clearTimeout(scheduleMorning._t);toast('Rappels désactivés');return}
+ if(isNative){const ok=await nativePerm(true);S.notif=ok;save();render();if(ok){hap('success');toast('Notifications activées');scheduleMorning();scheduleExpiry();}else toast('Autorise Me dans Réglages › Notifications');return}
+ if(!('Notification'in window)){toast('Notifications non supportées ici');return}
  Notification.requestPermission().then(p=>{S.notif=(p==='granted');save();render();if(p==='granted'){toast('Notifications activées');scheduleMorning();try{new Notification('Me',{body:'Les rappels sont activés 👍',icon:'icon-192.png'})}catch(e){}}else toast('Autorisation refusée');});}
-function scheduleMorning(){/* local reminder while app runs */ if(!S.notif)return;const[h,m]=(S.profile.morning||'08:00').split(':').map(Number);const now=new Date();const t=new Date();t.setHours(h,m,0,0);if(t<=now)t.setDate(t.getDate()+1);const ms=t-now;clearTimeout(scheduleMorning._t);if(ms<86400000)scheduleMorning._t=setTimeout(()=>{notify('Bonjour '+S.profile.name+' ☀️','Prépare ta journée : ouvre Me et cale ton premier bloc.');scheduleMorning();},ms);}
+function scheduleMorning(){const[h,m]=(S.profile.morning||'08:00').split(':').map(Number);const title='Bonjour '+S.profile.name+' ☀️',body='Prépare ta journée : ouvre Me et cale ton premier bloc.';
+ if(isNative){nCancel([NID.morning]).then(()=>{if(S.notif)nSchedule([{id:NID.morning,title,body,schedule:{on:{hour:h,minute:m}}}])});return}
+ if(!S.notif)return;const now=new Date();const t=new Date();t.setHours(h,m,0,0);if(t<=now)t.setDate(t.getDate()+1);const ms=t-now;clearTimeout(scheduleMorning._t);if(ms<86400000)scheduleMorning._t=setTimeout(()=>{notify(title,body);scheduleMorning();},ms);}
+function scheduleFocusEnd(){if(!isNative||!S.notif||!focusState.endAt)return;const mins=Math.round(focusState.total/60);const what=focusState.label.replace(/^Focus · /,'');
+ nCancel([NID.focus]).then(()=>nSchedule([{id:NID.focus,title:'Session terminée 🎯',body:mins+' min de focus'+(what&&what!=='Session de focus'?' sur « '+what+' »':'')+'. Beau boulot.',schedule:{at:new Date(focusState.endAt)}}]));}
+function cancelFocusEnd(){if(isNative)nCancel([NID.focus]);}
+// Signature gratuite = 7 jours : la date d'expiration est lue par l'app native (AppDelegate) et rappelée la veille.
+async function loadExpiry(){if(!isNative)return;const r=await nat('Preferences','get',{key:'me_expiry'});const v=r&&r.value;const d=v?new Date(v):null;
+ S.expiry=d&&!isNaN(d)?d.toISOString():null;save();scheduleExpiry();render();}
+function expiryDays(){if(!S.expiry)return null;return Math.ceil((new Date(S.expiry)-Date.now())/86400000)}
+function scheduleExpiry(){if(!isNative||!S.expiry)return;const exp=new Date(S.expiry).getTime(),now=Date.now(),list=[];const t1=exp-24*3600e3,t2=exp-3*3600e3;
+ if(t1>now)list.push({id:NID.exp1,title:'Me expire demain',body:'Branche ton iPhone au Mac et relance Sideloadly (2 min) : 7 jours de plus, tes données restent.',schedule:{at:new Date(t1)}});
+ if(t2>now)list.push({id:NID.exp2,title:'Me expire dans 3 h',body:'Pense à la re-signer avec Sideloadly avant qu\'elle ne s\'ouvre plus.',schedule:{at:new Date(t2)}});
+ nCancel([NID.exp1,NID.exp2]).then(()=>nativePerm(false)).then(ok=>{if(ok)nSchedule(list)});}
 
 /* ========== NAV ========== */
-function go(s){if(document.querySelector('.screen.on').dataset.s==='lecteur'&&s!=='lecteur')leaveReader();
+function go(s){
  document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('on',e.dataset.s===s));
  const sc=document.querySelector('.screen[data-s="'+s+'"] .scroll');if(sc)sc.scrollTop=0;syncTabs();}
 
@@ -339,8 +546,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'closesheet':closeSheet();break;
   case 'theme':setTheme(arg);break;
   case 'ideafilter':ideaFilter=arg;renderIdees();break;
-  case 'togglecheck':{const[cid,idx]=arg.split(':');const c=S.clients.find(x=>x.id===cid);if(c){c.checks[+idx][1]=!c.checks[+idx][1];save();refreshSheet();render();}break;}
-  case 'toggletask':{const t=S.tasks.find(x=>x.id===arg);if(t){t.done=!t.done;save();render();refreshSheet();}break;}
+  case 'togglecheck':{const[cid,idx]=arg.split(':');const c=S.clients.find(x=>x.id===cid);if(c){c.checks[+idx][1]=!c.checks[+idx][1];hap(c.checks[+idx][1]?'success':'light');save();refreshSheet();render();}break;}
+  case 'toggletask':{const t=S.tasks.find(x=>x.id===arg);if(t){t.done=!t.done;hap(t.done?'success':'light');save();render();refreshSheet();}break;}
   case 'startfocus':{const key=curSheetKey;let label='Session de focus';if(key&&key.startsWith('client:')){const c=S.clients.find(x=>x.id===key.slice(7));if(c)label='Focus · '+c.name;}closeSheet();openFocus(label);break;}
   case 'focus-start':startFocus();break;
   case 'focus-pause':pauseFocus();break;
@@ -351,27 +558,24 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'planstep':{if(!curPlan)break;const i=+arg;if(curPlan.steps[i]){curPlan.steps[i].done=!curPlan.steps[i].done;const nd=curPlan.steps.findIndex(s=>!s.done);curPlan.cur=nd<0?curPlan.steps.length:nd;sheet.innerHTML=build(curPlan);}break;}
   case 'planblocked':{if(!curPlan)break;const i=curPlan.cur;const s=curPlan.steps[i];if(s){const micro=[{t:s.t+' — geste 1',why:'Le plus petit début possible.',d:'2 min',min:2,tag:'Commence ici',done:false},{t:s.t+' — geste 2',why:'Continue sur ta lancée.',d:'5 min',min:5,tag:'',done:false},{t:s.t+' — finir',why:'Termine l’étape.',d:(Math.max(3,s.min-7))+' min',min:Math.max(3,s.min-7),tag:'',done:false}];curPlan.steps.splice(i,1,...micro);sheet.innerHTML=build(curPlan);toast('Étape re-découpée en micro-gestes');}break;}
   case 'planfocus':{const label=curPlan?('Focus · '+(curPlan.steps[curPlan.cur]||curPlan.steps[0]).t):'Focus';closeSheet();openFocus(label);break;}
-  case 'keepconcept':{S.concepts.unshift({title:'Commencer petit',explanation:'Réduire la première étape jusqu’à deux minutes.',ref:(readerBook?readerBook.title:'Lecture')+' · p. '+(readerBook?readerBook.page:'—')});save();closeSheet();toast('Gardé dans ton carnet');break;}
   case 'ideafilterx':break;
   case 'idea-add':openIdeaAdd();break;
   case 'addclient':openAddClient();break;
-  case 'reader':openReader(arg);break;
-  case 'backbiblio':leaveReader();go('biblio');break;
-  case 'importbook':toast('Import PDF : bientôt (nécessite un serveur).');break;
-  case 'pagenext':{if(readerBook){readerBook.page=Math.min(readerBook.pages,readerBook.page+1);save();renderReader();}break;}
-  case 'pageprev':{if(readerBook){readerBook.page=Math.max(0,readerBook.page-1);save();renderReader();}break;}
-  case 'textsize':{S.textSize=S.textSize>=21?15:S.textSize+2;save();renderReader();break;}
-  case 'notif':requestNotif();break;
+  case 'reader':openReader('b',arg);break;
+  case 'readidea':openArticle(arg);break;
+  case 'openurl':{const it=S.ideas.find(x=>x.id===arg);if(it&&it.url)window.open(it.url,'_blank');break;}
+  case 'importbook':toast('Import de tes livres (EPUB) : prochaine étape.');break;
+  case 'notif':toggleNotif();break;
   case 'editprofile':openEditProfile();break;
   case 'editmorning':promptSheet({eye:'RÉGLAGE',title:'Rappel du matin',fields:[{id:'pm',ph:'08:00',val:S.profile.morning,input:'type="time"'}],ok:'Enregistrer',onok:()=>{const v=document.getElementById('pm').value;if(v){S.profile.morning=v;save();scheduleMorning();}closeSheet();render();toast('Rappel réglé');}});break;
   case 'editfocus':promptSheet({eye:'RÉGLAGE',title:'Durée du focus',fields:[{id:'pf',ph:'25',val:S.profile.focusMin,input:'type="number" min="5" max="90"'}],ok:'Enregistrer',onok:()=>{const v=parseInt(document.getElementById('pf').value,10);if(v>=5&&v<=90){S.profile.focusMin=v;save();}closeSheet();render();toast('Durée réglée');}});break;
   case 'promptok':{if(promptSheet._cb)promptSheet._cb();break;}
-  case 'openurl':break;
+  default:if(cmd.startsWith('rd-'))rdAct(cmd,arg);
  }
 });
 /* sheet close gestures */
 document.getElementById('scrim').addEventListener('click',closeSheet);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.body.classList.contains('lockon'))return;if(open)closeSheet();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.body.classList.contains('lockon'))return;if(RD){const el=document.getElementById('reader');if(el.classList.contains('ask')||el.classList.contains('pop')){el.classList.remove('ask','pop');return}closeReader();return}if(open)closeSheet();}});
 let sy=null;sheet.addEventListener('touchstart',e=>sy=e.touches[0].clientY,{passive:true});sheet.addEventListener('touchmove',e=>{if(sy!=null&&e.touches[0].clientY-sy>70){closeSheet();sy=null}},{passive:true});
 
 function openPark(){curSheetKey='park';sheet.scrollTop=0;
@@ -384,7 +588,15 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
  else if(a.startsWith('parktoggle:')){const id=a.slice(11);const p=S.parking.find(x=>x.id===id);if(p){p.done=!p.done;save();openPark();render();}}
 });
 
-function openIdeaAdd(){promptSheet({eye:'NOUVELLE IDÉE',title:'Colle un lien ou écris',fields:[{id:'iT',ph:'Titre ou idée'},{id:'iU',ph:'Lien (optionnel)'}],seg:{label:'TYPE',options:['Reel','Note','Plan','À lire']},ok:'Ajouter',onok:()=>{const t=document.getElementById('iT').value.trim();if(!t){toast('Écris au moins un titre');return}const u=document.getElementById('iU').value.trim();const map={'Reel':'reel','Note':'note','Plan':'plan','À lire':'read'};const kind=map[segVal('pseg')]||'note';S.ideas.unshift({id:uid(),kind:kind,title:t,sub:u?'Lien enregistré':'',url:u});save();closeSheet();ideaFilter='tout';renderIdees();go('idees');toast('Idée ajoutée');}});
+function openIdeaAdd(){promptSheet({eye:'NOUVELLE IDÉE',title:'Colle un lien ou écris',fields:[{id:'iT',ph:'Titre ou idée'},{id:'iU',ph:'Lien (optionnel)',input:'type="url" inputmode="url"'},{id:'iX',type:'textarea',ph:'Texte d\'un article à lire (optionnel)'}],seg:{label:'TYPE',options:['Reel','Note','Plan','À lire']},ok:'Ajouter',onok:()=>{
+ const u=document.getElementById('iU').value.trim(),x=document.getElementById('iX').value.trim();let t=document.getElementById('iT').value.trim();
+ if(!t&&!u&&!x){toast('Écris au moins un titre');return}
+ const map={'Reel':'reel','Note':'note','Plan':'plan','À lire':'read'};const kind=x?'read':(map[segVal('pseg')]||'note');
+ if(!t)t=u?u.replace(/^https?:\/\/(www\.)?/,'').split('/')[0]:x.split(/\s+/).slice(0,6).join(' ')+'…';
+ const it={id:uid(),kind:kind,title:t,sub:u?'Lien enregistré':'',url:u};
+ if(x){it.body=textToBlocks(x);it.mins=Math.max(1,Math.round(x.split(/\s+/).length/230));it.sub=it.mins+' min';}
+ S.ideas.unshift(it);save();closeSheet();ideaFilter='tout';renderIdees();go('idees');toast('Idée ajoutée');hap('light');
+ if(kind==='read'&&u&&!x&&isNative)prepArticle(it).then(ok=>{if(ok)toast('Article prêt à lire, même hors-ligne')});}});
 }
 function openAddClient(){promptSheet({eye:'NOUVEAU CLIENT',title:'Ajouter un client',fields:[{id:'cN',ph:'Nom'},{id:'cK',ph:'Type (ex. Salon · coiffure)'},{id:'cR',ph:'Première règle / tâche'}],ok:'Ajouter',onok:()=>{const n=document.getElementById('cN').value.trim();if(!n){toast('Donne un nom');return}const k=document.getElementById('cK').value.trim()||'Client';const r=document.getElementById('cR').value.trim();const colors=['#C9A24B','#D86A8E','#4E8DCB','#9B6DD8','#5BB97E','#E0975C','#6D9BFF','#4ECB86'];S.clients.push({id:uid(),name:n,kind:k,color:colors[S.clients.length%colors.length],priority:false,tag:k.toUpperCase(),rules:r?[r]:[],checks:r?[[r,false]]:[]});save();closeSheet();render();go('clients');toast('Client ajouté');}});
 }
@@ -392,13 +604,26 @@ function openEditProfile(){promptSheet({eye:'PROFIL',title:'Modifier',fields:[{i
 }
 
 /* ========== THEME ========== */
-function setTheme(n){const t=THEMES[n];if(!t)return;S.theme=n;const r=document.documentElement.style;for(const k in t)r.setProperty('--'+k,t[k]);const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',t.bg);save();render();}
+function setTheme(n){const t=THEMES[n];if(!t)return;S.theme=n;const r=document.documentElement.style;for(const k in t)r.setProperty('--'+k,t[k]);r.colorScheme=n==='clair'?'light':'dark';const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',t.bg);save();render();if(!RD)statusBarFor(false);}
+// barre d'état iOS : texte clair sur fond sombre, foncé sur fond clair
+function statusBarFor(reading){if(!isNative)return;const light=reading?rdIsLight():S.theme==='clair';nat('StatusBar','setStyle',{style:light?'LIGHT':'DARK'});}
 
 /* ========== BOOT ========== */
 function boot(){load();setTheme(S.theme);render();clock();setInterval(clock,20000);
- if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)document.body.classList.add('standalone');
- if(S.notif&&'Notification'in window&&Notification.permission==='granted')scheduleMorning();
- if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+ if(isNative||matchMedia('(display-mode:standalone)').matches||navigator.standalone)document.body.classList.add('standalone');
+ if(isNative)document.body.classList.add('native');
+ setTimeout(()=>document.body.classList.add('settled'),1400); // après l'entrée : plus d'animation à chaque mise à jour
+ restoreFocus();
+ if(isNative)nativeBoot();
+ else{if(S.notif&&'Notification'in window&&Notification.permission==='granted')scheduleMorning();
+  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});}
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')onResume();});
 }
-document.getElementById('lock');
+async function nativeBoot(){statusBarFor(false);
+ if(!S.askedNotif){S.askedNotif=true;save();S.notif=await nativePerm(true);save();render();}   // 1er lancement : demande l'autorisation
+ else if(S.notif&&!(await nativePerm(false))){S.notif=false;save();render();}               // autorisation retirée dans Réglages
+ if(S.notif)scheduleMorning();
+ await loadExpiry();
+}
+function onResume(){clock();const changed=rollDay();if(focusState.running)tick();if(changed)render();}
 boot();

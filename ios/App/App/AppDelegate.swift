@@ -7,7 +7,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        // Publie la date d'expiration de la signature (7 jours avec un Apple ID gratuit) pour l'app web.
+        MeSigning.publishExpiry()
         return true
     }
 
@@ -46,4 +47,32 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return ApplicationDelegateProxy.shared.application(application, continue: userActivity, restorationHandler: restorationHandler)
     }
 
+}
+
+/// Signature gratuite (Apple ID) = profil valable 7 jours.
+/// On lit sa date d'expiration dans embedded.mobileprovision et on la publie pour l'app web,
+/// qui la lit avec @capacitor/preferences (clé "me_expiry") pour afficher le compte à rebours
+/// et programmer un rappel la veille.
+enum MeSigning {
+    static let storageKey = "CapacitorStorage.me_expiry"
+
+    static func publishExpiry() {
+        let defaults = UserDefaults.standard
+        guard let date = expirationDate() else {
+            defaults.removeObject(forKey: storageKey)
+            return
+        }
+        defaults.set(ISO8601DateFormatter().string(from: date), forKey: storageKey)
+    }
+
+    static func expirationDate() -> Date? {
+        guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        // Le profil est une enveloppe PKCS#7 qui contient un plist XML lisible tel quel.
+        guard let start = data.range(of: Data("<?xml".utf8)),
+              let end = data.range(of: Data("</plist>".utf8), in: start.lowerBound..<data.endIndex) else { return nil }
+        let plistData = data.subdata(in: start.lowerBound..<end.upperBound)
+        guard let plist = try? PropertyListSerialization.propertyList(from: plistData, options: [], format: nil) as? [String: Any] else { return nil }
+        return plist["ExpirationDate"] as? Date
+    }
 }

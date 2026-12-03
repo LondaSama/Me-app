@@ -619,6 +619,7 @@ function boot(){load();setTheme(S.theme);render();clock();setInterval(clock,2000
  else{if(S.notif&&'Notification'in window&&Notification.permission==='granted')scheduleMorning();
   if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});}
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')onResume();});
+ document.addEventListener('touchstart',()=>{},{passive:true}); // active les effets :active (appui) sur iOS
 }
 async function nativeBoot(){statusBarFor(false);
  if(!S.askedNotif){S.askedNotif=true;save();S.notif=await nativePerm(true);save();render();}   // 1er lancement : demande l'autorisation

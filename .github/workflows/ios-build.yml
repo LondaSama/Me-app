@@ -59,8 +59,15 @@ jobs:
         working-directory: ios/App
         run: |
           APP=build/Build/Products/Release-iphoneos/App.app
+          # garde-fous : binaire arm64, frameworks Capacitor embarqués, app web présente
           test -d "$APP"
+          test -f "$APP/App"
+          lipo -info "$APP/App" | grep -q arm64
+          test -d "$APP/Frameworks/Capacitor.framework"
+          for p in CapacitorLocalNotifications CapacitorHaptics CapacitorStatusBar CapacitorKeyboard CapacitorPreferences; do test -d "$APP/Frameworks/$p.framework"; done
           test -f "$APP/public/index.html"
+          grep -q "capacitorExports" "$APP/public/index.html"
+          ls "$APP/Frameworks"; du -sh "$APP"
           rm -rf Payload && mkdir Payload
           cp -R "$APP" Payload/
           zip -qry "$GITHUB_WORKSPACE/Me.ipa" Payload

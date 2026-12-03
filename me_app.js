@@ -513,8 +513,9 @@ async function toggleNotif(){
 function scheduleMorning(){const[h,m]=(S.profile.morning||'08:00').split(':').map(Number);const title='Bonjour '+S.profile.name+' ☀️',body='Prépare ta journée : ouvre Me et cale ton premier bloc.';
  if(isNative){nCancel([NID.morning]).then(()=>{if(S.notif)nSchedule([{id:NID.morning,title,body,schedule:{on:{hour:h,minute:m}}}])});return}
  if(!S.notif)return;const now=new Date();const t=new Date();t.setHours(h,m,0,0);if(t<=now)t.setDate(t.getDate()+1);const ms=t-now;clearTimeout(scheduleMorning._t);if(ms<86400000)scheduleMorning._t=setTimeout(()=>{notify(title,body);scheduleMorning();},ms);}
-function scheduleFocusEnd(){if(!isNative||!S.notif||!focusState.endAt)return;const mins=Math.round(focusState.total/60);const what=focusState.label.replace(/^Focus · /,'');
- nCancel([NID.focus]).then(()=>nSchedule([{id:NID.focus,title:'Session terminée 🎯',body:mins+' min de focus'+(what&&what!=='Session de focus'?' sur « '+what+' »':'')+'. Beau boulot.',schedule:{at:new Date(focusState.endAt)}}]));}
+function scheduleFocusEnd(){if(!isNative||!S.notif||!focusState.endAt)return;const end=focusState.endAt,mins=Math.round(focusState.total/60);const what=focusState.label.replace(/^Focus · /,'');
+ // on fige l'heure de fin maintenant : si la session est mise en pause entre-temps, on ne programme rien
+ nCancel([NID.focus]).then(()=>{if(focusState.running&&focusState.endAt===end&&end>Date.now())nSchedule([{id:NID.focus,title:'Session terminée 🎯',body:mins+' min de focus'+(what&&what!=='Session de focus'?' sur « '+what+' »':'')+'. Beau boulot.',schedule:{at:new Date(end)}}])});}
 function cancelFocusEnd(){if(isNative)nCancel([NID.focus]);}
 // Signature gratuite = 7 jours : la date d'expiration est lue par l'app native (AppDelegate) et rappelée la veille.
 async function loadExpiry(){if(!isNative)return;const r=await nat('Preferences','get',{key:'me_expiry'});const v=r&&r.value;const d=v?new Date(v):null;

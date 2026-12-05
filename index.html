@@ -37,7 +37,7 @@ body.standalone .sb>*{display:none}
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:translateX(10px);transition:opacity .32s,transform .42s cubic-bezier(.22,1,.36,1)}
 .screen.on{opacity:1;pointer-events:auto;transform:none}
 .scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 18px 16px;-webkit-overflow-scrolling:touch}
-.scroll::-webkit-scrollbar{display:none}
+body:not(.mac) .scroll::-webkit-scrollbar{display:none}
 .rise{opacity:0;transform:translateY(16px);animation:rise .7s cubic-bezier(.22,1,.36,1) forwards}
 @keyframes rise{to{opacity:1;transform:none}}
 .hd{display:flex;align-items:center;gap:12px;margin:8px 2px 18px}
@@ -302,6 +302,66 @@ body.reading .reader{opacity:1;pointer-events:auto;transform:none}
 .rps>div{flex:1;background:var(--rglassb);border-radius:14px;padding:10px 6px;text-align:center}
 .rps b{display:block;font-size:16px;font-weight:600}
 .rps span{font-size:11px;color:var(--rmut)}
+/* ===== SYNCHRO (Mac ↔ iPhone) ===== */
+.sy-qrw{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.sy-qr{width:236px;height:236px;flex:none;border-radius:20px;background:#fff;padding:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px -12px rgba(0,0,0,.5)}
+.sy-qr img{width:100%;height:100%;display:block;image-rendering:pixelated}
+.sy-qr .sy-note{color:#666;margin:0}
+.sy-steps{flex:1;min-width:210px}
+.sy-st{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:var(--mut);margin-bottom:10px}
+.sy-st b{width:22px;height:22px;border-radius:50%;background:var(--card2);box-shadow:inset 0 0 0 1px var(--hair);color:var(--ink);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none;margin-top:-1px}
+.sy-st span b{display:inline;width:auto;height:auto;background:none;box-shadow:none;font-size:inherit;color:var(--ink);margin:0}
+.sy-stat{display:flex;align-items:center;gap:11px;font-size:14px;line-height:1.35}
+.sy-sub{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+.sy-dot{width:9px;height:9px;border-radius:50%;background:var(--mut2);flex:none}
+.sy-dot.ok{background:var(--ok);box-shadow:0 0 0 4px rgba(78,203,134,.15)}
+.sy-dot.err{background:var(--acc);box-shadow:0 0 0 4px rgba(255,107,61,.15)}
+.sy-note{font-size:12.5px;line-height:1.5;color:var(--mut);margin-top:10px}
+.sy-err{font-size:12.5px;line-height:1.45;color:var(--acc);margin-top:8px}
+.sy-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sy-btns.sy-in{margin:-2px 0 12px 32px}
+.sbtn{height:40px;padding:0 14px;border-radius:12px;background:var(--card2);box-shadow:inset 0 0 0 1px var(--hair);font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:7px;color:var(--ink)}
+.sbtn.acc{background:var(--acc);color:#160A05;box-shadow:none}
+.sbtn:active{transform:scale(.96)}
+.sy-peer{display:flex;align-items:center;gap:10px;padding:12px 0 0;margin-top:14px;box-shadow:0 -1px 0 var(--hair);font-size:13.5px;color:var(--mut)}
+.sy-peer b{color:var(--ink)}
+.setcard .field{margin-top:10px}
+/* ===== APP MAC : fenêtre redimensionnable, barre latérale, feuilles en fenêtres centrées ===== */
+body.mac{padding:0;display:block;background:var(--bg);overflow:hidden}
+body.mac .phone{width:100vw;height:100vh;max-height:none;border-radius:0;box-shadow:none}
+body.mac .app{flex-direction:row}
+body.mac .sb{display:none}
+body.mac .tabs{order:-1;width:214px;height:auto;flex:none;flex-direction:column;align-items:stretch;gap:2px;padding:6px 12px 14px;background:none;box-shadow:1px 0 0 var(--hair)}
+body.mac .sbrand{font-size:22px;font-weight:600;letter-spacing:-.03em;padding:4px 10px 16px}
+body.mac .tab{flex:none;flex-direction:row;align-items:center;gap:11px;min-height:36px;padding:0 10px;border-radius:10px;font-size:14px;font-weight:500;color:var(--mut);transition:background .15s,color .15s}
+body.mac .tab .ib{width:22px;height:22px}
+body.mac .tab:hover{background:var(--card);color:var(--ink)}
+body.mac .tab.on{background:var(--card2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--hair)}
+body.mac .tab .tl{display:flex;flex-direction:column;min-width:0}
+body.mac .tab small{font-size:11px;color:var(--mut2);font-weight:500;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.mac .sgap{flex:1}
+body.mac .sytab{min-height:48px;padding:6px 10px}
+body.mac .views{flex:1;min-width:0}
+body.mac .scroll{padding:14px max(36px,calc((100% - 760px) / 2)) 48px}
+body.mac .cli{margin:0 0 20px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));overflow:visible}
+body.mac .ccard{width:auto}
+body.mac .chips{margin:0 0 16px!important;padding:0!important;flex-wrap:wrap}
+body.mac .bgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+body.mac .clist{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+body.mac .hero .l .s{max-width:none}
+body.mac .sm:hover,body.mac .clientC:hover,body.mac .ccard:hover,body.mac .setrow:hover .sl,body.mac .bk:hover .bkn{filter:brightness(1.08)}
+body.mac .sm:active{transform:scale(.97)}
+body.mac.open .app{transform:none;filter:brightness(.8)}
+body.mac .scrim{position:fixed}
+body.mac .sheet{position:fixed;left:50%;right:auto;top:50%;bottom:auto;width:min(560px,calc(100% - 48px));max-height:calc(100% - 64px);border-radius:24px;padding:24px 28px 28px;transform:translate(-50%,-46%) scale(.97)}
+body.mac.open .sheet{transform:translate(-50%,-50%)}
+body.mac .sheet .grip{display:none}
+body.mac .toast{bottom:30px}
+body.mac .rd-top{left:0;right:0;margin:0 auto;max-width:620px}
+body.mac .rd-panel{left:50%;right:auto;width:min(560px,calc(100% - 40px));margin-left:calc(min(560px,calc(100% - 40px)) / -2)}
+body.mac .rd-pop{right:max(12px,calc((100% - 620px) / 2))}
+body.mac .rd-scroll:focus{outline:none}
+@media (max-width:820px){body.mac .tabs{width:64px;padding:6px 8px 14px}body.mac .tab .tl,body.mac .sbrand{display:none}body.mac .tab{justify-content:center;padding:0}body.mac .scroll{padding:14px 22px 40px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}.rise{animation:none!important;opacity:1!important;transform:none!important}}
 </style></head><body>
 <div class="phone"><div class="app">
@@ -314,6 +374,7 @@ body.reading .reader{opacity:1;pointer-events:auto;transform:none}
 <section class="screen" data-s="moi"><div class="scroll" id="sc-moi"></div></section>
 <section class="screen" data-s="biblio"><div class="scroll" id="sc-biblio" style="padding-bottom:24px"></div></section>
 <section class="screen" data-s="install"><div class="scroll" id="sc-install"></div></section>
+<section class="screen" data-s="sync"><div class="scroll" id="sc-sync"></div></section>
 </div>
 <nav class="tabs" id="tabs"></nav>
 </div>
@@ -333,7 +394,9 @@ Object.assign(IC,{
  share:{b:'<path fill="currentColor" d="M12 2.5a1 1 0 0 1 .7.3l3.5 3.5a1 1 0 1 1-1.4 1.4L13 5.9V15a1 1 0 1 1-2 0V5.9L9.2 7.7a1 1 0 1 1-1.4-1.4l3.5-3.5a1 1 0 0 1 .7-.3Z"/><path fill="currentColor" d="M5 10a2 2 0 0 1 2-2h2a1 1 0 1 1 0 2H7v9h10v-9h-2a1 1 0 1 1 0-2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-9Z"/>',w:24,h:24},
  trash:{b:'<path fill="currentColor" fill-rule="evenodd" d="M10 2a1 1 0 0 0-1 1v1H5a1 1 0 0 0 0 2h14a1 1 0 1 0 0-2h-4V3a1 1 0 0 0-1-1h-4ZM6 8a1 1 0 0 1 1 1v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V9a1 1 0 1 1 2 0v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V9a1 1 0 0 1 1-1Z" clip-rule="evenodd"/>',w:24,h:24},
  edit:{b:'<path fill="currentColor" d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8.9 17.1l-4 1.1 1.1-4L16.5 3.5Z"/>',w:24,h:24},
- link:{b:'<path fill="currentColor" d="M10.5 7.5a1 1 0 0 1 0 2 2.5 2.5 0 0 0 0 5h2a1 1 0 1 1 0 2h-2a4.5 4.5 0 0 1 0-9Zm3 0h2a4.5 4.5 0 0 1 0 9 1 1 0 1 1 0-2 2.5 2.5 0 0 0 0-5h-2a1 1 0 1 1 0-2Z"/><path fill="currentColor" d="M8.5 11h7a1 1 0 1 1 0 2h-7a1 1 0 1 1 0-2Z"/>',w:24,h:24}
+ link:{b:'<path fill="currentColor" d="M10.5 7.5a1 1 0 0 1 0 2 2.5 2.5 0 0 0 0 5h2a1 1 0 1 1 0 2h-2a4.5 4.5 0 0 1 0-9Zm3 0h2a4.5 4.5 0 0 1 0 9 1 1 0 1 1 0-2 2.5 2.5 0 0 0 0-5h-2a1 1 0 1 1 0-2Z"/><path fill="currentColor" d="M8.5 11h7a1 1 0 1 1 0 2h-7a1 1 0 1 1 0-2Z"/>',w:24,h:24},
+ sync:{b:'<path fill="currentColor" d="M12 4a8 8 0 0 1 7.2 4.5H17a1 1 0 1 0 0 2h4.5a1 1 0 0 0 1-1V5a1 1 0 1 0-2 0v1.8A10 10 0 0 0 2.1 10.9a1 1 0 0 0 2 .3A8 8 0 0 1 12 4Zm9 8.1a1 1 0 0 0-1.1.9A8 8 0 0 1 4.8 15.5H7a1 1 0 1 0 0-2H2.5a1 1 0 0 0-1 1V19a1 1 0 1 0 2 0v-1.8a10 10 0 0 0 18.4-4 1 1 0 0 0-.9-1.1Z"/>',w:24,h:24},
+ laptop:{b:'<path fill="currentColor" d="M5 5.5A1.5 1.5 0 0 1 6.5 4h11A1.5 1.5 0 0 1 19 5.5V15H5V5.5Zm-3 11h20v1A2.5 2.5 0 0 1 19.5 20h-15A2.5 2.5 0 0 1 2 17.5v-1Z"/>',w:24,h:24}
 });
 function svg(n,s,c){const g=IC[n]||IC.caret;return '<svg viewBox="0 0 '+g.w+' '+g.h+'" width="'+s+'" height="'+s+'" style="display:block'+(c?';color:'+c:'')+'" aria-hidden="true">'+g.b+'</svg>'}
 
@@ -343,6 +406,10 @@ const isNative=!!(CAP&&((typeof CAP.isNativePlatform==='function'&&CAP.isNativeP
 const P=(CAP&&CAP.Plugins)||{};
 function nat(plugin,method,opts){try{const p=P[plugin];if(!isNative||!p||typeof p[method]!=='function')return Promise.resolve(null);return Promise.resolve(p[method](opts||{})).catch(()=>null);}catch(e){return Promise.resolve(null)}}
 function hap(k){if(!isNative)return;if(k==='success'||k==='warning'||k==='error')nat('Haptics','notification',{type:k.toUpperCase()});else nat('Haptics','impact',{style:(k||'light').toUpperCase()});}
+/* ---------- pont natif (app Mac : WebKit + Swift, voir mac/) ---------- */
+const MAC=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.meMac);
+function mac(cmd,args){if(!MAC)return Promise.resolve(null);try{return Promise.resolve(window.webkit.messageHandlers.meMac.postMessage(Object.assign({cmd},args||{}))).catch(()=>null)}catch(e){return Promise.resolve(null)}}
+const hasNotif=isNative||MAC; // vraies notifications du système (programmées, app fermée comprise)
 
 /* ---------- state ---------- */
 const THEMES={encre:{bg:'#0A0A0B',card:'#151518',card2:'#1C1C20',hair:'rgba(255,255,255,.07)',ink:'#F5F4F2',mut:'#86868C',mut2:'#605F66',track:'rgba(255,255,255,.1)',bar:'#3A3A40'},ardoise:{bg:'#0E1016',card:'#171A22',card2:'#1E222C',hair:'rgba(255,255,255,.07)',ink:'#EEF1F6',mut:'#828A99',mut2:'#5A6170',track:'rgba(255,255,255,.1)',bar:'#363B47'},chaude:{bg:'#120E0B',card:'#1C1713',card2:'#241D17',hair:'rgba(255,255,255,.07)',ink:'#F4EFEA',mut:'#94887C',mut2:'#6A6054',track:'rgba(255,255,255,.1)',bar:'#3E372F'},foret:{bg:'#0A100D',card:'#141B17',card2:'#1B241E',hair:'rgba(255,255,255,.07)',ink:'#EDF3EF',mut:'#7E9089',mut2:'#586860',track:'rgba(255,255,255,.1)',bar:'#2F3A34'},clair:{bg:'#FFFFFF',card:'#FFFFFF',card2:'#F1F4F8',hair:'rgba(16,22,38,.10)',ink:'#0E1116',mut:'#6A7280',mut2:'#AAB0BA',track:'rgba(16,22,38,.10)',bar:'#CBD2DB'}};
@@ -367,7 +434,7 @@ function seed(){return{
   {id:uid(),client:'SOCAS',title:'Montage vidéo promo',block:'15:00',done:false},
   {id:uid(),client:null,title:'Lecture 20 min',block:'13:00',done:false}
  ],
- focus:{todayMin:0,sessions:0,log:{}},
+ focus:{todayMin:0,sessions:0,log:{}},stats:{},
  reading:{todayMin:0,goalMin:20},
  read:{size:19,font:'serif',theme:'auto'},readPos:{},
  ideas:[
@@ -383,22 +450,31 @@ function seed(){return{
   {id:uid(),title:"L'Art de la guerre",author:'Sun Tzu',color:'#5B7A52',pages:180,page:180,status:'done'}
  ],
  concepts:[
-  {title:'Commencer petit',explanation:'Réduire la première étape jusqu’à deux minutes.',ref:'Atomic Habits · p. 108'}
+  {id:uid(),title:'Commencer petit',explanation:'Réduire la première étape jusqu’à deux minutes.',ref:'Atomic Habits · p. 108'}
  ],
  parking:[],
  textSize:17
 }}
 function dayKey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function todayKey(){return dayKey(new Date())}
-let S;
-function load(){try{const r=localStorage.getItem('me-state');if(r){S=JSON.parse(r);if(!S||S.v!==1)S=seed();}else S=seed();}catch(e){S=seed();}
+let S,DEV='',FRESH=false;
+function load(){FRESH=false;try{const r=localStorage.getItem('me-state');if(r){S=JSON.parse(r);if(!S||S.v!==1){S=seed();FRESH=true}}else{S=seed();FRESH=true}}catch(e){S=seed();FRESH=true}
+ DEV=devId();
  // migrations douces (anciennes données conservées)
  S.focus=S.focus||{todayMin:0,sessions:0};S.focus.log=S.focus.log||{};S.reading=S.reading||{todayMin:0,goalMin:20};
  S.read=Object.assign({size:19,font:'serif',theme:'auto'},S.read||{});S.readPos=S.readPos||{};S.parking=S.parking||[];S.concepts=S.concepts||[];
- rollDay();}
-// remise à zéro des compteurs du jour (au lancement ET au retour dans l'app)
-function rollDay(){if(S.lastDay!==todayKey()){S.focus.todayMin=0;S.focus.sessions=0;S.reading.todayMin=0;S.lastDay=todayKey();save();return true}return false}
-function save(){try{localStorage.setItem('me-state',JSON.stringify(S))}catch(e){}}
+ S.concepts.forEach(c=>{if(!c.id)c.id=uid()});
+ // compteurs par appareil (synchro) : l'historique existant devient celui de cet appareil
+ if(!S.stats){const me={f:Object.assign({},S.focus.log),s:{},r:{}};if(S.lastDay===todayKey()){me.s[todayKey()]=S.focus.sessions||0;me.r[todayKey()]=S.reading.todayMin||0}S.stats={};S.stats[DEV]=me}
+ recomputeStats();rollDay();}
+// minutes de focus / sessions / lecture : chaque appareil tient ses compteurs, l'app affiche la somme
+function statSum(kind,day){let t=0;for(const d in S.stats){const x=S.stats[d]&&S.stats[d][kind];if(x&&x[day])t+=x[day]}return t}
+function recomputeStats(){const log={};for(const d in S.stats){const f=(S.stats[d]&&S.stats[d].f)||{};for(const k in f)log[k]=(log[k]||0)+f[k]}
+ const k=todayKey();S.focus.log=log;S.focus.todayMin=log[k]||0;S.focus.sessions=statSum('s',k);S.reading.todayMin=statSum('r',k)}
+function addStat(kind,n){const k=todayKey();const me=S.stats[DEV]=S.stats[DEV]||{f:{},s:{},r:{}};me[kind]=me[kind]||{};me[kind][k]=(me[kind][k]||0)+n;recomputeStats()}
+// changement de jour (au lancement ET au retour dans l'app) : les compteurs « aujourd'hui » repartent de zéro
+function rollDay(){if(S.lastDay!==todayKey()){S.lastDay=todayKey();recomputeStats();save();return true}return false}
+function save(){try{localStorage.setItem('me-state',JSON.stringify(S))}catch(e){}syOnSave();macPersistSoon()}
 
 /* ---------- helpers ---------- */
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -425,12 +501,18 @@ function fmtDate(d){return d.toLocaleDateString('fr-FR',{weekday:'long',day:'num
 function gauge(pct,size,label){const r=52,c=2*Math.PI*r,dash=Math.max(0,Math.min(100,pct))/100*c;return '<div class="gauge" style="width:'+size+'px;height:'+size+'px"><svg width="'+size+'" height="'+size+'" viewBox="0 0 118 118" fill="none"><circle cx="59" cy="59" r="52" stroke="var(--track)" stroke-width="9"/><circle cx="59" cy="59" r="52" stroke="var(--acc)" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+dash.toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 59 59)"/></svg><div class="pct"><b>'+pct+'%</b><span>'+label+'</span></div></div>'}
 
 /* ========== RENDER SCREENS ========== */
-function render(){renderJour();renderClients();renderFocus();renderIdees();renderMoi();renderBiblio();renderInstall();renderTabs();}
+function render(){renderJour();renderClients();renderFocus();renderIdees();renderMoi();renderBiblio();renderInstall();renderSync();renderTabs();}
 
-function renderTabs(){const tabs=[['jour','home','Jour'],['clients','clients','Clients'],['focus','focus','Focus'],['idees','idees','Idées'],['moi','moi','Moi']];
+function renderTabs(){
+ if(MAC){// app Mac : barre latérale
+  const tabs=[['jour','home','Jour'],['clients','clients','Clients'],['focus','focus','Focus'],['idees','idees','Idées'],['biblio','book','Lecture'],['moi','moi','Moi']];
+  document.getElementById('tabs').innerHTML='<div class="sbrand">Me</div>'+tabs.map(t=>'<button class="tab" data-act="go:'+t[0]+'" data-tab="'+t[0]+'"><span class="ib">'+svg(t[1],20)+'</span><span class="tl">'+t[2]+'</span></button>').join('')+
+   '<div class="sgap"></div><button class="tab sytab" data-act="go:sync" data-tab="sync"><span class="ib">'+svg('sync',18)+'</span><span class="tl">Synchro<small>'+esc(syShort())+'</small></span></button>';
+  syncTabs();return}
+ const tabs=[['jour','home','Jour'],['clients','clients','Clients'],['focus','focus','Focus'],['idees','idees','Idées'],['moi','moi','Moi']];
  document.getElementById('tabs').innerHTML=tabs.map(t=>'<button class="tab" data-act="go:'+t[0]+'" data-tab="'+t[0]+'"><span class="ib">'+svg(t[1],27)+'</span>'+t[2]+'</button>').join('');
  syncTabs();}
-function syncTabs(){const cur=document.querySelector('.screen.on').dataset.s;const map={biblio:'jour',install:'moi'};const active=map[cur]||cur;document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.tab===active));}
+function syncTabs(){const cur=document.querySelector('.screen.on').dataset.s;const map=MAC?{install:'moi'}:{biblio:'jour',install:'moi',sync:'moi'};const active=map[cur]||cur;document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.tab===active));}
 
 function renderJour(){const p=S.profile,dp=dayProgress(),fh=focusHM();const rest=dp.total-dp.done;
  const prio=S.clients.find(c=>c.priority)||S.clients[0];
@@ -491,7 +573,7 @@ function renderIdees(){const filters=[['tout','Tout'],['reel','Reels'],['note','
  document.getElementById('sc-idees').innerHTML=
  '<div class="tt rise" style="animation-delay:.02s"><div><div class="ov">INSPIRATION & CONTENUS</div><h1>Idées</h1></div><span class="tpill">'+S.ideas.length+'</span></div>'+
  '<button class="decomp rise" data-act="idea-add" style="animation-delay:.06s;background:var(--card);box-shadow:inset 0 0 0 1px var(--hair)"><span class="di" style="background:var(--card2);color:var(--ink)">'+svg('add',24)+'</span><span class="dt"><b>Colle un lien ou écris une idée</b><span>Un Reel, une note, un plan de tournage…</span></span></button>'+
- '<div class="rise" style="animation-delay:.1s;display:flex;gap:8px;overflow-x:auto;margin:0 -18px 16px;padding:0 18px">'+filters.map(f=>'<span class="fchip'+(ideaFilter===f[0]?' on':'')+'" data-act="ideafilter:'+f[0]+'">'+f[1]+'</span>').join('')+'</div>'+
+ '<div class="rise chips" style="animation-delay:.1s;display:flex;gap:8px;overflow-x:auto;margin:0 -18px 16px;padding:0 18px">'+filters.map(f=>'<span class="fchip'+(ideaFilter===f[0]?' on':'')+'" data-act="ideafilter:'+f[0]+'">'+f[1]+'</span>').join('')+'</div>'+
  (items.length?'<div class="bento rise" style="animation-delay:.14s">'+cards+'</div>':'<div class="empty">Rien ici pour l’instant. Colle un lien ou écris une idée.</div>');
 }
 
@@ -511,15 +593,17 @@ function renderMoi(){const p=S.profile;const ed=expiryDays();
   '<button class="setrow" data-act="editmorning"><span class="si">'+svg('bell',20)+'</span><span class="sl">Rappel du matin</span><span class="sv">'+esc(p.morning)+'</span><span style="color:var(--mut2)">'+svg('caret',16)+'</span></button>'+
   '<button class="setrow" data-act="editfocus"><span class="si">'+svg('clock',20)+'</span><span class="sl">Durée du focus</span><span class="sv">'+p.focusMin+' min</span><span style="color:var(--mut2)">'+svg('caret',16)+'</span></button>'+
   '<button class="setrow" data-act="notif"><span class="si">'+svg('bell',20)+'</span><span class="sl">Notifications</span><span class="sv">'+(S.notif?'Activées':'Activer')+'</span><span style="color:var(--mut2)">'+svg('caret',16)+'</span></button>'+
-  '<button class="setrow" data-act="go:install"><span class="si">'+svg(isNative?'check':'share',20)+'</span><span class="sl">'+(isNative?'Ton app iPhone':'Installer sur l\'iPhone')+'</span><span class="sv">'+(isNative&&ed!==null?(ed>0?'J-'+ed:'expire'):'')+'</span><span style="color:var(--mut2)">'+svg('caret',16)+'</span></button>'+
+  '<button class="setrow" data-act="go:sync"><span class="si">'+svg('sync',20)+'</span><span class="sl">Synchronisation</span><span class="sv">'+esc(syShort())+'</span><span style="color:var(--mut2)">'+svg('caret',16)+'</span></button>'+
+  (MAC?'<button class="setrow" data-act="go:install"><span class="si">'+svg('playf',20)+'</span><span class="sl">Renouveler l\'app iPhone</span><span class="sv">'+(macPeerExpiry()!==null?(macPeerExpiry()>0?'J-'+macPeerExpiry():'expirée'):'')+'</span><span style="color:var(--mut2)">'+svg('caret',16)+'</span></button>':
+  '<button class="setrow" data-act="go:install"><span class="si">'+svg(isNative?'check':'share',20)+'</span><span class="sl">'+(isNative?'Ton app iPhone':'Installer sur l\'iPhone')+'</span><span class="sv">'+(isNative&&ed!==null?(ed>0?'J-'+ed:'expire'):'')+'</span><span style="color:var(--mut2)">'+svg('caret',16)+'</span></button>')+
  '</div>'+
- '<div class="empty" style="padding:12px 6px 30px">Me · tes données restent sur cet appareil.</div>';
+ '<div class="empty" style="padding:12px 6px 30px">'+(SY&&SY.key?'Me · tes données restent sur tes appareils, chiffrées.':'Me · tes données restent sur cet appareil.')+'</div>';
 }
 
 function renderBiblio(){const reading=S.books.filter(b=>b.status==='reading');const resume=reading[0];
  const bks=S.books.map(b=>{const pct=Math.round(b.page/b.pages*100);const st=b.status==='done'?'Terminé':(b.status==='to_read'?'À lire':'En cours · '+pct+'%');return '<button class="bk" data-act="reader:'+b.id+'"><span class="bkc" style="background:'+b.color+'">'+esc(b.title)+'</span><span class="bkn">'+esc(b.author)+'</span><span class="bkp"><i style="width:'+pct+'%"></i></span><span class="bks">'+st+'</span></button>'}).join('');
  document.getElementById('sc-biblio').innerHTML=
- '<button class="backb" data-act="go:jour">'+'<span style="transform:scaleX(-1);display:flex">'+svg('caret',18)+'</span>Retour</button>'+
+ (MAC?'':'<button class="backb" data-act="go:jour"><span style="transform:scaleX(-1);display:flex">'+svg('caret',18)+'</span>Retour</button>')+
  '<div class="tt" style="margin-top:2px"><div><div class="ov">MA BIBLIOTHÈQUE</div><h1>Lecture</h1></div><span class="tpill">'+S.books.length+' livres</span></div>'+
  (resume?'<button class="resume" data-act="reader:'+resume.id+'"><span class="rc" style="background:'+resume.color+'">'+initial(resume.title)+'</span><div style="flex:1"><div style="font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--mut)">REPRENDRE</div><div style="font-size:16px;font-weight:600;margin-top:4px">'+esc(resume.title)+'</div><div style="font-size:12.5px;color:var(--mut);margin-top:4px">Page '+resume.page+' / '+resume.pages+' · '+Math.max(0,S.reading.goalMin-S.reading.todayMin)+' min pour ton objectif</div></div><span style="width:44px;height:44px;border-radius:50%;background:var(--acc);color:#160A05;display:flex;align-items:center;justify-content:center;flex:none">'+svg('playf',20)+'</span></button>':'')+
  '<div class="bgrid">'+bks+'<button class="bk" data-act="importbook"><span class="import">'+svg('add',26)+'<span style="font-size:12.5px;font-weight:600">Importer un livre</span></span></button></div>'+
@@ -567,11 +651,12 @@ function rdApply(keep){const el=document.getElementById('reader');const p=keep?r
  el.classList.remove('t-nuit','t-sepia','t-papier','f-serif','f-sans');el.classList.add('t-'+rdTheme(),'f-'+S.read.font);el.style.setProperty('--rfs',S.read.size+'px');
  const pop=document.getElementById('rdPop');if(pop)pop.innerHTML=rdPopHTML();
  if(keep){const sc=document.getElementById('rdScroll');sc.scrollTop=p*(sc.scrollHeight-sc.clientHeight);rdUpdate()}
- if(isNative&&el.classList.contains('chrome'))statusBarFor(true)}
+ if(isNative&&el.classList.contains('chrome'))statusBarFor(true);
+ macChrome()}
 function openReader(kind,id){const d=rdData(kind,id);if(!d){if(kind==='a')openArticleEdit(id);return}
  RD=d;const words=d.blocks.reduce((a,b)=>a+(b[1]||'').split(/\s+/).length,0);RD.mins=Math.max(1,Math.round(words/230));
  const el=document.getElementById('reader');el.className='reader';
- el.innerHTML='<div class="rd-scroll" id="rdScroll"><article class="rd" lang="fr">'+
+ el.innerHTML='<div class="rd-scroll" id="rdScroll" tabindex="-1"><article class="rd" lang="fr">'+
   '<div class="rd-kicker">'+esc(d.kicker)+'</div><h1 class="rd-title">'+esc(d.title)+'</h1>'+
   '<div class="rd-meta">'+(d.meta?esc(d.meta)+' · ':'')+RD.mins+' min de lecture</div>'+
   '<div class="rd-body" id="rdBody">'+rdBlocksHTML(d.blocks)+'</div>'+rdEndHTML()+'</article></div>'+
@@ -585,14 +670,15 @@ function openReader(kind,id){const d=rdData(kind,id);if(!d){if(kind==='a')openAr
  const sc=document.getElementById('rdScroll');sc.addEventListener('scroll',rdOnScroll,{passive:true});sc.addEventListener('click',rdOnTap);
  document.body.classList.add('reading');
  requestAnimationFrame(()=>{const pos=S.readPos[d.key]||0;sc.scrollTop=pos*(sc.scrollHeight-sc.clientHeight);rdLastY=sc.scrollTop;rdUpdate()});
- clearInterval(rdTimer);rdTimer=setInterval(()=>{if(document.visibilityState==='visible'){rollDay();S.reading.todayMin=Math.min(999,S.reading.todayMin+1);save()}},60000);
+ clearInterval(rdTimer);rdTimer=setInterval(()=>{if(document.visibilityState==='visible'){rollDay();addStat('r',1);save()}},60000);
  if(kind==='b'&&d.book.status==='to_read'){d.book.status='reading';save()}
  if(isNative)nat('StatusBar','hide',{animation:'FADE'});
+ if(MAC)setTimeout(()=>{try{sc.focus({preventScroll:true})}catch(e){}},50); // flèches / espace pour défiler
  hap('light')}
 function closeReader(){if(!RD)return;S.readPos[RD.key]=rdProgress();save();clearInterval(rdTimer);rdTimer=null;clearTimeout(rdChromeT);
  const el=document.getElementById('reader');el.classList.remove('chrome','pop','ask','scrolling');document.body.classList.remove('reading');
  if(isNative){statusBarFor(false);nat('StatusBar','show',{animation:'FADE'})}
- RD=null;hap('light');render()}
+ RD=null;macChrome();hap('light');render()}
 function setChrome(on){const el=document.getElementById('reader');if(!el)return;el.classList.toggle('chrome',on);if(!on)el.classList.remove('pop');clearTimeout(rdChromeT);
  if(isNative){if(on){statusBarFor(true);nat('StatusBar','show',{animation:'FADE'})}else nat('StatusBar','hide',{animation:'FADE'})}
  if(on)rdChromeT=setTimeout(()=>{if(!el.classList.contains('pop'))setChrome(false)},4000)}
@@ -644,7 +730,9 @@ function rdAct(cmd,arg){const el=document.getElementById('reader');if(!RD||!el)r
 // glisser depuis le bord gauche = sortir (comme le retour iOS) · glisser le panneau vers le bas = le fermer
 (function(){const el=document.getElementById('reader');let sx=null,sy=0,py=null;
  el.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX<24?t.clientX:null;sy=t.clientY;const p=document.getElementById('rdPanel');py=(p&&p.contains(e.target)&&p.scrollTop<=0)?t.clientY:null},{passive:true});
- el.addEventListener('touchmove',e=>{const t=e.touches[0];if(sx!=null&&t.clientX-sx>80&&Math.abs(t.clientY-sy)<60){sx=null;closeReader();return}if(py!=null&&t.clientY-py>70){el.classList.remove('ask');py=null}},{passive:true})})();
+ el.addEventListener('touchmove',e=>{const t=e.touches[0];if(sx!=null&&t.clientX-sx>80&&Math.abs(t.clientY-sy)<60){sx=null;closeReader();return}if(py!=null&&t.clientY-py>70){el.classList.remove('ask');py=null}},{passive:true});
+ // Mac : la souris en haut de la page fait apparaître la barre (titre, progression, Aa)
+ if(MAC)el.addEventListener('mousemove',e=>{if(RD&&e.clientY<64&&!el.classList.contains('chrome')&&!el.classList.contains('ask'))setChrome(true)})})();
 
 /* ---------- articles : lien → texte propre, lisible hors-ligne ---------- */
 function textToBlocks(t){return t.replace(/\r/g,'').split(/\n+/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean).map(s=>[(s.length<80&&!/[.!?…:;,»"”)]$/.test(s))?'h2':'p',s])}
@@ -671,7 +759,8 @@ function extractArticle(html,url){let doc;try{doc=new DOMParser().parseFromStrin
  return{title,site,blocks,mins:Math.max(1,Math.round(words/230))}}
 async function prepArticle(it){if(!it||!it.url)return false;let html='';
  try{const H=P.CapacitorHttp;
-  if(isNative&&H&&typeof H.get==='function'){const r=await H.get({url:it.url,headers:{'Accept':'text/html,application/xhtml+xml','Accept-Language':'fr-FR,fr;q=0.9,en;q=0.7','User-Agent':navigator.userAgent},responseType:'text',connectTimeout:12000,readTimeout:15000});html=r&&typeof r.data==='string'?r.data:''}
+  if(MAC){const r=await mac('http',{url:it.url,method:'GET',headers:{'Accept':'text/html,application/xhtml+xml','Accept-Language':'fr-FR,fr;q=0.9,en;q=0.7','User-Agent':navigator.userAgent},timeout:15000});html=r&&typeof r.body==='string'?r.body:''}
+  else if(isNative&&H&&typeof H.get==='function'){const r=await H.get({url:it.url,headers:{'Accept':'text/html,application/xhtml+xml','Accept-Language':'fr-FR,fr;q=0.9,en;q=0.7','User-Agent':navigator.userAgent},responseType:'text',connectTimeout:12000,readTimeout:15000});html=r&&typeof r.data==='string'?r.data:''}
   else{const r=await fetch(it.url);html=await r.text()}}catch(e){return false}
  if(!html)return false;const ex=extractArticle(html,it.url);if(!ex||ex.blocks.length<3)return false;
  it.body=ex.blocks;if(!it.title||it.title===it.url)it.title=ex.title||it.title;it.site=ex.site;it.mins=ex.mins;it.sub=(ex.site?ex.site+' · ':'')+ex.mins+' min';save();render();return true}
@@ -680,7 +769,7 @@ async function openArticle(id){const it=S.ideas.find(x=>x.id===id);if(!it)return
  if(!it.url){openArticleEdit(id);return}
  toast('Préparation de l\'article…');
  if(await prepArticle(it)){openReader('a',id);return}
- toast(isNative?'Article non lisible ici — ouverture du lien':'Lecture intégrée dans l\'app iPhone — ouverture du lien');
+ toast(isNative||MAC?'Article non lisible ici — ouverture du lien':'Lecture intégrée dans les apps iPhone et Mac — ouverture du lien');
  setTimeout(()=>window.open(it.url,'_blank'),500)}
 function openArticleEdit(id){const it=S.ideas.find(x=>x.id===id);if(!it)return;
  promptSheet({eye:'À LIRE',title:it.title,fields:[{id:'aU',ph:'Lien de l\'article',val:it.url||''},{id:'aX',type:'textarea',ph:'Ou colle ici le texte de l\'article'}],ok:'Lire',onok:()=>{
@@ -697,7 +786,19 @@ function renderInstallNative(){const ed=expiryDays(),exp=S.expiry?new Date(S.exp
  '<div style="font-size:13px;line-height:1.55;color:var(--mut);margin-top:8px">Pour prolonger de 7 jours : branche l\'iPhone au Mac, ouvre <b style="color:var(--ink)">Sideloadly</b>, glisse <b style="color:var(--ink)">Me.ipa</b> et clique <b style="color:var(--ink)">Start</b>. Tes données restent sur le téléphone, et Me te prévient la veille.</div></div>'+
  '<div class="setcard"><div class="setlabel">CE QUE ME PEUT FAIRE</div><div style="font-size:13.5px;line-height:1.55;color:var(--mut)"><b style="color:var(--ink)">Dans l\'app :</b> focus anti-distraction avec alerte de fin même écran verrouillé, suivi de ton temps de focus et de lecture, rappel du matin, clients, idées, lecture immersive. Tout reste sur ton téléphone.<br><br><b style="color:var(--ink)">Bloquer tes autres apps :</b> seul « Temps d\'écran » d\'Apple le fait (Réglages › Temps d\'écran › Limites d\'apps). Pour qu\'une app perso y accède, Apple exige un compte développeur payant et une autorisation spéciale.</div></div>';}
 
-function renderInstall(){if(isNative){renderInstallNative();return}const standalone=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
+// app Mac : l'écran sert à renouveler l'app iPhone (c'est depuis le Mac qu'on la re-signe chaque semaine)
+function renderInstallMac(){const ed=macPeerExpiry();
+ document.getElementById('sc-install').innerHTML=
+ '<button class="backb" data-act="go:moi"><span style="transform:scaleX(-1);display:flex">'+svg('caret',18)+'</span>Retour</button>'+
+ '<div class="tt" style="margin-top:2px"><div><div class="ov">APP IPHONE · SIDELOADLY</div><h1>Ton iPhone</h1></div></div>'+
+ '<div class="setcard"><div class="setlabel">SIGNATURE · 7 JOURS</div><div style="font-size:14.5px;line-height:1.5">'+(ed!==null?(ed>0?'L\'app Me de ton iPhone expire dans <b>'+ed+' jour'+(ed>1?'s':'')+'</b>.':'L\'app Me de ton iPhone a <b>expiré</b> : renouvelle-la.'):'Avec un Apple ID gratuit, l\'app iPhone reste valable 7 jours après chaque installation.')+'</div>'+
+ '<div class="sy-note">'+(S.notif?'Ce Mac te le rappelle la veille.':'Active les notifications (Moi) pour un rappel la veille.')+'</div></div>'+
+ '<div class="setcard"><div class="setlabel">RENOUVELER EN 2 MINUTES</div>'+
+  syStep(1,'Branche l\'iPhone à ce Mac avec un câble et déverrouille-le.')+
+  syStep(2,'Ouvre <b>Sideloadly</b>, glisse <b>Me.ipa</b> dans la fenêtre, choisis ton iPhone et clique <b>Start</b>.')+
+  syStep(3,'Tes données restent sur l\'iPhone, et sur ce Mac.')+
+  '<div class="sy-btns"><button class="sbtn acc" data-act="sy-sideloadly">Ouvrir Sideloadly</button><button class="sbtn" data-act="sy-ipa">Télécharger la dernière Me.ipa</button></div></div>';}
+function renderInstall(){if(MAC){renderInstallMac();return}if(isNative){renderInstallNative();return}const standalone=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
  document.getElementById('sc-install').innerHTML=
  '<button class="backb" data-act="go:moi"><span style="transform:scaleX(-1);display:flex">'+svg('caret',18)+'</span>Retour</button>'+
  '<div class="tt" style="margin-top:2px"><div><div class="ov">PWA · SANS APP STORE</div><h1>Installer</h1></div></div>'+
@@ -794,7 +895,7 @@ function segVal(id){const b=document.querySelector('#'+id+' .segb.on');return b?
 /* ========== FOCUS LOCKDOWN ========== */
 // Minuteur basé sur l'heure de fin (endAt) : reste juste même si iOS met l'app en pause ou la ferme.
 let focusState={running:false,remain:0,total:0,label:'',timer:null,endAt:0};
-function persistFocus(){S.activeFocus=focusState.total?{label:focusState.label,total:focusState.total,remain:focusState.remain,running:focusState.running,endAt:focusState.endAt}:null;save();}
+function persistFocus(){S.activeFocus=focusState.total?{label:focusState.label,total:focusState.total,remain:focusState.remain,running:focusState.running,endAt:focusState.endAt}:null;save();macFocus();}
 function openFocus(label){const mins=S.profile.focusMin;focusState={running:false,remain:mins*60,total:mins*60,label:label||'Session de focus',timer:null,endAt:0};renderLock();document.body.classList.add('lockon');startFocus();}
 function remainNow(){return focusState.running?Math.max(0,Math.ceil((focusState.endAt-Date.now())/1000)):focusState.remain}
 function renderLock(){const r=52,c=2*Math.PI*r;const pct=focusState.total?focusState.remain/focusState.total:0;const dash=pct*c;
@@ -806,15 +907,15 @@ function renderLock(){const r=52,c=2*Math.PI*r;const pct=focusState.total?focusS
   (focusState.running?'<button class="lb-ghost" data-act="focus-pause">'+svg('pause',20)+'Pause</button>':'<button class="lb-main" data-act="focus-start">'+svg('playf',20)+'Reprendre</button>')+
   '<button class="lb-ghost" data-act="focus-end">'+svg('check',20)+'Terminer</button></div>'+
  '<button class="parkbtn" data-act="park">'+svg('bolt',18)+'Une distraction ? Note-la</button>'+
- '<div class="hint">'+(isNative?'Pose le téléphone : Me te prévient à la fin, même écran verrouillé. Pour bloquer d\'autres apps : Réglages › Temps d\'écran.':'Reste ici jusqu\'à la fin. iOS ne laisse pas une app web bloquer tes autres apps — mais toi, tu peux rester sur l\'essentiel.')+'</div>';
+ '<div class="hint">'+(MAC?'Le compte à rebours reste dans la barre des menus, et Me te prévient à la fin même si tu changes d\'app.':isNative?'Pose le téléphone : Me te prévient à la fin, même écran verrouillé. Pour bloquer d\'autres apps : Réglages › Temps d\'écran.':'Reste ici jusqu\'à la fin. iOS ne laisse pas une app web bloquer tes autres apps — mais toi, tu peux rester sur l\'essentiel.')+'</div>';
 }
 function tick(){if(!focusState.running)return;focusState.remain=remainNow();if(focusState.remain<=0){focusState.remain=0;completeFocus();return}renderLock();}
 function startFocus(){if(focusState.running||!focusState.total)return;focusState.running=true;focusState.endAt=Date.now()+focusState.remain*1000;clearInterval(focusState.timer);focusState.timer=setInterval(tick,1000);persistFocus();scheduleFocusEnd();renderLock();hap('medium');}
 function pauseFocus(){if(!focusState.running)return;focusState.remain=remainNow();focusState.running=false;focusState.endAt=0;clearInterval(focusState.timer);persistFocus();cancelFocusEnd();renderLock();hap('light');}
 function endFocus(completed){if(focusState.running)focusState.remain=remainNow();focusState.running=false;clearInterval(focusState.timer);if(!completed)cancelFocusEnd();document.body.classList.remove('lockon');
  const done=Math.round((focusState.total-focusState.remain)/60);
- if(done>=1){rollDay();S.focus.todayMin+=done;S.focus.sessions++;const k=todayKey();S.focus.log[k]=(S.focus.log[k]||0)+done;}
- focusState.total=0;S.activeFocus=null;save();render();
+ if(done>=1){rollDay();addStat('f',done);addStat('s',1);}
+ focusState.total=0;S.activeFocus=null;save();render();macFocus();
  if(completed){hap('success');notify('Session terminée 🎯',done+' min de focus. Beau boulot.');toast('Bravo — '+done+' min de focus ajoutées');}
  else if(done>=1)toast(done+' min de focus comptées');
 }
@@ -822,28 +923,31 @@ function completeFocus(){endFocus(true);}
 // au relancement : reprendre la session en cours (ou la valider si elle s'est terminée app fermée)
 function restoreFocus(){const a=S.activeFocus;if(!a||!a.total)return;focusState={running:!!a.running,remain:a.remain,total:a.total,label:a.label||'Session de focus',timer:null,endAt:a.endAt||0};
  if(focusState.running&&remainNow()<=0){focusState.remain=0;completeFocus();return}
- document.body.classList.add('lockon');renderLock();if(focusState.running){focusState.timer=setInterval(tick,1000);tick();}}
+ document.body.classList.add('lockon');renderLock();if(focusState.running){focusState.timer=setInterval(tick,1000);tick();}macFocus();}
 
 /* ========== NOTIFICATIONS ========== */
 // App iPhone : vraies notifications locales iOS (programmées, arrivent même app fermée).
 // Web : API Notification (seulement app ouverte).
-const NID={morning:1,focus:2,exp1:3,exp2:4};
-function notify(title,body){if(isNative||!S.notif)return;if(!('Notification'in window)||Notification.permission!=='granted')return;try{new Notification(title,{body:body,icon:'icon-192.png'})}catch(e){}}
-async function nativePerm(ask){if(!isNative)return false;let r=await nat('LocalNotifications','checkPermissions');if(r&&r.display==='granted')return true;if(!ask)return false;r=await nat('LocalNotifications','requestPermissions');return !!(r&&r.display==='granted');}
-function nSchedule(list){return list.length?nat('LocalNotifications','schedule',{notifications:list}):Promise.resolve(null)}
-function nCancel(ids){return nat('LocalNotifications','cancel',{notifications:ids.map(id=>({id}))})}
+const NID={morning:1,focus:2,exp1:3,exp2:4,iexp:5};
+function notify(title,body){if(hasNotif||!S.notif)return;if(!('Notification'in window)||Notification.permission!=='granted')return;try{new Notification(title,{body:body,icon:'icon-192.png'})}catch(e){}}
+async function nativePerm(ask){if(MAC){const r=await mac('notifPerm',{ask:!!ask});return !!(r&&r.granted)}
+ if(!isNative)return false;let r=await nat('LocalNotifications','checkPermissions');if(r&&r.display==='granted')return true;if(!ask)return false;r=await nat('LocalNotifications','requestPermissions');return !!(r&&r.display==='granted');}
+function nSchedule(list){if(!list.length)return Promise.resolve(null);
+ if(MAC)return mac('notify',{list:list.map(n=>({id:n.id,title:n.title,body:n.body,at:n.schedule.at?+n.schedule.at:0,hour:n.schedule.on?n.schedule.on.hour:-1,minute:n.schedule.on?n.schedule.on.minute:0}))});
+ return nat('LocalNotifications','schedule',{notifications:list})}
+function nCancel(ids){if(MAC)return mac('notifCancel',{ids});return nat('LocalNotifications','cancel',{notifications:ids.map(id=>({id}))})}
 async function toggleNotif(){
- if(S.notif){S.notif=false;save();render();if(isNative)nCancel([NID.morning,NID.focus]);else clearTimeout(scheduleMorning._t);toast('Rappels désactivés');return}
- if(isNative){const ok=await nativePerm(true);S.notif=ok;save();render();if(ok){hap('success');toast('Notifications activées');scheduleMorning();scheduleExpiry();}else toast('Autorise Me dans Réglages › Notifications');return}
+ if(S.notif){S.notif=false;save();render();if(hasNotif)nCancel([NID.morning,NID.focus,NID.iexp]);else clearTimeout(scheduleMorning._t);toast('Rappels désactivés');return}
+ if(hasNotif){const ok=await nativePerm(true);S.notif=ok;save();render();if(ok){hap('success');toast('Notifications activées');scheduleMorning();scheduleExpiry();if(MAC)macExpiryRemind();}else toast(MAC?'Autorise Me dans Réglages Système › Notifications':'Autorise Me dans Réglages › Notifications');return}
  if(!('Notification'in window)){toast('Notifications non supportées ici');return}
  Notification.requestPermission().then(p=>{S.notif=(p==='granted');save();render();if(p==='granted'){toast('Notifications activées');scheduleMorning();try{new Notification('Me',{body:'Les rappels sont activés 👍',icon:'icon-192.png'})}catch(e){}}else toast('Autorisation refusée');});}
 function scheduleMorning(){const[h,m]=(S.profile.morning||'08:00').split(':').map(Number);const title='Bonjour '+S.profile.name+' ☀️',body='Prépare ta journée : ouvre Me et cale ton premier bloc.';
- if(isNative){nCancel([NID.morning]).then(()=>{if(S.notif)nSchedule([{id:NID.morning,title,body,schedule:{on:{hour:h,minute:m}}}])});return}
+ if(hasNotif){nCancel([NID.morning]).then(()=>{if(S.notif)nSchedule([{id:NID.morning,title,body,schedule:{on:{hour:h,minute:m}}}])});return}
  if(!S.notif)return;const now=new Date();const t=new Date();t.setHours(h,m,0,0);if(t<=now)t.setDate(t.getDate()+1);const ms=t-now;clearTimeout(scheduleMorning._t);if(ms<86400000)scheduleMorning._t=setTimeout(()=>{notify(title,body);scheduleMorning();},ms);}
-function scheduleFocusEnd(){if(!isNative||!S.notif||!focusState.endAt)return;const end=focusState.endAt,mins=Math.round(focusState.total/60);const what=focusState.label.replace(/^Focus · /,'');
+function scheduleFocusEnd(){if(!hasNotif||!S.notif||!focusState.endAt)return;const end=focusState.endAt,mins=Math.round(focusState.total/60);const what=focusState.label.replace(/^Focus · /,'');
  // on fige l'heure de fin maintenant : si la session est mise en pause entre-temps, on ne programme rien
  nCancel([NID.focus]).then(()=>{if(focusState.running&&focusState.endAt===end&&end>Date.now())nSchedule([{id:NID.focus,title:'Session terminée 🎯',body:mins+' min de focus'+(what&&what!=='Session de focus'?' sur « '+what+' »':'')+'. Beau boulot.',schedule:{at:new Date(end)}}])});}
-function cancelFocusEnd(){if(isNative)nCancel([NID.focus]);}
+function cancelFocusEnd(){if(hasNotif)nCancel([NID.focus]);}
 // Signature gratuite = 7 jours : la date d'expiration est lue par l'app native (AppDelegate) et rappelée la veille.
 async function loadExpiry(){if(!isNative)return;const r=await nat('Preferences','get',{key:'me_expiry'});const v=r&&r.value;const d=v?new Date(v):null;
  S.expiry=d&&!isNaN(d)?d.toISOString():null;save();scheduleExpiry();render();}
@@ -898,9 +1002,12 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'editmorning':promptSheet({eye:'RÉGLAGE',title:'Rappel du matin',fields:[{id:'pm',ph:'08:00',val:S.profile.morning,input:'type="time"'}],ok:'Enregistrer',onok:()=>{const v=document.getElementById('pm').value;if(v){S.profile.morning=v;save();scheduleMorning();}closeSheet();render();toast('Rappel réglé');}});break;
   case 'editfocus':promptSheet({eye:'RÉGLAGE',title:'Durée du focus',fields:[{id:'pf',ph:'25',val:S.profile.focusMin,input:'type="number" min="5" max="90"'}],ok:'Enregistrer',onok:()=>{const v=parseInt(document.getElementById('pf').value,10);if(v>=5&&v<=90){S.profile.focusMin=v;save();}closeSheet();render();toast('Durée réglée');}});break;
   case 'promptok':{if(promptSheet._cb)promptSheet._cb();break;}
-  default:if(cmd.startsWith('rd-'))rdAct(cmd,arg);
+  default:if(cmd.startsWith('rd-'))rdAct(cmd,arg);else if(cmd.startsWith('sy-'))syAct(cmd,arg);
  }
 });
+// Entrée dans un champ d'une feuille = valider (clavier du Mac, touche « OK » de l'iPhone)
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing||!open||!e.target||e.target.tagName!=='INPUT')return;
+ const b=sheet.querySelector('[data-act="promptok"],[data-act="dogenerate"],[data-act="parkadd"]');if(b){e.preventDefault();b.click()}});
 /* sheet close gestures */
 document.getElementById('scrim').addEventListener('click',closeSheet);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.body.classList.contains('lockon'))return;if(RD){const el=document.getElementById('reader');if(el.classList.contains('ask')||el.classList.contains('pop')){el.classList.remove('ask','pop');return}closeReader();return}if(open)closeSheet();}});
@@ -924,7 +1031,7 @@ function openIdeaAdd(){promptSheet({eye:'NOUVELLE IDÉE',title:'Colle un lien ou
  const it={id:uid(),kind:kind,title:t,sub:u?'Lien enregistré':'',url:u};
  if(x){it.body=textToBlocks(x);it.mins=Math.max(1,Math.round(x.split(/\s+/).length/230));it.sub=it.mins+' min';}
  S.ideas.unshift(it);save();closeSheet();ideaFilter='tout';renderIdees();go('idees');toast('Idée ajoutée');hap('light');
- if(kind==='read'&&u&&!x&&isNative)prepArticle(it).then(ok=>{if(ok)toast('Article prêt à lire, même hors-ligne')});}});
+ if(kind==='read'&&u&&!x&&(isNative||MAC))prepArticle(it).then(ok=>{if(ok)toast('Article prêt à lire, même hors-ligne')});}});
 }
 function openAddClient(){promptSheet({eye:'NOUVEAU CLIENT',title:'Ajouter un client',fields:[{id:'cN',ph:'Nom'},{id:'cK',ph:'Type (ex. Salon · coiffure)'},{id:'cR',ph:'Première règle / tâche'}],ok:'Ajouter',onok:()=>{const n=document.getElementById('cN').value.trim();if(!n){toast('Donne un nom');return}const k=document.getElementById('cK').value.trim()||'Client';const r=document.getElementById('cR').value.trim();const colors=['#C9A24B','#D86A8E','#4E8DCB','#9B6DD8','#5BB97E','#E0975C','#6D9BFF','#4ECB86'];S.clients.push({id:uid(),name:n,kind:k,color:colors[S.clients.length%colors.length],priority:false,tag:k.toUpperCase(),rules:r?[r]:[],checks:r?[[r,false]]:[]});save();closeSheet();render();go('clients');toast('Client ajouté');}});
 }
@@ -932,30 +1039,418 @@ function openEditProfile(){promptSheet({eye:'PROFIL',title:'Modifier',fields:[{i
 }
 
 /* ========== THEME ========== */
-function setTheme(n){const t=THEMES[n];if(!t)return;S.theme=n;const r=document.documentElement.style;for(const k in t)r.setProperty('--'+k,t[k]);r.colorScheme=n==='clair'?'light':'dark';const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',t.bg);save();render();if(!RD)statusBarFor(false);}
+function setTheme(n){const t=THEMES[n];if(!t)return;S.theme=n;const r=document.documentElement.style;for(const k in t)r.setProperty('--'+k,t[k]);r.colorScheme=n==='clair'?'light':'dark';const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',t.bg);save();render();if(!RD)statusBarFor(false);macChrome();}
 // barre d'état iOS : texte clair sur fond sombre, foncé sur fond clair
 function statusBarFor(reading){if(!isNative)return;const light=reading?rdIsLight():S.theme==='clair';nat('StatusBar','setStyle',{style:light?'LIGHT':'DARK'});}
 
 /* ========== BOOT ========== */
-function boot(){load();setTheme(S.theme);render();clock();setInterval(clock,20000);
+function boot(){load();syInit(FRESH);
+ if(MAC)document.body.classList.add('mac','standalone');
+ setTheme(S.theme);render();clock();setInterval(clock,20000);
  if(isNative||matchMedia('(display-mode:standalone)').matches||navigator.standalone)document.body.classList.add('standalone');
  if(isNative)document.body.classList.add('native');
  setTimeout(()=>document.body.classList.add('settled'),1400); // après l'entrée : plus d'animation à chaque mise à jour
  restoreFocus();
  if(isNative)nativeBoot();
+ else if(MAC)macAppBoot();
  else{if(S.notif&&'Notification'in window&&Notification.permission==='granted')scheduleMorning();
-  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});}
+  if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});}
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')onResume();});
  document.addEventListener('touchstart',()=>{},{passive:true}); // active les effets :active (appui) sur iOS
+ // synchro : au démarrage, au retour dans l'app, après chaque modification, et toutes les 45 s app ouverte
+ // (sur Mac, la minuterie vient de l'app native : elle continue fenêtre fermée)
+ setTimeout(()=>syncNow('boot'),1200);
+ if(!MAC)setInterval(()=>{if(document.visibilityState==='visible')syncNow('tick')},45000);
 }
 async function nativeBoot(){statusBarFor(false);
+ // lien de jumelage : QR code du Mac scanné avec l'appareil photo, puis « Ouvrir dans Me »
+ if(P.App&&typeof P.App.addListener==='function'){try{P.App.addListener('appUrlOpen',e=>syHandleUrl(e&&e.url))}catch(e){}}
+ nat('App','getLaunchUrl').then(r=>{if(r&&r.url)syHandleUrl(r.url)});
  if(!S.askedNotif){S.askedNotif=true;save();S.notif=await nativePerm(true);save();render();}   // 1er lancement : demande l'autorisation
  else if(S.notif&&!(await nativePerm(false))){S.notif=false;save();render();}               // autorisation retirée dans Réglages
  if(S.notif)scheduleMorning();
  await loadExpiry();
 }
-function onResume(){clock();const changed=rollDay();if(focusState.running)tick();if(changed)render();}
-boot();
+async function macAppBoot(){
+ // 1er lancement (données de démo intactes, aucun iPhone encore vu) : on commence par connecter l'iPhone, qui a déjà tes données.
+ // (pas de test sur SY.key : l'écran Synchro crée la clé du QR code dès le premier affichage)
+ if(SY.pristine&&!Object.keys(SY.peers||{}).length)go('sync');
+ if(!S.askedNotif){S.askedNotif=true;save();S.notif=await nativePerm(true);save();render();}
+ else if(S.notif&&!(await nativePerm(false))){S.notif=false;save();render();}
+ if(S.notif){scheduleMorning();macExpiryRemind()}
+}
+function onResume(){clock();const changed=rollDay();if(focusState.running)tick();if(changed)render();syncNow('resume');}
+
+/* ===== Me — synchronisation entre tes appareils =====
+   - Wi-Fi local : l'iPhone parle directement à l'app Mac (port 47470), sans passer par Internet.
+   - Cloud Supabase (optionnel) : synchro partout, 4G comprise.
+   Tout est chiffré de bout en bout (AES-GCM 256 bits). La clé est donnée à l'iPhone par le QR code du Mac :
+   le réseau et Supabase ne voient qu'un bloc illisible.
+   Fusion sans perte : chaque élément (client, tâche, idée, livre, réglage…) garde sa date de modification
+   et la version la plus récente l'emporte, élément par élément. Les minutes de focus et de lecture sont
+   comptées par appareil puis additionnées (rien ne s'écrase). Un appareil tout neuf (listes d'exemple
+   sans ajout ni suppression) reprend simplement les listes de l'autre au premier jumelage.
+   La couleur du fond reste propre à chaque appareil (clair sur le Mac, sombre sur l'iPhone… au choix). */
+const LAN_PORT=47470,SYK='me-sync',SY_TOMB_DAYS=120;
+// collections synchronisées : [clé dans S, préfixe, nouveaux éléments en tête de liste ?]
+const SY_COLL=[['clients','c',0],['tasks','t',0],['ideas','i',1],['books','b',0],['concepts','n',1],['parking','k',1]];
+const SY_SQL="-- Me · synchronisation chiffrée entre tes appareils\n-- À coller dans Supabase › SQL Editor, puis « Run » (une seule fois).\n-- Une seule table : un bloc de données chiffré par tes appareils (Supabase ne peut pas le lire).\n-- Aucun accès direct à la table : tout passe par trois fonctions, et il faut connaître\n-- l'identifiant secret (64 caractères, dérivé de ta clé de jumelage) pour lire ou écrire.\n\ncreate table if not exists public.me_sync (\n  id text primary key check (id ~ '^[0-9a-f]{64}$'),\n  rev bigint not null default 1,\n  data text not null check (length(data) <= 8000000),\n  updated_at timestamptz not null default now()\n);\nalter table public.me_sync enable row level security;\nrevoke all on table public.me_sync from anon, authenticated;\n\n-- numéro de version actuel (0 si rien n'a encore été envoyé)\ncreate or replace function public.me_rev(space text) returns bigint\nlanguage sql stable security definer set search_path = public as $$\n  select coalesce((select s.rev from public.me_sync s where s.id = space), 0);\n$$;\n\n-- lire le bloc chiffré\ncreate or replace function public.me_pull(space text) returns table(rev bigint, data text)\nlanguage sql stable security definer set search_path = public as $$\n  select s.rev, s.data from public.me_sync s where s.id = space;\n$$;\n\n-- écrire le bloc, seulement si personne n'a écrit depuis la version lue (sinon -1 : on relit et on fusionne)\ncreate or replace function public.me_push(space text, base_rev bigint, payload text) returns bigint\nlanguage plpgsql security definer set search_path = public as $$\ndeclare r bigint;\nbegin\n  if space !~ '^[0-9a-f]{64}$' then\n    raise exception 'identifiant invalide';\n  end if;\n  if base_rev = 0 then\n    insert into public.me_sync (id, rev, data) values (space, 1, payload)\n      on conflict (id) do nothing\n      returning me_sync.rev into r;\n  else\n    update public.me_sync s set rev = s.rev + 1, data = payload, updated_at = now()\n      where s.id = space and s.rev = base_rev\n      returning s.rev into r;\n  end if;\n  return coalesce(r, -1);\nend;\n$$;\n\nrevoke all on function public.me_rev(text), public.me_pull(text), public.me_push(text, bigint, text) from public;\ngrant execute on function public.me_rev(text), public.me_pull(text), public.me_push(text, bigint, text) to anon, authenticated;\nnotify pgrst, 'reload schema';\n";
+const SY_LOCAL=new Set(['theme']);   // réglages propres à chaque appareil : jamais envoyés ni reçus
+let SY=null,MACINFO={},MACSRV={},MACLOGIN=false,syBusy=false,syAgain=false,syT=null,syUnpairArm=0,syCloudErr='',syQRCache={link:'',img:''};
+
+/* ---------- petits outils ---------- */
+function b64u(bytes){let s='';for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(bytes.length,i+0x8000)));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function unb64u(str){str=String(str).replace(/-/g,'+').replace(/_/g,'/');while(str.length%4)str+='=';const bin=atob(str),out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out}
+function rndBytes(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return a}
+// empreinte rapide (53 bits) d'un texte : sert à repérer ce qui a changé sans garder de copie complète
+function h53(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}
+ h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(36)}
+function jhash(v){return h53(JSON.stringify(v))}
+function devId(){let d='';try{d=localStorage.getItem('me-dev')||''}catch(e){}if(!/^[A-Za-z0-9_-]{6,}$/.test(d)){d=b64u(rndBytes(6));try{localStorage.setItem('me-dev',d)}catch(e){}}return d}
+function syDevName(){return MAC?(MACINFO.name||'Mac'):(isNative?'iPhone':'Navigateur')}
+
+/* ---------- l'état vu comme une liste d'éléments indépendants ---------- */
+function syRecords(st){const r={},p=st.profile||{};
+ for(const k in p)if(p[k]!==undefined)r['p.'+k]=p[k];
+ if(st.reading&&typeof st.reading.goalMin==='number')r.rg=st.reading.goalMin;
+ for(const[coll,pre]of SY_COLL){const arr=Array.isArray(st[coll])?st[coll]:[];r[pre+'#']=arr.filter(x=>x&&x.id).map(x=>x.id);
+  for(const x of arr){if(!x||!x.id)continue;
+   if(pre==='c'){const o=Object.assign({},x);const k=Array.isArray(o.checks)?o.checks:[];delete o.checks;r['c.'+x.id]=o;r['c.'+x.id+'.k']=k}  // cases cochées à part : cocher n'écrase pas le reste
+   else r[pre+'.'+x.id]=x}}
+ const rp=st.readPos||{};for(const k in rp)if(typeof rp[k]==='number'&&syRpLive(st,k))r['rp.'+k]=rp[k];
+ const ss=st.stats||{};for(const d in ss)if(ss[d])r['st.'+d]=ss[d];
+ return r}
+// reconstruit les parties synchronisées de st à partir des éléments V (M = dates, pour ordonner les nouveaux)
+function syApplyCore(st,V,M){M=M||{};
+ const p={};for(const path in V)if(path.startsWith('p.'))p[path.slice(2)]=V[path];
+ st.profile=Object.assign({},st.profile||{},p);
+ st.reading=st.reading||{};if(typeof V.rg==='number')st.reading.goalMin=V.rg;
+ for(const[coll,pre,head]of SY_COLL){const items={},pl=pre.length+1;
+  for(const path in V){if(path.charAt(pre.length)!=='.'||!path.startsWith(pre))continue;const rest=path.slice(pl);
+   if(pre==='c'){const dot=rest.indexOf('.');const id=dot<0?rest:rest.slice(0,dot);const it=items[id]=items[id]||{};
+    if(dot<0)Object.assign(it,V[path]);else if(rest.slice(dot+1)==='k')it.checks=V[path]}
+   else if(V[path]&&typeof V[path]==='object')items[rest]=V[path]}
+  if(pre==='c')for(const id in items){if(!items[id].id)delete items[id];else if(!Array.isArray(items[id].checks))items[id].checks=[]}
+  const ord=Array.isArray(V[pre+'#'])?V[pre+'#']:[],seen=new Set(),order=[];
+  for(const id of ord)if(items[id]&&!seen.has(id)){seen.add(id);order.push(id)}
+  // éléments absents de l'ordre reçu (ajoutés ailleurs en même temps) : en tête ou en fin, du plus récent au plus ancien
+  const miss=Object.keys(items).filter(id=>!seen.has(id)).sort((a,b)=>{const ma=M[pre+'.'+a]||0,mb=M[pre+'.'+b]||0;return ma!==mb?(head?mb-ma:ma-mb):(a<b?-1:1)});
+  st[coll]=(head?miss.concat(order):order.concat(miss)).map(id=>items[id])}
+ const rp={};for(const path in V)if(path.startsWith('rp.')&&typeof V[path]==='number'&&syRpLive(st,path.slice(3)))rp[path.slice(3)]=V[path];st.readPos=rp;
+ const ss={};for(const path in V)if(path.startsWith('st.')&&V[path])ss[path.slice(3)]=V[path];st.stats=ss;
+ return st}
+// position de lecture d'un livre (b:id) ou d'un article (a:id) qui n'existe plus : on ne la garde pas
+function syRpLive(st,k){const m=/^([ab]):(.+)$/.exec(k);if(!m)return true;const arr=m[1]==='b'?st.books:st.ideas;return Array.isArray(arr)&&arr.some(x=>x&&x.id===m[2])}
+// compteurs par appareil : on garde, jour par jour, la plus grande valeur connue (ils ne font que monter)
+function statMax(a,b){const o={};for(const src of[a||{},b||{}])for(const k in src){const s=src[k]||{},d=o[k]=o[k]||{};for(const day in s){const v=+s[day]||0;if(!(day in d)||v>d[day])d[day]=v}}return o}
+function statEq(a,b){const x=a||{},y=b||{};for(const k of new Set([...Object.keys(x),...Object.keys(y)])){const s=x[k]||{},t=y[k]||{};for(const day of new Set([...Object.keys(s),...Object.keys(t)]))if((+s[day]||0)!==(+t[day]||0))return false}return true}
+
+/* ---------- fusion : le plus récent gagne, élément par élément ----------
+   loc = {V valeurs, M dates, T suppressions, H empreintes, pristine, dev}
+   rem = document reçu {recs:{chemin:[date,valeur,empreinte]}, tomb, pristine, dev}
+   renvoie {V,M,T, changed (nos données changent), ahead (l'autre n'a pas tout ce que nous avons), adopt}
+   Date 0 = valeur d'exemple jamais modifiée (appareil neuf) : elle perd toujours face à une vraie donnée. */
+const syIsColl=path=>/^[ctibnk][#.]/.test(path);                     // listes : clients, tâches, idées, livres, concepts, parking
+const syItemKey=path=>{const m=/^([ctibnk])\.([^.]+)/.exec(path);return m?m[1]+'.'+m[2]:''};
+const sySame=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+// fusion de deux ordres de liste : celui qui gagne, plus les éléments que seul l'autre connaissait, glissés à côté de leurs voisins
+function syMergeOrder(win,lose,head,ok){const res=win.filter(ok),inRes=new Set(res);
+ if(head){let next=res.length;for(let i=lose.length-1;i>=0;i--){const id=lose[i];if(inRes.has(id)){next=res.indexOf(id);continue}if(!ok(id))continue;res.splice(next,0,id);inRes.add(id)}}
+ else{let prev=-1;for(const id of lose){if(inRes.has(id)){prev=res.indexOf(id);continue}if(!ok(id))continue;res.splice(prev+1,0,id);prev++;inRes.add(id)}}
+ return res}
+function syMergeCore(loc,rem){const out={V:{},M:{},T:{},changed:false,ahead:false,adopt:false};
+ const remV={},remM={},remH={},remT=rem.tomb||{},locH=loc.H||{};
+ for(const path in rem.recs||{}){const e=rem.recs[path];if(Array.isArray(e)&&e.length>=2&&e[1]!==undefined&&e[1]!==null){remM[path]=+e[0]||0;remV[path]=e[1];if(e[2])remH[path]=String(e[2])}}
+ // appareil neuf (listes d'exemple sans ajout ni suppression) : il reprend les listes de l'autre telles quelles
+ const lp=!!loc.pristine,rp=!!rem.pristine;
+ const coll=lp&&rp?(String(rem.dev)<String(loc.dev)?'adopt':'keep'):(lp?'adopt':(rp?'keep':''));
+ if(coll==='adopt')out.adopt=true;
+ // éléments de liste réellement créés ou modifiés (date > 0) de chaque côté
+ const real=(V,M)=>{const s=new Set();for(const path in V){const k=syItemKey(path);if(k&&(+M[path]||0)>0)s.add(k)}return s};
+ const locReal=real(loc.V,loc.M),remReal=real(remV,remM);
+ const cut=Date.now()-SY_TOMB_DAYS*864e5,orders=[];
+ const paths=new Set([...Object.keys(loc.V),...Object.keys(loc.T),...Object.keys(remV),...Object.keys(remT)]);
+ for(const path of paths){
+  const lHas=path in loc.V,rHas=path in remV;
+  const lt=lHas?(+loc.M[path]||0):(path in loc.T?+loc.T[path]:-1);
+  const rt=rHas?remM[path]:(path in remT?+remT[path]:-1);
+  if(lt<0&&rt<0)continue;
+  if(coll&&syIsColl(path)){
+   if(coll==='adopt'){if(rHas){out.V[path]=remV[path];out.M[path]=rt}else if(rt>=cut)out.T[path]=rt;
+    if(lHas?(!rHas||!sySame(loc.V[path],remV[path])):rHas)out.changed=true}
+   else{if(lHas){out.V[path]=loc.V[path];out.M[path]=lt}else if(lt>=cut)out.T[path]=lt;
+    if(rHas?(!lHas||!sySame(loc.V[path],remV[path])):lHas)out.ahead=true}
+   continue}
+  // exemple jamais modifié que l'autre ne connaît pas : il s'efface devant les vraies données
+  const ik=syItemKey(path);
+  if(ik&&lHas&&rt<0&&!locReal.has(ik)){out.changed=true;continue}
+  if(ik&&rHas&&lt<0&&!remReal.has(ik)){out.ahead=true;continue}
+  if(lHas&&rHas&&path.startsWith('st.')){const mv=statMax(loc.V[path],remV[path]);out.V[path]=mv;out.M[path]=Math.max(lt,rt);
+   if(!statEq(mv,loc.V[path]))out.changed=true;if(!statEq(mv,remV[path]))out.ahead=true;continue}
+  if(lHas&&rHas&&/^[ctibnk]#$/.test(path)&&!sySame(loc.V[path],remV[path])){orders.push([path,lt,rt]);continue}  // ordres : plus bas
+  let useRemote;
+  if(lt===rt){
+   if(lHas&&rHas){const lh=locH[path]||jhash(loc.V[path]),rh=remH[path]||jhash(remV[path]);
+    if(lh===rh){out.V[path]=loc.V[path];out.M[path]=lt;continue}   // même date, même contenu
+    useRemote=rh>lh}                                                // même date, contenus différents (très rare) : règle fixe
+   else if(!lHas&&!rHas){if(lt>=cut)out.T[path]=lt;continue}
+   else useRemote=!rHas}                                            // à égalité, la suppression l'emporte
+  else useRemote=rt>lt;
+  const wHas=useRemote?rHas:lHas,wT=useRemote?rt:lt,wV=useRemote?remV[path]:loc.V[path];
+  // une suppression ancienne est oubliée après 120 jours, sauf si l'autre côté a encore l'élément
+  if(wHas){out.V[path]=wV;out.M[path]=wT}else if(wT>=cut||(useRemote?lHas:rHas))out.T[path]=wT;
+  if(useRemote){if(rHas?(!lHas||!sySame(loc.V[path],wV)):lHas)out.changed=true}
+  else if(lHas?(!rHas||!sySame(remV[path],wV)):(rHas||(rt<0&&wT>=cut)))out.ahead=true}
+ // ordre des listes modifié des deux côtés : on garde le plus récent et on y glisse ce que seul l'autre avait
+ for(const[path,lt,rt]of orders){const pre=path.charAt(0),head=!!(SY_COLL.find(c=>c[1]===pre)||[])[2];
+  const remoteWins=lt!==rt?rt>lt:(remH[path]||jhash(remV[path]))>(locH[path]||jhash(loc.V[path]));
+  const win=remoteWins?remV[path]:loc.V[path],lose=remoteWins?loc.V[path]:remV[path];
+  const merged=syMergeOrder(Array.isArray(win)?win:[],Array.isArray(lose)?lose:[],head,id=>(pre+'.'+id)in out.V);
+  if(sySame(merged,win)){out.V[path]=win;out.M[path]=remoteWins?rt:lt}else{out.V[path]=merged;out.M[path]=Math.max(lt,rt)+1}
+  if(!sySame(out.V[path],loc.V[path]))out.changed=true;
+  if(!sySame(out.V[path],remV[path]))out.ahead=true}
+ return out}
+
+/* ---------- suivi des modifications locales ---------- */
+function sySave(){if(!SY)return;try{localStorage.setItem(SYK,JSON.stringify(SY))}catch(e){}}
+function syInit(fresh){let s=null;try{s=JSON.parse(localStorage.getItem(SYK)||'null')}catch(e){}
+ // appareil neuf : les données d'exemple reçoivent la date 0 (elles perdront face à tes vraies données)
+ if(!s||s.v!==1){s={v:1,dev:DEV,pristine:!!fresh,base:{},mt:{},tomb:{},key:null,mac:null,peers:{},cloud:null,crev:0,cdig:'',clast:0,cerr:''};
+  const R=syRecords(S),t=fresh?0:Date.now();for(const path in R){s.base[path]=jhash(R[path]);s.mt[path]=t}s.pv=2}
+ s.dev=DEV;s.peers=s.peers||{};s.tomb=s.tomb||{};s.base=s.base||{};s.mt=s.mt||{};
+ // mise à jour v2 : le thème devient propre à l'appareil ; un appareil jamais synchronisé dont les listes d'exemple
+ // n'ont reçu ni ajout ni suppression redevient « neuf » (lire un livre d'exemple ne compte pas comme une vraie donnée)
+ if(s.pv!==2){for(const k of SY_LOCAL){delete s.base[k];delete s.mt[k];delete s.tomb[k]}
+  const never=!Object.keys(s.peers).some(d=>s.peers[d]&&s.peers[d].last)&&!s.clast&&!(s.mac&&s.mac.last);
+  if(!s.pristine&&never&&SY_COLL.every(c=>!s.mt[c[1]+'#']))s.pristine=true;
+  s.pv=2}
+ SY=s;sySave()}
+// compare l'état aux empreintes connues : chaque élément modifié reçoit la date du jour, chaque élément disparu une « tombe »
+// (seul un ajout, une suppression ou un nouvel ordre dans une liste fait perdre le statut d'appareil neuf)
+const syIsOrder=path=>/^[ctibnk]#$/.test(path);
+function syTrack(){if(!SY||!S)return false;const now=Date.now(),R=syRecords(S);let ch=false,chList=false;
+ for(const path in R){const h=jhash(R[path]);if(SY.base[path]!==h){SY.base[path]=h;SY.mt[path]=Math.max(now,(SY.mt[path]||0)+1);delete SY.tomb[path];ch=true;if(syIsOrder(path))chList=true}}
+ for(const path in SY.base)if(!(path in R)){delete SY.base[path];delete SY.mt[path];SY.tomb[path]=now;ch=true;if(syIsOrder(path))chList=true}
+ if(chList)SY.pristine=false;return ch}
+function syOnSave(){if(syTrack()){sySave();if(SY.key&&(SY.mac||SY.cloud))sySoon(4000)}}
+function syDoc(){syTrack();const R=syRecords(S),recs={};for(const path in R)recs[path]=[SY.mt[path]||0,R[path],SY.base[path]||jhash(R[path])];
+ return{v:1,dev:SY.dev,name:syDevName(),pristine:!!SY.pristine,at:Date.now(),recs,tomb:Object.assign({},SY.tomb)}}
+function syDigest(){let s='';for(const k of Object.keys(SY.mt).sort())s+=k+':'+SY.mt[k]+';';s+='|';for(const k of Object.keys(SY.tomb).sort())s+=k+':'+SY.tomb[k]+';';return h53(s)}
+function syMerge(doc){if(!SY||!doc||doc.v!==1||!doc.recs||typeof doc.recs!=='object')return{changed:false,ahead:true};
+ for(const k of SY_LOCAL){delete doc.recs[k];if(doc.tomb)delete doc.tomb[k]}
+ syTrack();const r=syMergeCore({V:syRecords(S),M:SY.mt,T:SY.tomb,H:SY.base,pristine:SY.pristine,dev:SY.dev},doc);
+ SY.mt=r.M;SY.tomb=r.T;if(r.adopt)SY.pristine=false;
+ if(r.changed){syApplyCore(S,r.V,r.M);recomputeStats();try{localStorage.setItem('me-state',JSON.stringify(S))}catch(e){}macPersistSoon()}
+ SY.base={};for(const path in r.V)SY.base[path]=jhash(r.V[path]);
+ sySave();return r}
+// après une fusion qui a changé des données : l'écran suit
+function syAfterChange(){if(!THEMES[S.theme])S.theme='encre';setTheme(S.theme);
+ if(RD){if(RD.kind==='b'){const b=S.books.find(x=>x.id===RD.id);if(b)RD.book=b}else{const it=S.ideas.find(x=>x.id===RD.id);if(it)RD.item=it}}
+ refreshSheet();if(S.notif)scheduleMorning()}
+
+/* ---------- chiffrement de bout en bout ---------- */
+let _syCK=null,_syCKraw='';
+async function syCryptoKey(){if(!SY||!SY.key)throw new Error('Pas de clé de jumelage');if(_syCKraw!==SY.key){_syCK=await crypto.subtle.importKey('raw',unb64u(SY.key),{name:'AES-GCM'},false,['encrypt','decrypt']);_syCKraw=SY.key}return _syCK}
+const syGzOK=typeof CompressionStream==='function'&&typeof DecompressionStream==='function';
+async function syGz(bytes,pack){const t=pack?new CompressionStream('gzip'):new DecompressionStream('gzip');return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(t)).arrayBuffer())}
+async function syBox(obj){let body=new TextEncoder().encode(JSON.stringify(obj)),flag=0;
+ if(syGzOK&&body.length>600){try{body=await syGz(body,true);flag=1}catch(e){flag=0;body=new TextEncoder().encode(JSON.stringify(obj))}}
+ const pt=new Uint8Array(body.length+1);pt[0]=flag;pt.set(body,1);const iv=rndBytes(12);
+ const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await syCryptoKey(),pt));const all=new Uint8Array(12+ct.length);all.set(iv,0);all.set(ct,12);return'm1.'+b64u(all)}
+async function syUnbox(s){if(typeof s!=='string'||s.slice(0,3)!=='m1.')throw new Error('format');const all=unb64u(s.slice(3));
+ const pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:all.slice(0,12)},await syCryptoKey(),all.slice(12)));
+ let body=pt.slice(1);if(pt[0]===1)body=await syGz(body,false);return JSON.parse(new TextDecoder().decode(body))}
+async function sySpace(){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('me-space:'+SY.key));return Array.from(new Uint8Array(d),b=>b.toString(16).padStart(2,'0')).join('')}
+
+/* ---------- réseau : natif quand c'est possible (ni CORS ni « contenu mixte »), sinon fetch ---------- */
+async function netReq(o){const method=o.method||'GET',headers=Object.assign({},o.headers||{}),timeout=o.timeout||12000;
+ let body=null;if(o.json!==undefined){body=JSON.stringify(o.json);headers['Content-Type']='application/json'}
+ if(MAC){const r=await mac('http',{url:o.url,method,headers,body,timeout});if(!r||r.error)throw new Error((r&&r.error)||'réseau');return{status:r.status,data:r.body||''}}
+ const H=P.CapacitorHttp;
+ if(isNative&&H&&typeof H.request==='function'){const r=await H.request({url:o.url,method,headers,data:o.json,responseType:'text',connectTimeout:timeout,readTimeout:timeout});
+  return{status:r.status,data:typeof r.data==='string'?r.data:JSON.stringify(r.data)}}
+ const ctl=typeof AbortController==='function'?new AbortController():null;const t=ctl?setTimeout(()=>ctl.abort(),timeout):0;
+ try{const r=await fetch(o.url,{method,headers,body,signal:ctl?ctl.signal:undefined});return{status:r.status,data:await r.text()}}finally{clearTimeout(t)}}
+
+/* ---------- Wi-Fi local : l'iPhone (client) → l'app Mac (serveur) ---------- */
+async function syLan(){const m=SY.mac;if(!m||!SY.key)return false;
+ const box=await syBox({doc:syDoc(),expiry:S.expiry||null});
+ const tries=[m.addr,m.host].concat(m.ips||[]).filter((a,i,arr)=>a&&arr.indexOf(a)===i);let err='Mac introuvable sur ce réseau';
+ for(const a of tries){let r;
+  try{r=await netReq({url:'http://'+a+':'+(m.port||LAN_PORT)+'/me/sync',method:'POST',json:{v:1,dev:SY.dev,name:syDevName(),box},timeout:a===m.addr?7000:4500})}catch(e){continue}
+  if(r.status!==200){err='Le Mac a répondu '+r.status;continue}
+  let res;try{res=JSON.parse(r.data)}catch(e){err='Réponse illisible du Mac';continue}
+  if(res.error){err=res.error==='key'?'Ce Mac a une autre clé : re-scanne son QR code':(res.error==='nokey'?'Le Mac n\'est pas prêt : ouvre Me › Synchro sur le Mac':'Erreur côté Mac');if(res.error==='key')break;continue}
+  let pl;try{pl=await syUnbox(res.box)}catch(e){err='Clé de jumelage différente : re-scanne le QR code du Mac';break}
+  const out=syMerge(pl.doc);if(pl.name)m.name=pl.name;if('cloud'in pl)syCloudFromPeer(pl.cloud);
+  if(pl.host)m.host=pl.host;if(Array.isArray(pl.ips)&&pl.ips.length)m.ips=pl.ips;   // le Mac a peut-être changé d'adresse
+  m.addr=a;m.last=Date.now();m.err='';sySave();if(out.changed)syAfterChange();return true}
+ m.err=err;sySave();return false}
+// côté Mac : appelé par le serveur natif pour chaque synchro reçue d'un iPhone
+async function meLanHandle(text){try{if(!SY)return JSON.stringify({error:'starting'});if(!SY.key)return JSON.stringify({error:'nokey'});
+ const q=JSON.parse(text);let pl;try{pl=await syUnbox(q.box)}catch(e){return JSON.stringify({error:'key'})}
+ const out=syMerge(pl.doc);const p=SY.peers[q.dev]=Object.assign(SY.peers[q.dev]||{},{name:String(q.name||'iPhone').slice(0,40),last:Date.now()});
+ if(pl.expiry!==undefined){p.expiry=pl.expiry||null;macExpiryRemind()}
+ sySave();if(out.changed)syAfterChange();else{renderSync();renderTabs()}
+ if(SY.cloud&&out.changed)sySoon(1500);
+ const box=await syBox({doc:syDoc(),name:syDevName(),cloud:SY.cloud?[SY.cloud.url,SY.cloud.anon]:null,host:MACINFO.host||'',ips:MACINFO.ips||[]});
+ return JSON.stringify({v:1,box})}catch(e){return JSON.stringify({error:'server'})}}
+window.meLanHandle=meLanHandle;
+// réglage cloud transmis par le Mac (l'iPhone suit : activé, changé ou coupé)
+function syCloudFromPeer(c){if(!c){if(SY.cloud&&SY.cloud.peer){SY.cloud=null;SY.crev=0;SY.cdig=''}return}
+ const url=Array.isArray(c)?c[0]:c.url,anon=Array.isArray(c)?c[1]:c.anon;if(!url||!anon)return;
+ if(!SY.cloud||SY.cloud.url!==url||SY.cloud.anon!==anon){SY.cloud={url,anon,peer:1};SY.crev=0;SY.cdig='';SY.cerr=''}}
+
+/* ---------- cloud Supabase : un seul bloc chiffré, mis à jour « si personne n'a écrit entre-temps » ---------- */
+function syCloudHeaders(){const k=SY.cloud.anon,h={apikey:k};if(/^eyJ/.test(k))h.Authorization='Bearer '+k;return h}
+async function syRpc(fn,args){const r=await netReq({url:SY.cloud.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,method:'POST',headers:syCloudHeaders(),json:args,timeout:20000});
+ if(r.status<200||r.status>=300){let m='HTTP '+r.status;try{const j=JSON.parse(r.data);if(j&&(j.message||j.hint||j.code))m+=' · '+[j.code,j.message,j.hint].filter(Boolean).join(' · ')}catch(e){}throw new Error(m)}
+ return r.data?JSON.parse(r.data):null}
+async function syCloud(){if(!SY.cloud||!SY.key)return false;const space=await sySpace();
+ for(let i=0;i<4;i++){
+  const rev=+(await syRpc('me_rev',{space}))||0;let ahead;
+  if(rev&&rev!==SY.crev){const rows=await syRpc('me_pull',{space});const row=Array.isArray(rows)?rows[0]:rows;
+   if(row&&row.data){let pl;try{pl=await syUnbox(row.data)}catch(e){throw new Error('Données cloud illisibles (autre clé de jumelage ?)')}
+    const out=syMerge(pl.doc);if(out.changed)syAfterChange();ahead=out.ahead}else ahead=true;
+   SY.crev=rev;SY.cdig=''}
+  else{syTrack();ahead=!rev||syDigest()!==SY.cdig}
+  if(!ahead){SY.cdig=syDigest();SY.crev=rev;SY.clast=Date.now();SY.cerr='';sySave();return true}
+  const nr=+(await syRpc('me_push',{space,base_rev:rev,payload:await syBox({doc:syDoc()})}));
+  if(nr>0){SY.crev=nr;SY.cdig=syDigest();SY.clast=Date.now();SY.cerr='';sySave();return true}
+  SY.crev=-1}   // quelqu'un a écrit entre-temps : on relit, on fusionne, on renvoie
+ throw new Error('Conflits répétés, nouvel essai bientôt')}
+function syCloudMsg(e){const m=(e&&e.message)||'';
+ if(/PGRST202|me_rev|me_pull|me_push|Could not find the function|HTTP 404/i.test(m))return'Le script SQL n\'a pas encore été lancé dans Supabase (SQL Editor › Run).';
+ if(/HTTP 401|HTTP 403|apikey|API key|JWT/i.test(m))return'Clé refusée : copie la clé « publishable » (ou anon) du projet.';
+ if(/réseau|network|timed out|Failed to fetch|Could not connect|offline|hors ligne|introuvable/i.test(m))return'Supabase injoignable : vérifie l\'URL et ta connexion.';
+ return m||'Erreur inconnue'}
+function jwtRole(k){try{const p=k.split('.');if(p.length!==3)return'';return JSON.parse(new TextDecoder().decode(unb64u(p[1]))).role||''}catch(e){return''}}
+
+/* ---------- quand synchroniser ---------- */
+function syReady(){return !!(SY&&SY.key&&window.crypto&&crypto.subtle)}
+async function syncNow(why){if(!syReady()||(!SY.cloud&&(MAC||!SY.mac)))return;if(syBusy){syAgain=true;return}
+ syBusy=true;clearTimeout(syT);
+ try{if(!MAC&&SY.mac){try{await syLan()}catch(e){SY.mac.err='Erreur réseau';sySave()}}
+  if(SY.cloud){try{await syCloud()}catch(e){SY.cerr=syCloudMsg(e);sySave()}}}
+ finally{syBusy=false;syStatusChanged();if(syAgain){syAgain=false;sySoon(1500)}}}
+function sySoon(ms){clearTimeout(syT);syT=setTimeout(()=>syncNow('change'),ms||4000)}
+function syStatusChanged(){renderSync();if(MAC){renderTabs();mac('syncLine',{text:'Synchro : '+syShort()})}const cur=document.querySelector('.screen.on');if(cur&&cur.dataset.s==='moi')renderMoi()}
+
+/* ---------- jumelage ---------- */
+async function syPairLink(){if(!SY.key){SY.key=b64u(rndBytes(32));sySave()}
+ const d={v:1,k:SY.key,n:MAC?(MACINFO.name||'Mac'):syDevName(),h:MACINFO.host||'',ip:MACINFO.ips||[],p:MACINFO.port||LAN_PORT};if(SY.cloud)d.c=[SY.cloud.url,SY.cloud.anon];
+ return'meapp://pair?d='+b64u(new TextEncoder().encode(JSON.stringify(d)))}
+function syAcceptLink(link){const m=/[?&]d=([A-Za-z0-9_-]+)/.exec(String(link||''));if(!m)return false;let d;try{d=JSON.parse(new TextDecoder().decode(unb64u(m[1])))}catch(e){return false}
+ if(!d||d.v!==1||typeof d.k!=='string'||d.k.length<40)return false;
+ SY.key=d.k;_syCKraw='';SY.mac=(d.h||(d.ip&&d.ip.length))?{name:d.n||'Mac',host:d.h||'',ips:Array.isArray(d.ip)?d.ip:[],port:+d.p||LAN_PORT,addr:'',last:0,err:''}:null;
+ if(Array.isArray(d.c)&&d.c[0]&&d.c[1])SY.cloud={url:d.c[0],anon:d.c[1],peer:1};SY.crev=0;SY.cdig='';SY.cerr='';sySave();return true}
+function syHandleUrl(url){if(!url||!/^meapp:\/\/pair/i.test(String(url)))return false;
+ if(!syAcceptLink(url)){toast('Lien de jumelage invalide');return true}
+ go('sync');render();toast('Jumelé avec '+((SY.mac&&SY.mac.name)||'ton Mac')+' 👌');hap('success');
+ syncNow('pair').then(()=>{if(SY.mac&&!SY.mac.last)setTimeout(()=>syncNow('retry'),4000)});return true}
+
+/* ---------- écran Synchro ---------- */
+function syAgo(t){if(!t)return'jamais';const s=Math.max(0,Math.round((Date.now()-t)/1000));if(s<50)return'à l\'instant';const m=Math.round(s/60);if(m<60)return'il y a '+m+' min';const h=Math.round(m/60);if(h<24)return'il y a '+h+' h';return'il y a '+Math.round(h/24)+' j'}
+function syLastOk(){if(!SY)return 0;let t=SY.cloud?(SY.clast||0):0;if(SY.mac&&SY.mac.last>t)t=SY.mac.last;for(const d in SY.peers||{})if((SY.peers[d].last||0)>t)t=SY.peers[d].last;return t}
+function syShort(){if(!SY||!SY.key)return MAC?'iPhone à connecter':'Non jumelé';const t=syLastOk();if(!t)return MAC?'en attente de l\'iPhone':'à vérifier';const a=syAgo(t);return a.replace(/^il y a /,'')}
+function syStep(n,t){return'<div class="sy-st"><b>'+n+'</b><span>'+t+'</span></div>'}
+function syDot(ok,err){return'<span class="sy-dot'+(err?' err':(ok?' ok':''))+'"></span>'}
+function renderSync(){const el=document.getElementById('sc-sync');if(!el||!SY)return;
+ let h=(MAC?'':'<button class="backb" data-act="go:moi"><span style="transform:scaleX(-1);display:flex">'+svg('caret',18)+'</span>Retour</button>')+
+ '<div class="tt" style="margin-top:2px"><div><div class="ov">'+(MAC?'MAC ↔ IPHONE':'IPHONE ↔ MAC')+'</div><h1>Synchro</h1></div><span class="tpill">chiffrée</span></div>';
+ if(!(window.crypto&&crypto.subtle))h+='<div class="setcard"><div class="sy-err" style="margin:0">Le chiffrement n\'est pas disponible dans ce navigateur : synchro désactivée ici.</div></div>';
+ if(MAC){const peers=Object.keys(SY.peers||{}).map(d=>SY.peers[d]).sort((a,b)=>(b.last||0)-(a.last||0));
+  h+='<div class="setcard"><div class="setlabel">CONNECTER TON IPHONE</div><div class="sy-qrw"><div class="sy-qr" id="syQR"><span class="sy-note">QR code…</span></div><div class="sy-steps">'+
+   syStep(1,'Sur l\'iPhone, ouvre l\'<b>appareil photo</b> et vise ce code.')+syStep(2,'Touche <b>« Ouvrir dans Me »</b>.')+
+   syStep(3,'C\'est tout : Me se synchronise dès que l\'iPhone est sur le <b>même Wi-Fi</b> que ce Mac'+(SY.cloud?', et partout grâce au cloud.':'.'))+
+   '<div class="sy-btns"><button class="sbtn" data-act="sy-copylink">'+svg('link',16)+'Copier le lien</button></div></div></div>'+
+   (peers.length?peers.map(p=>'<div class="sy-peer">'+syDot(Date.now()-(p.last||0)<864e5)+'<span style="flex:1"><b>'+esc(p.name||'iPhone')+'</b> · synchronisé '+syAgo(p.last)+'</span></div>').join(''):'<div class="sy-note">Aucun iPhone connecté pour l\'instant.</div>')+'</div>';
+  const ok=MACSRV.state==='ok';
+  h+='<div class="setcard"><div class="setlabel">WI-FI LOCAL</div><div class="sy-stat">'+syDot(ok,!ok&&MACSRV.state)+'<span>'+(ok?'Actif · <b>'+esc(MACINFO.host||'ce Mac')+'</b>':'Indisponible'+(MACSRV.state?' · '+esc(MACSRV.state):''))+'</span></div>'+
+   '<div class="sy-note">Ton iPhone se synchronise à chaque ouverture de Me quand il est sur le même réseau. Me reste actif dans la barre des menus, même fenêtre fermée.</div></div>';
+  h+=syCloudCardMac();
+  h+='<div class="setcard" style="padding:2px 16px"><button class="setrow" data-act="sy-login"><span class="si">'+svg('laptop',20)+'</span><span class="sl">Ouvrir Me à la connexion</span><span class="sv">'+(MACLOGIN?'Oui':'Non')+'</span></button></div>'}
+ else if(!SY.key){h+='<div class="setcard"><div class="setlabel">JUMELER AVEC TON MAC</div>'+
+   syStep(1,'Sur ton Mac, ouvre <b>Me › Synchro</b>.')+syStep(2,'Vise le QR code avec l\'<b>appareil photo</b> de l\'iPhone.')+syStep(3,'Touche <b>« Ouvrir dans Me »</b> : c\'est jumelé.')+
+   '<div class="sy-btns"><button class="sbtn" data-act="sy-paste">'+svg('link',16)+'Coller un lien de jumelage</button></div></div>'}
+ else{const m=SY.mac;
+  if(m)h+='<div class="setcard"><div class="setlabel">TON MAC · WI-FI</div><div class="sy-stat">'+syDot(m.last&&!m.err,m.err)+'<span style="flex:1"><b>'+esc(m.name||'Mac')+'</b><span class="sy-sub">'+(m.last?'Synchronisé '+syAgo(m.last):'Pas encore synchronisé')+'</span></span></div>'+
+   (m.err?'<div class="sy-err">'+esc(m.err)+(/introuvable/.test(m.err)?'. Même Wi-Fi que le Mac, Me ouvert sur le Mac, et accès au réseau local autorisé (Réglages › Confidentialité et sécurité › Réseau local) ?':'')+'</div>':'')+
+   '<div class="sy-btns"><button class="sbtn acc" data-act="sy-now">'+svg('sync',16)+'Synchroniser</button></div></div>';
+  h+='<div class="setcard"><div class="setlabel">CLOUD · PARTOUT</div>'+(SY.cloud?'<div class="sy-stat">'+syDot(SY.clast&&!SY.cerr,SY.cerr)+'<span style="flex:1">'+(SY.clast?'Synchronisé '+syAgo(SY.clast):'Activé')+'</span></div>'+(SY.cerr?'<div class="sy-err">'+esc(SY.cerr)+'</div>':'')+(m?'':'<div class="sy-btns"><button class="sbtn acc" data-act="sy-now">'+svg('sync',16)+'Synchroniser</button></div>'):
+   '<div class="sy-note" style="margin-top:0">Pas activé. Active le cloud dans Me sur ton Mac (Synchro › Cloud) : ton iPhone le recevra à la prochaine synchro sur le Wi-Fi.</div>')+'</div>';
+  h+='<div class="setcard" style="padding:2px 16px"><button class="setrow" data-act="sy-unpair"><span class="si" style="color:var(--acc)">'+svg('close',18)+'</span><span class="sl">'+(Date.now()-syUnpairArm<4000?'Touche encore pour dissocier':'Dissocier cet appareil')+'</span></button></div>'}
+ h+='<div class="empty" style="padding:8px 6px 30px">Chiffré de bout en bout : seuls tes appareils peuvent lire tes données.</div>';
+ el.innerHTML=h;if(MAC)macQR()}
+function syCloudCardMac(){let h='<div class="setcard"><div class="setlabel">CLOUD · SUPABASE</div>';
+ if(SY.cloud){let host='';try{host=new URL(SY.cloud.url).host}catch(e){}
+  h+='<div class="sy-stat">'+syDot(SY.clast&&!SY.cerr,SY.cerr)+'<span style="flex:1">Actif · <b>'+esc(host)+'</b><span class="sy-sub">'+(SY.clast?'Synchronisé '+syAgo(SY.clast):'Pas encore synchronisé')+'</span></span></div>'+(SY.cerr?'<div class="sy-err">'+esc(SY.cerr)+'</div>':'')+
+   '<div class="sy-btns"><button class="sbtn acc" data-act="sy-now">'+svg('sync',16)+'Synchroniser</button><button class="sbtn" data-act="sy-cloudoff">Désactiver</button></div>'+
+   '<div class="sy-note">Si ton iPhone n\'a pas encore croisé ce Mac sur le Wi-Fi depuis l\'activation, re-scanne le QR code : il contient le réglage du cloud.</div>'}
+ else h+='<div class="sy-note" style="margin-top:0">Pour synchroniser partout, même en 4G. Gratuit, en 3 étapes :</div>'+
+  '<div style="margin-top:12px">'+syStep(1,'Crée un compte et un projet gratuits sur <b>supabase.com</b>.')+'</div><div class="sy-btns sy-in"><button class="sbtn" data-act="sy-open:https://supabase.com/dashboard/projects">Ouvrir Supabase</button></div>'+
+  syStep(2,'Dans ton projet : <b>SQL Editor</b>, colle le script, puis <b>Run</b>.')+'<div class="sy-btns sy-in"><button class="sbtn" data-act="sy-copysql">Copier le script</button></div>'+
+  syStep(3,'Bouton <b>Connect</b> (ou <b>Project Settings › API Keys</b>) : copie l\'URL du projet et la clé <b>publishable</b> (ou <i>anon</i>). Jamais la clé secrète.')+
+  '<input class="field" id="syUrl" placeholder="https://xxxx.supabase.co" autocomplete="off" spellcheck="false" autocapitalize="off"><input class="field" id="syAnon" placeholder="Clé publishable (sb_publishable_…)" autocomplete="off" spellcheck="false" autocapitalize="off">'+
+  '<div class="sy-btns"><button class="sbtn acc" data-act="sy-cloudon">Activer le cloud</button></div>'+(syCloudErr?'<div class="sy-err">'+esc(syCloudErr)+'</div>':'')+
+  '<div class="sy-note">Me chiffre tout sur ce Mac avant l\'envoi : Supabase ne stocke qu\'un bloc illisible.</div>';
+ return h+'</div>'}
+async function macQR(){if(!document.getElementById('syQR'))return;const link=await syPairLink();
+ if(syQRCache.link!==link){const r=await mac('qr',{text:link});syQRCache={link,img:typeof r==='string'?r:''}}
+ const box=document.getElementById('syQR');if(box&&syQRCache.img)box.innerHTML='<img alt="QR code de jumelage" src="'+syQRCache.img+'">'}
+async function syCloudOn(){const u=((document.getElementById('syUrl')||{}).value||'').trim().replace(/\/+$/,''),k=((document.getElementById('syAnon')||{}).value||'').trim();
+ if(!/^https:\/\/[^\s/]+\.[^\s/]+$/.test(u)){toast('Colle l\'URL du projet (https://…supabase.co)');return}
+ if(k.length<20){toast('Colle la clé publishable du projet');return}
+ if(/^sb_secret_/.test(k)||jwtRole(k)==='service_role'){toast('C\'est la clé secrète : prends la clé publishable');return}
+ if(!SY.key){SY.key=b64u(rndBytes(32));_syCKraw=''}
+ const prev=SY.cloud;SY.cloud={url:u,anon:k};SY.crev=0;SY.cdig='';SY.cerr='';syCloudErr='';toast('Test de la connexion…');
+ try{await syRpc('me_rev',{space:await sySpace()})}catch(e){SY.cloud=prev;syCloudErr=syCloudMsg(e);sySave();renderSync();toast('Connexion refusée');return}
+ sySave();renderSync();hap('success');toast('Cloud activé ✓');syncNow('cloud-on')}
+function syCopy(text,msg){if(MAC)mac('copy',{text});else if(navigator.clipboard)navigator.clipboard.writeText(text).catch(()=>{});toast(msg)}
+function syAct(cmd,arg){switch(cmd){
+ case 'sy-now':toast('Synchronisation…');syncNow('manual').then(()=>{const e=(SY.mac&&SY.mac.err)||(SY.cloud&&SY.cerr);toast(e?e:'Synchronisé ✓')});break;
+ case 'sy-copylink':syPairLink().then(l=>syCopy(l,'Lien copié : colle-le dans Me sur l\'iPhone (Synchro)'));break;
+ case 'sy-paste':promptSheet({eye:'JUMELAGE',title:'Colle le lien du Mac',fields:[{id:'syL',type:'textarea',ph:'meapp://pair?d=…'}],ok:'Jumeler',onok:()=>{const v=document.getElementById('syL').value.trim();closeSheet();if(!syHandleUrl(v))toast('Ce n\'est pas un lien de jumelage')}});break;
+ case 'sy-unpair':if(Date.now()-syUnpairArm>4000){syUnpairArm=Date.now();renderSync();setTimeout(renderSync,4100);break}
+  syUnpairArm=0;SY.key=null;_syCKraw='';SY.mac=null;if(SY.cloud&&SY.cloud.peer)SY.cloud=null;SY.crev=0;SY.cdig='';sySave();render();toast('Appareil dissocié (tes données restent ici)');break;
+ case 'sy-cloudon':syCloudOn();break;
+ case 'sy-cloudoff':SY.cloud=null;SY.crev=0;SY.cdig='';SY.cerr='';sySave();syStatusChanged();toast('Cloud désactivé');break;
+ case 'sy-copysql':syCopy(SY_SQL,'Script copié : colle-le dans SQL Editor puis Run');break;
+ case 'sy-open':if(MAC)mac('open',{url:arg});else window.open(arg,'_blank');break;
+ case 'sy-login':mac('loginItem',{on:!MACLOGIN}).then(r=>{if(r){MACLOGIN=!!r.on;if(r.error)toast('macOS a refusé : '+r.error);else toast(MACLOGIN?'Me s\'ouvrira à la connexion':'Me ne s\'ouvrira plus tout seul')}renderSync()});break;
+ case 'sy-ipa':if(MAC)mac('open',{url:'https://github.com/LondaSama/Me-app/releases/latest'});break;
+ case 'sy-sideloadly':mac('openApp',{name:'Sideloadly'}).then(ok=>{if(!ok){toast('Sideloadly introuvable : installe-le depuis sideloadly.io');mac('open',{url:'https://sideloadly.io'})}});break;
+}}
+
+/* ---------- app Mac ---------- */
+let macPT=null;
+function macPersistSoon(){if(!MAC)return;clearTimeout(macPT);macPT=setTimeout(macPersist,4000)}
+function macPersist(){clearTimeout(macPT);if(!MAC)return Promise.resolve(null);let st='',sy='';try{st=localStorage.getItem('me-state')||'';sy=localStorage.getItem(SYK)||''}catch(e){}return mac('persist',{state:st,sync:sy,dev:DEV})}
+// couleur de la barre de titre : celle de l'écran affiché (thème de l'app ou du lecteur)
+function macChrome(){if(!MAC||!S)return;let bg,light;if(RD){const th=rdTheme();bg=th==='sepia'?'#F3EAD8':th==='papier'?'#FAF9F6':'#0C0C0E';light=th!=='nuit'}else{bg=(THEMES[S.theme]||THEMES.encre).bg;light=S.theme==='clair'}mac('theme',{bg,light})}
+function macFocus(){if(!MAC)return;mac('focus',{active:!!focusState.total,running:!!focusState.running,endAt:focusState.endAt||0,remain:focusState.total?remainNow():0,label:focusState.label||''})}
+// rappel sur le Mac la veille de l'expiration de l'app iPhone (c'est le Mac qui la renouvelle)
+function macExpiryRemind(){if(!MAC||!S.notif)return;let exp=0;for(const d in SY.peers){const e=SY.peers[d].expiry;const t=e?new Date(e).getTime():0;if(t&&(!exp||t<exp))exp=t}
+ nCancel([NID.iexp]).then(()=>{const t1=exp-24*3600e3;if(exp&&t1>Date.now())nSchedule([{id:NID.iexp,title:'L\'app Me de ton iPhone expire demain',body:'Branche ton iPhone et relance Sideloadly (2 min) : 7 jours de plus, tes données restent.',schedule:{at:new Date(t1)}}])})}
+function macPeerExpiry(){let exp=0;for(const d in (SY&&SY.peers)||{}){const e=SY.peers[d].expiry;const t=e?new Date(e).getTime():0;if(t&&(!exp||t<exp))exp=t}return exp?Math.ceil((exp-Date.now())/864e5):null}
+async function macBoot(){
+ try{if(!localStorage.getItem('me-state')){const r=await mac('restore');if(r&&r.state){localStorage.setItem('me-state',r.state);if(r.sync)localStorage.setItem(SYK,r.sync);if(r.dev)localStorage.setItem('me-dev',r.dev)}}}catch(e){}
+ MACINFO=(await mac('info'))||{};MACSRV=(await mac('server'))||{};const li=await mac('loginItem',{});MACLOGIN=!!(li&&li.on);
+ boot();
+ mac('log',{msg:'page chargée · chiffrement '+(window.crypto&&crypto.subtle?'disponible':'INDISPONIBLE')+' · contexte sûr '+window.isSecureContext+' · jumelé '+!!(SY&&SY.key)+' · cloud '+!!(SY&&SY.cloud)+' · appareil neuf '+!!(SY&&SY.pristine)+' · iPhones '+Object.keys((SY&&SY.peers)||{}).length});
+ macPersistSoon();   // la copie sur le disque suit l'état du démarrage (mises à jour comprises)
+ setTimeout(async()=>{MACSRV=(await mac('server'))||{};renderSync()},2500)}
+// appelé par l'app Mac (menus, barre des menus, réveil, minuterie)
+window.meNative={
+ go(s){if(document.body.classList.contains('lockon'))return;if(RD)closeReader();closeSheet();go(s)},
+ act(a){if(document.body.classList.contains('lockon'))return;if(RD)closeReader();const b=document.createElement('button');b.dataset.act=a;b.style.display='none';document.body.appendChild(b);b.click();b.remove()},
+ sync(){toast('Synchronisation…');syncNow('menu').then(()=>toast(syShort()==='à l\'instant'?'Synchronisé ✓':'Synchro : '+syShort()))},
+ resume(){onResume()},
+ async tick(){MACSRV=(await mac('server'))||MACSRV;MACINFO=(await mac('info'))||MACINFO;rollDay();syncNow('tick');syStatusChanged()},
+ flush(){return macPersist()}
+};
+
+(MAC?macBoot():boot());
 
 </script>
 </body></html>

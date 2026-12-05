@@ -64,9 +64,13 @@ jobs:
           test -f "$APP/App"
           lipo -info "$APP/App" | grep -q arm64
           test -d "$APP/Frameworks/Capacitor.framework"
-          for p in CapacitorLocalNotifications CapacitorHaptics CapacitorStatusBar CapacitorKeyboard CapacitorPreferences; do test -d "$APP/Frameworks/$p.framework"; done
+          for p in CapacitorLocalNotifications CapacitorHaptics CapacitorStatusBar CapacitorKeyboard CapacitorPreferences CapacitorApp; do test -d "$APP/Frameworks/$p.framework"; done
           test -f "$APP/public/index.html"
           grep -q "capacitorExports" "$APP/public/index.html"
+          # synchro avec le Mac : code présent, lien meapp:// et accès au réseau local déclarés
+          grep -q "syLan" "$APP/public/index.html"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleURLTypes:0:CFBundleURLSchemes:0" "$APP/Info.plist" | grep -qx meapp
+          /usr/libexec/PlistBuddy -c "Print :NSLocalNetworkUsageDescription" "$APP/Info.plist" >/dev/null
           ls "$APP/Frameworks"; du -sh "$APP"
           rm -rf Payload && mkdir Payload
           cp -R "$APP" Payload/

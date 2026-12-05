@@ -6,3 +6,7 @@ ios/.build/
 *.xcuserstate
 xcuserdata/
 .DS_Store
+
+# app Mac : fichiers produits par mac/build.sh
+mac/build/
+mac/web/

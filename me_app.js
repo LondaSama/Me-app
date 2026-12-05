@@ -6,7 +6,9 @@ Object.assign(IC,{
  share:{b:'<path fill="currentColor" d="M12 2.5a1 1 0 0 1 .7.3l3.5 3.5a1 1 0 1 1-1.4 1.4L13 5.9V15a1 1 0 1 1-2 0V5.9L9.2 7.7a1 1 0 1 1-1.4-1.4l3.5-3.5a1 1 0 0 1 .7-.3Z"/><path fill="currentColor" d="M5 10a2 2 0 0 1 2-2h2a1 1 0 1 1 0 2H7v9h10v-9h-2a1 1 0 1 1 0-2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-9Z"/>',w:24,h:24},
  trash:{b:'<path fill="currentColor" fill-rule="evenodd" d="M10 2a1 1 0 0 0-1 1v1H5a1 1 0 0 0 0 2h14a1 1 0 1 0 0-2h-4V3a1 1 0 0 0-1-1h-4ZM6 8a1 1 0 0 1 1 1v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V9a1 1 0 1 1 2 0v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V9a1 1 0 0 1 1-1Z" clip-rule="evenodd"/>',w:24,h:24},
  edit:{b:'<path fill="currentColor" d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8.9 17.1l-4 1.1 1.1-4L16.5 3.5Z"/>',w:24,h:24},
- link:{b:'<path fill="currentColor" d="M10.5 7.5a1 1 0 0 1 0 2 2.5 2.5 0 0 0 0 5h2a1 1 0 1 1 0 2h-2a4.5 4.5 0 0 1 0-9Zm3 0h2a4.5 4.5 0 0 1 0 9 1 1 0 1 1 0-2 2.5 2.5 0 0 0 0-5h-2a1 1 0 1 1 0-2Z"/><path fill="currentColor" d="M8.5 11h7a1 1 0 1 1 0 2h-7a1 1 0 1 1 0-2Z"/>',w:24,h:24}
+ link:{b:'<path fill="currentColor" d="M10.5 7.5a1 1 0 0 1 0 2 2.5 2.5 0 0 0 0 5h2a1 1 0 1 1 0 2h-2a4.5 4.5 0 0 1 0-9Zm3 0h2a4.5 4.5 0 0 1 0 9 1 1 0 1 1 0-2 2.5 2.5 0 0 0 0-5h-2a1 1 0 1 1 0-2Z"/><path fill="currentColor" d="M8.5 11h7a1 1 0 1 1 0 2h-7a1 1 0 1 1 0-2Z"/>',w:24,h:24},
+ sync:{b:'<path fill="currentColor" d="M12 4a8 8 0 0 1 7.2 4.5H17a1 1 0 1 0 0 2h4.5a1 1 0 0 0 1-1V5a1 1 0 1 0-2 0v1.8A10 10 0 0 0 2.1 10.9a1 1 0 0 0 2 .3A8 8 0 0 1 12 4Zm9 8.1a1 1 0 0 0-1.1.9A8 8 0 0 1 4.8 15.5H7a1 1 0 1 0 0-2H2.5a1 1 0 0 0-1 1V19a1 1 0 1 0 2 0v-1.8a10 10 0 0 0 18.4-4 1 1 0 0 0-.9-1.1Z"/>',w:24,h:24},
+ laptop:{b:'<path fill="currentColor" d="M5 5.5A1.5 1.5 0 0 1 6.5 4h11A1.5 1.5 0 0 1 19 5.5V15H5V5.5Zm-3 11h20v1A2.5 2.5 0 0 1 19.5 20h-15A2.5 2.5 0 0 1 2 17.5v-1Z"/>',w:24,h:24}
 });
 function svg(n,s,c){const g=IC[n]||IC.caret;return '<svg viewBox="0 0 '+g.w+' '+g.h+'" width="'+s+'" height="'+s+'" style="display:block'+(c?';color:'+c:'')+'" aria-hidden="true">'+g.b+'</svg>'}
 
@@ -16,6 +18,10 @@ const isNative=!!(CAP&&((typeof CAP.isNativePlatform==='function'&&CAP.isNativeP
 const P=(CAP&&CAP.Plugins)||{};
 function nat(plugin,method,opts){try{const p=P[plugin];if(!isNative||!p||typeof p[method]!=='function')return Promise.resolve(null);return Promise.resolve(p[method](opts||{})).catch(()=>null);}catch(e){return Promise.resolve(null)}}
 function hap(k){if(!isNative)return;if(k==='success'||k==='warning'||k==='error')nat('Haptics','notification',{type:k.toUpperCase()});else nat('Haptics','impact',{style:(k||'light').toUpperCase()});}
+/* ---------- pont natif (app Mac : WebKit + Swift, voir mac/) ---------- */
+const MAC=!!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.meMac);
+function mac(cmd,args){if(!MAC)return Promise.resolve(null);try{return Promise.resolve(window.webkit.messageHandlers.meMac.postMessage(Object.assign({cmd},args||{}))).catch(()=>null)}catch(e){return Promise.resolve(null)}}
+const hasNotif=isNative||MAC; // vraies notifications du système (programmées, app fermée comprise)
 
 /* ---------- state ---------- */
 const THEMES={encre:{bg:'#0A0A0B',card:'#151518',card2:'#1C1C20',hair:'rgba(255,255,255,.07)',ink:'#F5F4F2',mut:'#86868C',mut2:'#605F66',track:'rgba(255,255,255,.1)',bar:'#3A3A40'},ardoise:{bg:'#0E1016',card:'#171A22',card2:'#1E222C',hair:'rgba(255,255,255,.07)',ink:'#EEF1F6',mut:'#828A99',mut2:'#5A6170',track:'rgba(255,255,255,.1)',bar:'#363B47'},chaude:{bg:'#120E0B',card:'#1C1713',card2:'#241D17',hair:'rgba(255,255,255,.07)',ink:'#F4EFEA',mut:'#94887C',mut2:'#6A6054',track:'rgba(255,255,255,.1)',bar:'#3E372F'},foret:{bg:'#0A100D',card:'#141B17',card2:'#1B241E',hair:'rgba(255,255,255,.07)',ink:'#EDF3EF',mut:'#7E9089',mut2:'#586860',track:'rgba(255,255,255,.1)',bar:'#2F3A34'},clair:{bg:'#FFFFFF',card:'#FFFFFF',card2:'#F1F4F8',hair:'rgba(16,22,38,.10)',ink:'#0E1116',mut:'#6A7280',mut2:'#AAB0BA',track:'rgba(16,22,38,.10)',bar:'#CBD2DB'}};
@@ -40,7 +46,7 @@ function seed(){return{
   {id:uid(),client:'SOCAS',title:'Montage vidéo promo',block:'15:00',done:false},
   {id:uid(),client:null,title:'Lecture 20 min',block:'13:00',done:false}
  ],
- focus:{todayMin:0,sessions:0,log:{}},
+ focus:{todayMin:0,sessions:0,log:{}},stats:{},
  reading:{todayMin:0,goalMin:20},
  read:{size:19,font:'serif',theme:'auto'},readPos:{},
  ideas:[
@@ -56,22 +62,31 @@ function seed(){return{
   {id:uid(),title:"L'Art de la guerre",author:'Sun Tzu',color:'#5B7A52',pages:180,page:180,status:'done'}
  ],
  concepts:[
-  {title:'Commencer petit',explanation:'Réduire la première étape jusqu’à deux minutes.',ref:'Atomic Habits · p. 108'}
+  {id:uid(),title:'Commencer petit',explanation:'Réduire la première étape jusqu’à deux minutes.',ref:'Atomic Habits · p. 108'}
  ],
  parking:[],
  textSize:17
 }}
 function dayKey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function todayKey(){return dayKey(new Date())}
-let S;
-function load(){try{const r=localStorage.getItem('me-state');if(r){S=JSON.parse(r);if(!S||S.v!==1)S=seed();}else S=seed();}catch(e){S=seed();}
+let S,DEV='',FRESH=false;
+function load(){FRESH=false;try{const r=localStorage.getItem('me-state');if(r){S=JSON.parse(r);if(!S||S.v!==1){S=seed();FRESH=true}}else{S=seed();FRESH=true}}catch(e){S=seed();FRESH=true}
+ DEV=devId();
  // migrations douces (anciennes données conservées)
  S.focus=S.focus||{todayMin:0,sessions:0};S.focus.log=S.focus.log||{};S.reading=S.reading||{todayMin:0,goalMin:20};
  S.read=Object.assign({size:19,font:'serif',theme:'auto'},S.read||{});S.readPos=S.readPos||{};S.parking=S.parking||[];S.concepts=S.concepts||[];
- rollDay();}
-// remise à zéro des compteurs du jour (au lancement ET au retour dans l'app)
-function rollDay(){if(S.lastDay!==todayKey()){S.focus.todayMin=0;S.focus.sessions=0;S.reading.todayMin=0;S.lastDay=todayKey();save();return true}return false}
-function save(){try{localStorage.setItem('me-state',JSON.stringify(S))}catch(e){}}
+ S.concepts.forEach(c=>{if(!c.id)c.id=uid()});
+ // compteurs par appareil (synchro) : l'historique existant devient celui de cet appareil
+ if(!S.stats){const me={f:Object.assign({},S.focus.log),s:{},r:{}};if(S.lastDay===todayKey()){me.s[todayKey()]=S.focus.sessions||0;me.r[todayKey()]=S.reading.todayMin||0}S.stats={};S.stats[DEV]=me}
+ recomputeStats();rollDay();}
+// minutes de focus / sessions / lecture : chaque appareil tient ses compteurs, l'app affiche la somme
+function statSum(kind,day){let t=0;for(const d in S.stats){const x=S.stats[d]&&S.stats[d][kind];if(x&&x[day])t+=x[day]}return t}
+function recomputeStats(){const log={};for(const d in S.stats){const f=(S.stats[d]&&S.stats[d].f)||{};for(const k in f)log[k]=(log[k]||0)+f[k]}
+ const k=todayKey();S.focus.log=log;S.focus.todayMin=log[k]||0;S.focus.sessions=statSum('s',k);S.reading.todayMin=statSum('r',k)}
+function addStat(kind,n){const k=todayKey();const me=S.stats[DEV]=S.stats[DEV]||{f:{},s:{},r:{}};me[kind]=me[kind]||{};me[kind][k]=(me[kind][k]||0)+n;recomputeStats()}
+// changement de jour (au lancement ET au retour dans l'app) : les compteurs « aujourd'hui » repartent de zéro
+function rollDay(){if(S.lastDay!==todayKey()){S.lastDay=todayKey();recomputeStats();save();return true}return false}
+function save(){try{localStorage.setItem('me-state',JSON.stringify(S))}catch(e){}syOnSave();macPersistSoon()}
 
 /* ---------- helpers ---------- */
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -98,12 +113,18 @@ function fmtDate(d){return d.toLocaleDateString('fr-FR',{weekday:'long',day:'num
 function gauge(pct,size,label){const r=52,c=2*Math.PI*r,dash=Math.max(0,Math.min(100,pct))/100*c;return '<div class="gauge" style="width:'+size+'px;height:'+size+'px"><svg width="'+size+'" height="'+size+'" viewBox="0 0 118 118" fill="none"><circle cx="59" cy="59" r="52" stroke="var(--track)" stroke-width="9"/><circle cx="59" cy="59" r="52" stroke="var(--acc)" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+dash.toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 59 59)"/></svg><div class="pct"><b>'+pct+'%</b><span>'+label+'</span></div></div>'}
 
 /* ========== RENDER SCREENS ========== */
-function render(){renderJour();renderClients();renderFocus();renderIdees();renderMoi();renderBiblio();renderInstall();renderTabs();}
+function render(){renderJour();renderClients();renderFocus();renderIdees();renderMoi();renderBiblio();renderInstall();renderSync();renderTabs();}
 
-function renderTabs(){const tabs=[['jour','home','Jour'],['clients','clients','Clients'],['focus','focus','Focus'],['idees','idees','Idées'],['moi','moi','Moi']];
+function renderTabs(){
+ if(MAC){// app Mac : barre latérale
+  const tabs=[['jour','home','Jour'],['clients','clients','Clients'],['focus','focus','Focus'],['idees','idees','Idées'],['biblio','book','Lecture'],['moi','moi','Moi']];
+  document.getElementById('tabs').innerHTML='<div class="sbrand">Me</div>'+tabs.map(t=>'<button class="tab" data-act="go:'+t[0]+'" data-tab="'+t[0]+'"><span class="ib">'+svg(t[1],20)+'</span><span class="tl">'+t[2]+'</span></button>').join('')+
+   '<div class="sgap"></div><button class="tab sytab" data-act="go:sync" data-tab="sync"><span class="ib">'+svg('sync',18)+'</span><span class="tl">Synchro<small>'+esc(syShort())+'</small></span></button>';
+  syncTabs();return}
+ const tabs=[['jour','home','Jour'],['clients','clients','Clients'],['focus','focus','Focus'],['idees','idees','Idées'],['moi','moi','Moi']];
  document.getElementById('tabs').innerHTML=tabs.map(t=>'<button class="tab" data-act="go:'+t[0]+'" data-tab="'+t[0]+'"><span class="ib">'+svg(t[1],27)+'</span>'+t[2]+'</button>').join('');
  syncTabs();}
-function syncTabs(){const cur=document.querySelector('.screen.on').dataset.s;const map={biblio:'jour',install:'moi'};const active=map[cur]||cur;document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.tab===active));}
+function syncTabs(){const cur=document.querySelector('.screen.on').dataset.s;const map=MAC?{install:'moi'}:{biblio:'jour',install:'moi',sync:'moi'};const active=map[cur]||cur;document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.tab===active));}
 
 function renderJour(){const p=S.profile,dp=dayProgress(),fh=focusHM();const rest=dp.total-dp.done;
  const prio=S.clients.find(c=>c.priority)||S.clients[0];
@@ -164,7 +185,7 @@ function renderIdees(){const filters=[['tout','Tout'],['reel','Reels'],['note','
  document.getElementById('sc-idees').innerHTML=
  '<div class="tt rise" style="animation-delay:.02s"><div><div class="ov">INSPIRATION & CONTENUS</div><h1>Idées</h1></div><span class="tpill">'+S.ideas.length+'</span></div>'+
  '<button class="decomp rise" data-act="idea-add" style="animation-delay:.06s;background:var(--card);box-shadow:inset 0 0 0 1px var(--hair)"><span class="di" style="background:var(--card2);color:var(--ink)">'+svg('add',24)+'</span><span class="dt"><b>Colle un lien ou écris une idée</b><span>Un Reel, une note, un plan de tournage…</span></span></button>'+
- '<div class="rise" style="animation-delay:.1s;display:flex;gap:8px;overflow-x:auto;margin:0 -18px 16px;padding:0 18px">'+filters.map(f=>'<span class="fchip'+(ideaFilter===f[0]?' on':'')+'" data-act="ideafilter:'+f[0]+'">'+f[1]+'</span>').join('')+'</div>'+
+ '<div class="rise chips" style="animation-delay:.1s;display:flex;gap:8px;overflow-x:auto;margin:0 -18px 16px;padding:0 18px">'+filters.map(f=>'<span class="fchip'+(ideaFilter===f[0]?' on':'')+'" data-act="ideafilter:'+f[0]+'">'+f[1]+'</span>').join('')+'</div>'+
  (items.length?'<div class="bento rise" style="animation-delay:.14s">'+cards+'</div>':'<div class="empty">Rien ici pour l’instant. Colle un lien ou écris une idée.</div>');
 }
 
@@ -184,15 +205,17 @@ function renderMoi(){const p=S.profile;const ed=expiryDays();
   '<button class="setrow" data-act="editmorning"><span class="si">'+svg('bell',20)+'</span><span class="sl">Rappel du matin</span><span class="sv">'+esc(p.morning)+'</span><span style="color:var(--mut2)">'+svg('caret',16)+'</span></button>'+
   '<button class="setrow" data-act="editfocus"><span class="si">'+svg('clock',20)+'</span><span class="sl">Durée du focus</span><span class="sv">'+p.focusMin+' min</span><span style="color:var(--mut2)">'+svg('caret',16)+'</span></button>'+
   '<button class="setrow" data-act="notif"><span class="si">'+svg('bell',20)+'</span><span class="sl">Notifications</span><span class="sv">'+(S.notif?'Activées':'Activer')+'</span><span style="color:var(--mut2)">'+svg('caret',16)+'</span></button>'+
-  '<button class="setrow" data-act="go:install"><span class="si">'+svg(isNative?'check':'share',20)+'</span><span class="sl">'+(isNative?'Ton app iPhone':'Installer sur l\'iPhone')+'</span><span class="sv">'+(isNative&&ed!==null?(ed>0?'J-'+ed:'expire'):'')+'</span><span style="color:var(--mut2)">'+svg('caret',16)+'</span></button>'+
+  '<button class="setrow" data-act="go:sync"><span class="si">'+svg('sync',20)+'</span><span class="sl">Synchronisation</span><span class="sv">'+esc(syShort())+'</span><span style="color:var(--mut2)">'+svg('caret',16)+'</span></button>'+
+  (MAC?'<button class="setrow" data-act="go:install"><span class="si">'+svg('playf',20)+'</span><span class="sl">Renouveler l\'app iPhone</span><span class="sv">'+(macPeerExpiry()!==null?(macPeerExpiry()>0?'J-'+macPeerExpiry():'expirée'):'')+'</span><span style="color:var(--mut2)">'+svg('caret',16)+'</span></button>':
+  '<button class="setrow" data-act="go:install"><span class="si">'+svg(isNative?'check':'share',20)+'</span><span class="sl">'+(isNative?'Ton app iPhone':'Installer sur l\'iPhone')+'</span><span class="sv">'+(isNative&&ed!==null?(ed>0?'J-'+ed:'expire'):'')+'</span><span style="color:var(--mut2)">'+svg('caret',16)+'</span></button>')+
  '</div>'+
- '<div class="empty" style="padding:12px 6px 30px">Me · tes données restent sur cet appareil.</div>';
+ '<div class="empty" style="padding:12px 6px 30px">'+(SY&&SY.key?'Me · tes données restent sur tes appareils, chiffrées.':'Me · tes données restent sur cet appareil.')+'</div>';
 }
 
 function renderBiblio(){const reading=S.books.filter(b=>b.status==='reading');const resume=reading[0];
  const bks=S.books.map(b=>{const pct=Math.round(b.page/b.pages*100);const st=b.status==='done'?'Terminé':(b.status==='to_read'?'À lire':'En cours · '+pct+'%');return '<button class="bk" data-act="reader:'+b.id+'"><span class="bkc" style="background:'+b.color+'">'+esc(b.title)+'</span><span class="bkn">'+esc(b.author)+'</span><span class="bkp"><i style="width:'+pct+'%"></i></span><span class="bks">'+st+'</span></button>'}).join('');
  document.getElementById('sc-biblio').innerHTML=
- '<button class="backb" data-act="go:jour">'+'<span style="transform:scaleX(-1);display:flex">'+svg('caret',18)+'</span>Retour</button>'+
+ (MAC?'':'<button class="backb" data-act="go:jour"><span style="transform:scaleX(-1);display:flex">'+svg('caret',18)+'</span>Retour</button>')+
  '<div class="tt" style="margin-top:2px"><div><div class="ov">MA BIBLIOTHÈQUE</div><h1>Lecture</h1></div><span class="tpill">'+S.books.length+' livres</span></div>'+
  (resume?'<button class="resume" data-act="reader:'+resume.id+'"><span class="rc" style="background:'+resume.color+'">'+initial(resume.title)+'</span><div style="flex:1"><div style="font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--mut)">REPRENDRE</div><div style="font-size:16px;font-weight:600;margin-top:4px">'+esc(resume.title)+'</div><div style="font-size:12.5px;color:var(--mut);margin-top:4px">Page '+resume.page+' / '+resume.pages+' · '+Math.max(0,S.reading.goalMin-S.reading.todayMin)+' min pour ton objectif</div></div><span style="width:44px;height:44px;border-radius:50%;background:var(--acc);color:#160A05;display:flex;align-items:center;justify-content:center;flex:none">'+svg('playf',20)+'</span></button>':'')+
  '<div class="bgrid">'+bks+'<button class="bk" data-act="importbook"><span class="import">'+svg('add',26)+'<span style="font-size:12.5px;font-weight:600">Importer un livre</span></span></button></div>'+
@@ -240,11 +263,12 @@ function rdApply(keep){const el=document.getElementById('reader');const p=keep?r
  el.classList.remove('t-nuit','t-sepia','t-papier','f-serif','f-sans');el.classList.add('t-'+rdTheme(),'f-'+S.read.font);el.style.setProperty('--rfs',S.read.size+'px');
  const pop=document.getElementById('rdPop');if(pop)pop.innerHTML=rdPopHTML();
  if(keep){const sc=document.getElementById('rdScroll');sc.scrollTop=p*(sc.scrollHeight-sc.clientHeight);rdUpdate()}
- if(isNative&&el.classList.contains('chrome'))statusBarFor(true)}
+ if(isNative&&el.classList.contains('chrome'))statusBarFor(true);
+ macChrome()}
 function openReader(kind,id){const d=rdData(kind,id);if(!d){if(kind==='a')openArticleEdit(id);return}
  RD=d;const words=d.blocks.reduce((a,b)=>a+(b[1]||'').split(/\s+/).length,0);RD.mins=Math.max(1,Math.round(words/230));
  const el=document.getElementById('reader');el.className='reader';
- el.innerHTML='<div class="rd-scroll" id="rdScroll"><article class="rd" lang="fr">'+
+ el.innerHTML='<div class="rd-scroll" id="rdScroll" tabindex="-1"><article class="rd" lang="fr">'+
   '<div class="rd-kicker">'+esc(d.kicker)+'</div><h1 class="rd-title">'+esc(d.title)+'</h1>'+
   '<div class="rd-meta">'+(d.meta?esc(d.meta)+' · ':'')+RD.mins+' min de lecture</div>'+
   '<div class="rd-body" id="rdBody">'+rdBlocksHTML(d.blocks)+'</div>'+rdEndHTML()+'</article></div>'+
@@ -258,14 +282,15 @@ function openReader(kind,id){const d=rdData(kind,id);if(!d){if(kind==='a')openAr
  const sc=document.getElementById('rdScroll');sc.addEventListener('scroll',rdOnScroll,{passive:true});sc.addEventListener('click',rdOnTap);
  document.body.classList.add('reading');
  requestAnimationFrame(()=>{const pos=S.readPos[d.key]||0;sc.scrollTop=pos*(sc.scrollHeight-sc.clientHeight);rdLastY=sc.scrollTop;rdUpdate()});
- clearInterval(rdTimer);rdTimer=setInterval(()=>{if(document.visibilityState==='visible'){rollDay();S.reading.todayMin=Math.min(999,S.reading.todayMin+1);save()}},60000);
+ clearInterval(rdTimer);rdTimer=setInterval(()=>{if(document.visibilityState==='visible'){rollDay();addStat('r',1);save()}},60000);
  if(kind==='b'&&d.book.status==='to_read'){d.book.status='reading';save()}
  if(isNative)nat('StatusBar','hide',{animation:'FADE'});
+ if(MAC)setTimeout(()=>{try{sc.focus({preventScroll:true})}catch(e){}},50); // flèches / espace pour défiler
  hap('light')}
 function closeReader(){if(!RD)return;S.readPos[RD.key]=rdProgress();save();clearInterval(rdTimer);rdTimer=null;clearTimeout(rdChromeT);
  const el=document.getElementById('reader');el.classList.remove('chrome','pop','ask','scrolling');document.body.classList.remove('reading');
  if(isNative){statusBarFor(false);nat('StatusBar','show',{animation:'FADE'})}
- RD=null;hap('light');render()}
+ RD=null;macChrome();hap('light');render()}
 function setChrome(on){const el=document.getElementById('reader');if(!el)return;el.classList.toggle('chrome',on);if(!on)el.classList.remove('pop');clearTimeout(rdChromeT);
  if(isNative){if(on){statusBarFor(true);nat('StatusBar','show',{animation:'FADE'})}else nat('StatusBar','hide',{animation:'FADE'})}
  if(on)rdChromeT=setTimeout(()=>{if(!el.classList.contains('pop'))setChrome(false)},4000)}
@@ -317,7 +342,9 @@ function rdAct(cmd,arg){const el=document.getElementById('reader');if(!RD||!el)r
 // glisser depuis le bord gauche = sortir (comme le retour iOS) · glisser le panneau vers le bas = le fermer
 (function(){const el=document.getElementById('reader');let sx=null,sy=0,py=null;
  el.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX<24?t.clientX:null;sy=t.clientY;const p=document.getElementById('rdPanel');py=(p&&p.contains(e.target)&&p.scrollTop<=0)?t.clientY:null},{passive:true});
- el.addEventListener('touchmove',e=>{const t=e.touches[0];if(sx!=null&&t.clientX-sx>80&&Math.abs(t.clientY-sy)<60){sx=null;closeReader();return}if(py!=null&&t.clientY-py>70){el.classList.remove('ask');py=null}},{passive:true})})();
+ el.addEventListener('touchmove',e=>{const t=e.touches[0];if(sx!=null&&t.clientX-sx>80&&Math.abs(t.clientY-sy)<60){sx=null;closeReader();return}if(py!=null&&t.clientY-py>70){el.classList.remove('ask');py=null}},{passive:true});
+ // Mac : la souris en haut de la page fait apparaître la barre (titre, progression, Aa)
+ if(MAC)el.addEventListener('mousemove',e=>{if(RD&&e.clientY<64&&!el.classList.contains('chrome')&&!el.classList.contains('ask'))setChrome(true)})})();
 
 /* ---------- articles : lien → texte propre, lisible hors-ligne ---------- */
 function textToBlocks(t){return t.replace(/\r/g,'').split(/\n+/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean).map(s=>[(s.length<80&&!/[.!?…:;,»"”)]$/.test(s))?'h2':'p',s])}
@@ -344,7 +371,8 @@ function extractArticle(html,url){let doc;try{doc=new DOMParser().parseFromStrin
  return{title,site,blocks,mins:Math.max(1,Math.round(words/230))}}
 async function prepArticle(it){if(!it||!it.url)return false;let html='';
  try{const H=P.CapacitorHttp;
-  if(isNative&&H&&typeof H.get==='function'){const r=await H.get({url:it.url,headers:{'Accept':'text/html,application/xhtml+xml','Accept-Language':'fr-FR,fr;q=0.9,en;q=0.7','User-Agent':navigator.userAgent},responseType:'text',connectTimeout:12000,readTimeout:15000});html=r&&typeof r.data==='string'?r.data:''}
+  if(MAC){const r=await mac('http',{url:it.url,method:'GET',headers:{'Accept':'text/html,application/xhtml+xml','Accept-Language':'fr-FR,fr;q=0.9,en;q=0.7','User-Agent':navigator.userAgent},timeout:15000});html=r&&typeof r.body==='string'?r.body:''}
+  else if(isNative&&H&&typeof H.get==='function'){const r=await H.get({url:it.url,headers:{'Accept':'text/html,application/xhtml+xml','Accept-Language':'fr-FR,fr;q=0.9,en;q=0.7','User-Agent':navigator.userAgent},responseType:'text',connectTimeout:12000,readTimeout:15000});html=r&&typeof r.data==='string'?r.data:''}
   else{const r=await fetch(it.url);html=await r.text()}}catch(e){return false}
  if(!html)return false;const ex=extractArticle(html,it.url);if(!ex||ex.blocks.length<3)return false;
  it.body=ex.blocks;if(!it.title||it.title===it.url)it.title=ex.title||it.title;it.site=ex.site;it.mins=ex.mins;it.sub=(ex.site?ex.site+' · ':'')+ex.mins+' min';save();render();return true}
@@ -353,7 +381,7 @@ async function openArticle(id){const it=S.ideas.find(x=>x.id===id);if(!it)return
  if(!it.url){openArticleEdit(id);return}
  toast('Préparation de l\'article…');
  if(await prepArticle(it)){openReader('a',id);return}
- toast(isNative?'Article non lisible ici — ouverture du lien':'Lecture intégrée dans l\'app iPhone — ouverture du lien');
+ toast(isNative||MAC?'Article non lisible ici — ouverture du lien':'Lecture intégrée dans les apps iPhone et Mac — ouverture du lien');
  setTimeout(()=>window.open(it.url,'_blank'),500)}
 function openArticleEdit(id){const it=S.ideas.find(x=>x.id===id);if(!it)return;
  promptSheet({eye:'À LIRE',title:it.title,fields:[{id:'aU',ph:'Lien de l\'article',val:it.url||''},{id:'aX',type:'textarea',ph:'Ou colle ici le texte de l\'article'}],ok:'Lire',onok:()=>{
@@ -370,7 +398,19 @@ function renderInstallNative(){const ed=expiryDays(),exp=S.expiry?new Date(S.exp
  '<div style="font-size:13px;line-height:1.55;color:var(--mut);margin-top:8px">Pour prolonger de 7 jours : branche l\'iPhone au Mac, ouvre <b style="color:var(--ink)">Sideloadly</b>, glisse <b style="color:var(--ink)">Me.ipa</b> et clique <b style="color:var(--ink)">Start</b>. Tes données restent sur le téléphone, et Me te prévient la veille.</div></div>'+
  '<div class="setcard"><div class="setlabel">CE QUE ME PEUT FAIRE</div><div style="font-size:13.5px;line-height:1.55;color:var(--mut)"><b style="color:var(--ink)">Dans l\'app :</b> focus anti-distraction avec alerte de fin même écran verrouillé, suivi de ton temps de focus et de lecture, rappel du matin, clients, idées, lecture immersive. Tout reste sur ton téléphone.<br><br><b style="color:var(--ink)">Bloquer tes autres apps :</b> seul « Temps d\'écran » d\'Apple le fait (Réglages › Temps d\'écran › Limites d\'apps). Pour qu\'une app perso y accède, Apple exige un compte développeur payant et une autorisation spéciale.</div></div>';}
 
-function renderInstall(){if(isNative){renderInstallNative();return}const standalone=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
+// app Mac : l'écran sert à renouveler l'app iPhone (c'est depuis le Mac qu'on la re-signe chaque semaine)
+function renderInstallMac(){const ed=macPeerExpiry();
+ document.getElementById('sc-install').innerHTML=
+ '<button class="backb" data-act="go:moi"><span style="transform:scaleX(-1);display:flex">'+svg('caret',18)+'</span>Retour</button>'+
+ '<div class="tt" style="margin-top:2px"><div><div class="ov">APP IPHONE · SIDELOADLY</div><h1>Ton iPhone</h1></div></div>'+
+ '<div class="setcard"><div class="setlabel">SIGNATURE · 7 JOURS</div><div style="font-size:14.5px;line-height:1.5">'+(ed!==null?(ed>0?'L\'app Me de ton iPhone expire dans <b>'+ed+' jour'+(ed>1?'s':'')+'</b>.':'L\'app Me de ton iPhone a <b>expiré</b> : renouvelle-la.'):'Avec un Apple ID gratuit, l\'app iPhone reste valable 7 jours après chaque installation.')+'</div>'+
+ '<div class="sy-note">'+(S.notif?'Ce Mac te le rappelle la veille.':'Active les notifications (Moi) pour un rappel la veille.')+'</div></div>'+
+ '<div class="setcard"><div class="setlabel">RENOUVELER EN 2 MINUTES</div>'+
+  syStep(1,'Branche l\'iPhone à ce Mac avec un câble et déverrouille-le.')+
+  syStep(2,'Ouvre <b>Sideloadly</b>, glisse <b>Me.ipa</b> dans la fenêtre, choisis ton iPhone et clique <b>Start</b>.')+
+  syStep(3,'Tes données restent sur l\'iPhone, et sur ce Mac.')+
+  '<div class="sy-btns"><button class="sbtn acc" data-act="sy-sideloadly">Ouvrir Sideloadly</button><button class="sbtn" data-act="sy-ipa">Télécharger la dernière Me.ipa</button></div></div>';}
+function renderInstall(){if(MAC){renderInstallMac();return}if(isNative){renderInstallNative();return}const standalone=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
  document.getElementById('sc-install').innerHTML=
  '<button class="backb" data-act="go:moi"><span style="transform:scaleX(-1);display:flex">'+svg('caret',18)+'</span>Retour</button>'+
  '<div class="tt" style="margin-top:2px"><div><div class="ov">PWA · SANS APP STORE</div><h1>Installer</h1></div></div>'+
@@ -467,7 +507,7 @@ function segVal(id){const b=document.querySelector('#'+id+' .segb.on');return b?
 /* ========== FOCUS LOCKDOWN ========== */
 // Minuteur basé sur l'heure de fin (endAt) : reste juste même si iOS met l'app en pause ou la ferme.
 let focusState={running:false,remain:0,total:0,label:'',timer:null,endAt:0};
-function persistFocus(){S.activeFocus=focusState.total?{label:focusState.label,total:focusState.total,remain:focusState.remain,running:focusState.running,endAt:focusState.endAt}:null;save();}
+function persistFocus(){S.activeFocus=focusState.total?{label:focusState.label,total:focusState.total,remain:focusState.remain,running:focusState.running,endAt:focusState.endAt}:null;save();macFocus();}
 function openFocus(label){const mins=S.profile.focusMin;focusState={running:false,remain:mins*60,total:mins*60,label:label||'Session de focus',timer:null,endAt:0};renderLock();document.body.classList.add('lockon');startFocus();}
 function remainNow(){return focusState.running?Math.max(0,Math.ceil((focusState.endAt-Date.now())/1000)):focusState.remain}
 function renderLock(){const r=52,c=2*Math.PI*r;const pct=focusState.total?focusState.remain/focusState.total:0;const dash=pct*c;
@@ -479,15 +519,15 @@ function renderLock(){const r=52,c=2*Math.PI*r;const pct=focusState.total?focusS
   (focusState.running?'<button class="lb-ghost" data-act="focus-pause">'+svg('pause',20)+'Pause</button>':'<button class="lb-main" data-act="focus-start">'+svg('playf',20)+'Reprendre</button>')+
   '<button class="lb-ghost" data-act="focus-end">'+svg('check',20)+'Terminer</button></div>'+
  '<button class="parkbtn" data-act="park">'+svg('bolt',18)+'Une distraction ? Note-la</button>'+
- '<div class="hint">'+(isNative?'Pose le téléphone : Me te prévient à la fin, même écran verrouillé. Pour bloquer d\'autres apps : Réglages › Temps d\'écran.':'Reste ici jusqu\'à la fin. iOS ne laisse pas une app web bloquer tes autres apps — mais toi, tu peux rester sur l\'essentiel.')+'</div>';
+ '<div class="hint">'+(MAC?'Le compte à rebours reste dans la barre des menus, et Me te prévient à la fin même si tu changes d\'app.':isNative?'Pose le téléphone : Me te prévient à la fin, même écran verrouillé. Pour bloquer d\'autres apps : Réglages › Temps d\'écran.':'Reste ici jusqu\'à la fin. iOS ne laisse pas une app web bloquer tes autres apps — mais toi, tu peux rester sur l\'essentiel.')+'</div>';
 }
 function tick(){if(!focusState.running)return;focusState.remain=remainNow();if(focusState.remain<=0){focusState.remain=0;completeFocus();return}renderLock();}
 function startFocus(){if(focusState.running||!focusState.total)return;focusState.running=true;focusState.endAt=Date.now()+focusState.remain*1000;clearInterval(focusState.timer);focusState.timer=setInterval(tick,1000);persistFocus();scheduleFocusEnd();renderLock();hap('medium');}
 function pauseFocus(){if(!focusState.running)return;focusState.remain=remainNow();focusState.running=false;focusState.endAt=0;clearInterval(focusState.timer);persistFocus();cancelFocusEnd();renderLock();hap('light');}
 function endFocus(completed){if(focusState.running)focusState.remain=remainNow();focusState.running=false;clearInterval(focusState.timer);if(!completed)cancelFocusEnd();document.body.classList.remove('lockon');
  const done=Math.round((focusState.total-focusState.remain)/60);
- if(done>=1){rollDay();S.focus.todayMin+=done;S.focus.sessions++;const k=todayKey();S.focus.log[k]=(S.focus.log[k]||0)+done;}
- focusState.total=0;S.activeFocus=null;save();render();
+ if(done>=1){rollDay();addStat('f',done);addStat('s',1);}
+ focusState.total=0;S.activeFocus=null;save();render();macFocus();
  if(completed){hap('success');notify('Session terminée 🎯',done+' min de focus. Beau boulot.');toast('Bravo — '+done+' min de focus ajoutées');}
  else if(done>=1)toast(done+' min de focus comptées');
 }
@@ -495,28 +535,31 @@ function completeFocus(){endFocus(true);}
 // au relancement : reprendre la session en cours (ou la valider si elle s'est terminée app fermée)
 function restoreFocus(){const a=S.activeFocus;if(!a||!a.total)return;focusState={running:!!a.running,remain:a.remain,total:a.total,label:a.label||'Session de focus',timer:null,endAt:a.endAt||0};
  if(focusState.running&&remainNow()<=0){focusState.remain=0;completeFocus();return}
- document.body.classList.add('lockon');renderLock();if(focusState.running){focusState.timer=setInterval(tick,1000);tick();}}
+ document.body.classList.add('lockon');renderLock();if(focusState.running){focusState.timer=setInterval(tick,1000);tick();}macFocus();}
 
 /* ========== NOTIFICATIONS ========== */
 // App iPhone : vraies notifications locales iOS (programmées, arrivent même app fermée).
 // Web : API Notification (seulement app ouverte).
-const NID={morning:1,focus:2,exp1:3,exp2:4};
-function notify(title,body){if(isNative||!S.notif)return;if(!('Notification'in window)||Notification.permission!=='granted')return;try{new Notification(title,{body:body,icon:'icon-192.png'})}catch(e){}}
-async function nativePerm(ask){if(!isNative)return false;let r=await nat('LocalNotifications','checkPermissions');if(r&&r.display==='granted')return true;if(!ask)return false;r=await nat('LocalNotifications','requestPermissions');return !!(r&&r.display==='granted');}
-function nSchedule(list){return list.length?nat('LocalNotifications','schedule',{notifications:list}):Promise.resolve(null)}
-function nCancel(ids){return nat('LocalNotifications','cancel',{notifications:ids.map(id=>({id}))})}
+const NID={morning:1,focus:2,exp1:3,exp2:4,iexp:5};
+function notify(title,body){if(hasNotif||!S.notif)return;if(!('Notification'in window)||Notification.permission!=='granted')return;try{new Notification(title,{body:body,icon:'icon-192.png'})}catch(e){}}
+async function nativePerm(ask){if(MAC){const r=await mac('notifPerm',{ask:!!ask});return !!(r&&r.granted)}
+ if(!isNative)return false;let r=await nat('LocalNotifications','checkPermissions');if(r&&r.display==='granted')return true;if(!ask)return false;r=await nat('LocalNotifications','requestPermissions');return !!(r&&r.display==='granted');}
+function nSchedule(list){if(!list.length)return Promise.resolve(null);
+ if(MAC)return mac('notify',{list:list.map(n=>({id:n.id,title:n.title,body:n.body,at:n.schedule.at?+n.schedule.at:0,hour:n.schedule.on?n.schedule.on.hour:-1,minute:n.schedule.on?n.schedule.on.minute:0}))});
+ return nat('LocalNotifications','schedule',{notifications:list})}
+function nCancel(ids){if(MAC)return mac('notifCancel',{ids});return nat('LocalNotifications','cancel',{notifications:ids.map(id=>({id}))})}
 async function toggleNotif(){
- if(S.notif){S.notif=false;save();render();if(isNative)nCancel([NID.morning,NID.focus]);else clearTimeout(scheduleMorning._t);toast('Rappels désactivés');return}
- if(isNative){const ok=await nativePerm(true);S.notif=ok;save();render();if(ok){hap('success');toast('Notifications activées');scheduleMorning();scheduleExpiry();}else toast('Autorise Me dans Réglages › Notifications');return}
+ if(S.notif){S.notif=false;save();render();if(hasNotif)nCancel([NID.morning,NID.focus,NID.iexp]);else clearTimeout(scheduleMorning._t);toast('Rappels désactivés');return}
+ if(hasNotif){const ok=await nativePerm(true);S.notif=ok;save();render();if(ok){hap('success');toast('Notifications activées');scheduleMorning();scheduleExpiry();if(MAC)macExpiryRemind();}else toast(MAC?'Autorise Me dans Réglages Système › Notifications':'Autorise Me dans Réglages › Notifications');return}
  if(!('Notification'in window)){toast('Notifications non supportées ici');return}
  Notification.requestPermission().then(p=>{S.notif=(p==='granted');save();render();if(p==='granted'){toast('Notifications activées');scheduleMorning();try{new Notification('Me',{body:'Les rappels sont activés 👍',icon:'icon-192.png'})}catch(e){}}else toast('Autorisation refusée');});}
 function scheduleMorning(){const[h,m]=(S.profile.morning||'08:00').split(':').map(Number);const title='Bonjour '+S.profile.name+' ☀️',body='Prépare ta journée : ouvre Me et cale ton premier bloc.';
- if(isNative){nCancel([NID.morning]).then(()=>{if(S.notif)nSchedule([{id:NID.morning,title,body,schedule:{on:{hour:h,minute:m}}}])});return}
+ if(hasNotif){nCancel([NID.morning]).then(()=>{if(S.notif)nSchedule([{id:NID.morning,title,body,schedule:{on:{hour:h,minute:m}}}])});return}
  if(!S.notif)return;const now=new Date();const t=new Date();t.setHours(h,m,0,0);if(t<=now)t.setDate(t.getDate()+1);const ms=t-now;clearTimeout(scheduleMorning._t);if(ms<86400000)scheduleMorning._t=setTimeout(()=>{notify(title,body);scheduleMorning();},ms);}
-function scheduleFocusEnd(){if(!isNative||!S.notif||!focusState.endAt)return;const end=focusState.endAt,mins=Math.round(focusState.total/60);const what=focusState.label.replace(/^Focus · /,'');
+function scheduleFocusEnd(){if(!hasNotif||!S.notif||!focusState.endAt)return;const end=focusState.endAt,mins=Math.round(focusState.total/60);const what=focusState.label.replace(/^Focus · /,'');
  // on fige l'heure de fin maintenant : si la session est mise en pause entre-temps, on ne programme rien
  nCancel([NID.focus]).then(()=>{if(focusState.running&&focusState.endAt===end&&end>Date.now())nSchedule([{id:NID.focus,title:'Session terminée 🎯',body:mins+' min de focus'+(what&&what!=='Session de focus'?' sur « '+what+' »':'')+'. Beau boulot.',schedule:{at:new Date(end)}}])});}
-function cancelFocusEnd(){if(isNative)nCancel([NID.focus]);}
+function cancelFocusEnd(){if(hasNotif)nCancel([NID.focus]);}
 // Signature gratuite = 7 jours : la date d'expiration est lue par l'app native (AppDelegate) et rappelée la veille.
 async function loadExpiry(){if(!isNative)return;const r=await nat('Preferences','get',{key:'me_expiry'});const v=r&&r.value;const d=v?new Date(v):null;
  S.expiry=d&&!isNaN(d)?d.toISOString():null;save();scheduleExpiry();render();}
@@ -571,9 +614,12 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'editmorning':promptSheet({eye:'RÉGLAGE',title:'Rappel du matin',fields:[{id:'pm',ph:'08:00',val:S.profile.morning,input:'type="time"'}],ok:'Enregistrer',onok:()=>{const v=document.getElementById('pm').value;if(v){S.profile.morning=v;save();scheduleMorning();}closeSheet();render();toast('Rappel réglé');}});break;
   case 'editfocus':promptSheet({eye:'RÉGLAGE',title:'Durée du focus',fields:[{id:'pf',ph:'25',val:S.profile.focusMin,input:'type="number" min="5" max="90"'}],ok:'Enregistrer',onok:()=>{const v=parseInt(document.getElementById('pf').value,10);if(v>=5&&v<=90){S.profile.focusMin=v;save();}closeSheet();render();toast('Durée réglée');}});break;
   case 'promptok':{if(promptSheet._cb)promptSheet._cb();break;}
-  default:if(cmd.startsWith('rd-'))rdAct(cmd,arg);
+  default:if(cmd.startsWith('rd-'))rdAct(cmd,arg);else if(cmd.startsWith('sy-'))syAct(cmd,arg);
  }
 });
+// Entrée dans un champ d'une feuille = valider (clavier du Mac, touche « OK » de l'iPhone)
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing||!open||!e.target||e.target.tagName!=='INPUT')return;
+ const b=sheet.querySelector('[data-act="promptok"],[data-act="dogenerate"],[data-act="parkadd"]');if(b){e.preventDefault();b.click()}});
 /* sheet close gestures */
 document.getElementById('scrim').addEventListener('click',closeSheet);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.body.classList.contains('lockon'))return;if(RD){const el=document.getElementById('reader');if(el.classList.contains('ask')||el.classList.contains('pop')){el.classList.remove('ask','pop');return}closeReader();return}if(open)closeSheet();}});
@@ -597,7 +643,7 @@ function openIdeaAdd(){promptSheet({eye:'NOUVELLE IDÉE',title:'Colle un lien ou
  const it={id:uid(),kind:kind,title:t,sub:u?'Lien enregistré':'',url:u};
  if(x){it.body=textToBlocks(x);it.mins=Math.max(1,Math.round(x.split(/\s+/).length/230));it.sub=it.mins+' min';}
  S.ideas.unshift(it);save();closeSheet();ideaFilter='tout';renderIdees();go('idees');toast('Idée ajoutée');hap('light');
- if(kind==='read'&&u&&!x&&isNative)prepArticle(it).then(ok=>{if(ok)toast('Article prêt à lire, même hors-ligne')});}});
+ if(kind==='read'&&u&&!x&&(isNative||MAC))prepArticle(it).then(ok=>{if(ok)toast('Article prêt à lire, même hors-ligne')});}});
 }
 function openAddClient(){promptSheet({eye:'NOUVEAU CLIENT',title:'Ajouter un client',fields:[{id:'cN',ph:'Nom'},{id:'cK',ph:'Type (ex. Salon · coiffure)'},{id:'cR',ph:'Première règle / tâche'}],ok:'Ajouter',onok:()=>{const n=document.getElementById('cN').value.trim();if(!n){toast('Donne un nom');return}const k=document.getElementById('cK').value.trim()||'Client';const r=document.getElementById('cR').value.trim();const colors=['#C9A24B','#D86A8E','#4E8DCB','#9B6DD8','#5BB97E','#E0975C','#6D9BFF','#4ECB86'];S.clients.push({id:uid(),name:n,kind:k,color:colors[S.clients.length%colors.length],priority:false,tag:k.toUpperCase(),rules:r?[r]:[],checks:r?[[r,false]]:[]});save();closeSheet();render();go('clients');toast('Client ajouté');}});
 }
@@ -605,27 +651,44 @@ function openEditProfile(){promptSheet({eye:'PROFIL',title:'Modifier',fields:[{i
 }
 
 /* ========== THEME ========== */
-function setTheme(n){const t=THEMES[n];if(!t)return;S.theme=n;const r=document.documentElement.style;for(const k in t)r.setProperty('--'+k,t[k]);r.colorScheme=n==='clair'?'light':'dark';const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',t.bg);save();render();if(!RD)statusBarFor(false);}
+function setTheme(n){const t=THEMES[n];if(!t)return;S.theme=n;const r=document.documentElement.style;for(const k in t)r.setProperty('--'+k,t[k]);r.colorScheme=n==='clair'?'light':'dark';const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',t.bg);save();render();if(!RD)statusBarFor(false);macChrome();}
 // barre d'état iOS : texte clair sur fond sombre, foncé sur fond clair
 function statusBarFor(reading){if(!isNative)return;const light=reading?rdIsLight():S.theme==='clair';nat('StatusBar','setStyle',{style:light?'LIGHT':'DARK'});}
 
 /* ========== BOOT ========== */
-function boot(){load();setTheme(S.theme);render();clock();setInterval(clock,20000);
+function boot(){load();syInit(FRESH);
+ if(MAC)document.body.classList.add('mac','standalone');
+ setTheme(S.theme);render();clock();setInterval(clock,20000);
  if(isNative||matchMedia('(display-mode:standalone)').matches||navigator.standalone)document.body.classList.add('standalone');
  if(isNative)document.body.classList.add('native');
  setTimeout(()=>document.body.classList.add('settled'),1400); // après l'entrée : plus d'animation à chaque mise à jour
  restoreFocus();
  if(isNative)nativeBoot();
+ else if(MAC)macAppBoot();
  else{if(S.notif&&'Notification'in window&&Notification.permission==='granted')scheduleMorning();
-  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});}
+  if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});}
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')onResume();});
  document.addEventListener('touchstart',()=>{},{passive:true}); // active les effets :active (appui) sur iOS
+ // synchro : au démarrage, au retour dans l'app, après chaque modification, et toutes les 45 s app ouverte
+ // (sur Mac, la minuterie vient de l'app native : elle continue fenêtre fermée)
+ setTimeout(()=>syncNow('boot'),1200);
+ if(!MAC)setInterval(()=>{if(document.visibilityState==='visible')syncNow('tick')},45000);
 }
 async function nativeBoot(){statusBarFor(false);
+ // lien de jumelage : QR code du Mac scanné avec l'appareil photo, puis « Ouvrir dans Me »
+ if(P.App&&typeof P.App.addListener==='function'){try{P.App.addListener('appUrlOpen',e=>syHandleUrl(e&&e.url))}catch(e){}}
+ nat('App','getLaunchUrl').then(r=>{if(r&&r.url)syHandleUrl(r.url)});
  if(!S.askedNotif){S.askedNotif=true;save();S.notif=await nativePerm(true);save();render();}   // 1er lancement : demande l'autorisation
  else if(S.notif&&!(await nativePerm(false))){S.notif=false;save();render();}               // autorisation retirée dans Réglages
  if(S.notif)scheduleMorning();
  await loadExpiry();
 }
-function onResume(){clock();const changed=rollDay();if(focusState.running)tick();if(changed)render();}
-boot();
+async function macAppBoot(){
+ // 1er lancement (données de démo intactes, aucun iPhone encore vu) : on commence par connecter l'iPhone, qui a déjà tes données.
+ // (pas de test sur SY.key : l'écran Synchro crée la clé du QR code dès le premier affichage)
+ if(SY.pristine&&!Object.keys(SY.peers||{}).length)go('sync');
+ if(!S.askedNotif){S.askedNotif=true;save();S.notif=await nativePerm(true);save();render();}
+ else if(S.notif&&!(await nativePerm(false))){S.notif=false;save();render();}
+ if(S.notif){scheduleMorning();macExpiryRemind()}
+}
+function onResume(){clock();const changed=rollDay();if(focusState.running)tick();if(changed)render();syncNow('resume');}

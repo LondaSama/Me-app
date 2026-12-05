@@ -37,7 +37,7 @@ body.standalone .sb>*{display:none}
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:translateX(10px);transition:opacity .32s,transform .42s cubic-bezier(.22,1,.36,1)}
 .screen.on{opacity:1;pointer-events:auto;transform:none}
 .scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 18px 16px;-webkit-overflow-scrolling:touch}
-.scroll::-webkit-scrollbar{display:none}
+body:not(.mac) .scroll::-webkit-scrollbar{display:none}
 .rise{opacity:0;transform:translateY(16px);animation:rise .7s cubic-bezier(.22,1,.36,1) forwards}
 @keyframes rise{to{opacity:1;transform:none}}
 .hd{display:flex;align-items:center;gap:12px;margin:8px 2px 18px}
@@ -302,6 +302,66 @@ body.reading .reader{opacity:1;pointer-events:auto;transform:none}
 .rps>div{flex:1;background:var(--rglassb);border-radius:14px;padding:10px 6px;text-align:center}
 .rps b{display:block;font-size:16px;font-weight:600}
 .rps span{font-size:11px;color:var(--rmut)}
+/* ===== SYNCHRO (Mac ↔ iPhone) ===== */
+.sy-qrw{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.sy-qr{width:236px;height:236px;flex:none;border-radius:20px;background:#fff;padding:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px -12px rgba(0,0,0,.5)}
+.sy-qr img{width:100%;height:100%;display:block;image-rendering:pixelated}
+.sy-qr .sy-note{color:#666;margin:0}
+.sy-steps{flex:1;min-width:210px}
+.sy-st{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:var(--mut);margin-bottom:10px}
+.sy-st b{width:22px;height:22px;border-radius:50%;background:var(--card2);box-shadow:inset 0 0 0 1px var(--hair);color:var(--ink);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none;margin-top:-1px}
+.sy-st span b{display:inline;width:auto;height:auto;background:none;box-shadow:none;font-size:inherit;color:var(--ink);margin:0}
+.sy-stat{display:flex;align-items:center;gap:11px;font-size:14px;line-height:1.35}
+.sy-sub{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+.sy-dot{width:9px;height:9px;border-radius:50%;background:var(--mut2);flex:none}
+.sy-dot.ok{background:var(--ok);box-shadow:0 0 0 4px rgba(78,203,134,.15)}
+.sy-dot.err{background:var(--acc);box-shadow:0 0 0 4px rgba(255,107,61,.15)}
+.sy-note{font-size:12.5px;line-height:1.5;color:var(--mut);margin-top:10px}
+.sy-err{font-size:12.5px;line-height:1.45;color:var(--acc);margin-top:8px}
+.sy-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sy-btns.sy-in{margin:-2px 0 12px 32px}
+.sbtn{height:40px;padding:0 14px;border-radius:12px;background:var(--card2);box-shadow:inset 0 0 0 1px var(--hair);font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:7px;color:var(--ink)}
+.sbtn.acc{background:var(--acc);color:#160A05;box-shadow:none}
+.sbtn:active{transform:scale(.96)}
+.sy-peer{display:flex;align-items:center;gap:10px;padding:12px 0 0;margin-top:14px;box-shadow:0 -1px 0 var(--hair);font-size:13.5px;color:var(--mut)}
+.sy-peer b{color:var(--ink)}
+.setcard .field{margin-top:10px}
+/* ===== APP MAC : fenêtre redimensionnable, barre latérale, feuilles en fenêtres centrées ===== */
+body.mac{padding:0;display:block;background:var(--bg);overflow:hidden}
+body.mac .phone{width:100vw;height:100vh;max-height:none;border-radius:0;box-shadow:none}
+body.mac .app{flex-direction:row}
+body.mac .sb{display:none}
+body.mac .tabs{order:-1;width:214px;height:auto;flex:none;flex-direction:column;align-items:stretch;gap:2px;padding:6px 12px 14px;background:none;box-shadow:1px 0 0 var(--hair)}
+body.mac .sbrand{font-size:22px;font-weight:600;letter-spacing:-.03em;padding:4px 10px 16px}
+body.mac .tab{flex:none;flex-direction:row;align-items:center;gap:11px;min-height:36px;padding:0 10px;border-radius:10px;font-size:14px;font-weight:500;color:var(--mut);transition:background .15s,color .15s}
+body.mac .tab .ib{width:22px;height:22px}
+body.mac .tab:hover{background:var(--card);color:var(--ink)}
+body.mac .tab.on{background:var(--card2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--hair)}
+body.mac .tab .tl{display:flex;flex-direction:column;min-width:0}
+body.mac .tab small{font-size:11px;color:var(--mut2);font-weight:500;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.mac .sgap{flex:1}
+body.mac .sytab{min-height:48px;padding:6px 10px}
+body.mac .views{flex:1;min-width:0}
+body.mac .scroll{padding:14px max(36px,calc((100% - 760px) / 2)) 48px}
+body.mac .cli{margin:0 0 20px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));overflow:visible}
+body.mac .ccard{width:auto}
+body.mac .chips{margin:0 0 16px!important;padding:0!important;flex-wrap:wrap}
+body.mac .bgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+body.mac .clist{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+body.mac .hero .l .s{max-width:none}
+body.mac .sm:hover,body.mac .clientC:hover,body.mac .ccard:hover,body.mac .setrow:hover .sl,body.mac .bk:hover .bkn{filter:brightness(1.08)}
+body.mac .sm:active{transform:scale(.97)}
+body.mac.open .app{transform:none;filter:brightness(.8)}
+body.mac .scrim{position:fixed}
+body.mac .sheet{position:fixed;left:50%;right:auto;top:50%;bottom:auto;width:min(560px,calc(100% - 48px));max-height:calc(100% - 64px);border-radius:24px;padding:24px 28px 28px;transform:translate(-50%,-46%) scale(.97)}
+body.mac.open .sheet{transform:translate(-50%,-50%)}
+body.mac .sheet .grip{display:none}
+body.mac .toast{bottom:30px}
+body.mac .rd-top{left:0;right:0;margin:0 auto;max-width:620px}
+body.mac .rd-panel{left:50%;right:auto;width:min(560px,calc(100% - 40px));margin-left:calc(min(560px,calc(100% - 40px)) / -2)}
+body.mac .rd-pop{right:max(12px,calc((100% - 620px) / 2))}
+body.mac .rd-scroll:focus{outline:none}
+@media (max-width:820px){body.mac .tabs{width:64px;padding:6px 8px 14px}body.mac .tab .tl,body.mac .sbrand{display:none}body.mac .tab{justify-content:center;padding:0}body.mac .scroll{padding:14px 22px 40px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}.rise{animation:none!important;opacity:1!important;transform:none!important}}
 </style></head><body>
 <div class="phone"><div class="app">
@@ -314,6 +374,7 @@ body.reading .reader{opacity:1;pointer-events:auto;transform:none}
 <section class="screen" data-s="moi"><div class="scroll" id="sc-moi"></div></section>
 <section class="screen" data-s="biblio"><div class="scroll" id="sc-biblio" style="padding-bottom:24px"></div></section>
 <section class="screen" data-s="install"><div class="scroll" id="sc-install"></div></section>
+<section class="screen" data-s="sync"><div class="scroll" id="sc-sync"></div></section>
 </div>
 <nav class="tabs" id="tabs"></nav>
 </div>

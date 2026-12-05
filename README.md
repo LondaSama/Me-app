@@ -1,10 +1,13 @@
 # Me
 
 App perso de Theo pour garder le cap : journée, clients, focus anti-distraction, idées, lecture immersive.
-Reconstruite à partir de `cap.zip` (projet « Cap »). Toutes les données restent sur le téléphone.
+Reconstruite à partir de `cap.zip` (projet « Cap »). Tes données restent sur tes appareils : la synchro entre
+l'iPhone et le Mac est chiffrée de bout en bout.
 
-Elle existe en deux versions, à partir du même code :
-- **App iPhone native** (Capacitor) : vraies notifications, vibrations, plein écran, hors-ligne. ← à utiliser
+Elle existe en trois versions, à partir du même code :
+- **App iPhone native** (Capacitor) : vraies notifications, vibrations, plein écran, hors-ligne.
+- **App Mac native** (Swift + WebKit) : grande fenêtre avec barre latérale, menus et raccourcis, compte à rebours
+  du focus dans la barre des menus, synchronisée avec l'iPhone.
 - **Version web / PWA** : la même app dans Safari (dépannage, aperçu).
 
 ---
@@ -31,6 +34,55 @@ Avec un Apple ID gratuit, la signature dure **7 jours**. Ensuite l'app ne s'ouvr
 
 ### Mettre à jour l'app
 Chaque modification poussée sur `main` relance la compilation (onglet **Actions** du dépôt, ~10 min) et publie une nouvelle `Me.ipa` dans **Releases**. Réinstalle-la avec Sideloadly : les données restent.
+
+---
+
+## L'app Mac
+
+### Installer ou mettre à jour
+Il suffit des outils de ligne de commande d'Apple (`xcode-select --install`), pas de Xcode. Dans le Terminal :
+
+```bash
+cd ~/Desktop/Me && ./mac/build.sh --install
+```
+
+Le script compile l'app (Intel + Apple Silicon), l'installe dans **Applications** et la relance. Si Me était
+ouverte, elle se ferme proprement avant : **tes données sont gardées**. macOS 13 ou plus récent.
+
+### Ce qu'elle ajoute
+- **Barre des menus** : l'icône de Me affiche le compte à rebours du focus (même fenêtre fermée), l'état de la
+  synchro et « Synchroniser maintenant ». Me reste active quand tu fermes la fenêtre (⌘Q pour quitter).
+- **Raccourcis** : ⌘1 à ⌘7 (Jour, Clients, Focus, Idées, Lecture, Moi, Synchro), ⌘N nouvelle idée,
+  ⇧⌘N nouveau client, ⇧⌘F démarrer un focus, ⌘R synchroniser, Échap ferme une fiche ou le lecteur.
+- **Notifications du Mac** : rappel du matin, fin de focus, et la veille de l'expiration de l'app iPhone
+  (c'est le Mac qui la renouvelle avec Sideloadly).
+- **Ouvrir Me à la connexion** : dans Synchro.
+- Données : `~/Library/Application Support/Me/donnees.json`, une sauvegarde par jour dans `Sauvegardes/`
+  (14 jours gardés) et un journal de fonctionnement dans `journal.txt`.
+
+## Synchro iPhone ↔ Mac
+
+### Jumeler (une seule fois)
+1. Sur le Mac, ouvre **Me › Synchro** (⌘7) : un QR code s'affiche.
+2. Sur l'iPhone, ouvre l'**appareil photo**, vise le QR code, touche **« Ouvrir dans Me »**.
+3. Au premier échange, iOS demande l'accès au **réseau local** : touche **Autoriser**.
+
+Le QR code contient la clé de chiffrement : ne le partage pas. Sans appareil photo, « Copier le lien » sur le
+Mac puis, sur l'iPhone, **Moi › Synchronisation › Coller un lien de jumelage**.
+
+### Comment ça se synchronise
+- **Wi-Fi local** : quand l'iPhone et le Mac sont sur le même réseau, l'iPhone se synchronise à chaque ouverture
+  de Me, après chaque modification et toutes les 45 s. Il parle directement à l'app Mac (port 47470) : rien ne
+  passe par Internet. L'app Mac doit être ouverte (la fenêtre peut être fermée).
+- **Cloud (optionnel, gratuit)** : pour synchroniser partout, même en 4G. Sur le Mac, **Synchro › Cloud** :
+  crée un projet sur supabase.com, colle le script (bouton « Copier le script ») dans **SQL Editor › Run**,
+  puis colle l'**URL du projet** et la clé **publishable** (ou *anon*) dans Me. Jamais la clé secrète.
+  L'iPhone reçoit le réglage à la synchro Wi-Fi suivante (ou en re-scannant le QR code).
+- **Chiffrement de bout en bout** (AES-GCM 256 bits) : le réseau et Supabase ne voient qu'un bloc illisible.
+- **Fusion sans perte** : chaque client, tâche, idée, livre ou réglage garde sa date de modification ; la plus
+  récente l'emporte, élément par élément. Les minutes de focus et de lecture de chaque appareil s'additionnent.
+- Un Mac tout neuf (listes d'exemple sans ajout ni suppression) **reprend les listes de l'iPhone** au premier
+  jumelage, sans doublons. La **couleur du fond** reste propre à chaque appareil.
 
 ---
 
@@ -63,9 +115,14 @@ Le dossier est un site statique. En ligne (HTTPS), Safari › Partager › « Su
 Aperçu déjà publié : https://claude.ai/artifact/1XM4m5CPE6qp3V6LpUZM3R
 
 ## Développement
-- `app_src.html` (HTML + CSS) et `me_app.js` (logique) sont les sources.
-- `python3 build.py` produit `index.html` (web) et `www/index.html` (app iPhone, avec le runtime Capacitor intégré).
-- `python3 gen_icons.py .` régénère les icônes web, l'icône iOS 1024 et l'écran de lancement.
+- `app_src.html` (HTML + CSS), `me_app.js` (logique) et `me_sync.js` (synchro, chiffrement) sont les sources.
+- `python3 build.py` produit `index.html` (web), `www/index.html` (app iPhone, avec le runtime Capacitor intégré)
+  et `mac/web/index.html` (app Mac).
+- `node tests/sync_test.js` : tests du moteur de synchro (fusion, conflits, chiffrement, Wi-Fi local, cloud).
+- `mac/` : app Mac (Swift : fenêtre WebKit, serveur Wi-Fi local, barre des menus, notifications) ; `./mac/build.sh`.
+- `supabase/me_sync.sql` : table et fonctions du cloud (copiées par le bouton « Copier le script » de l'app).
+- `python3 gen_icons.py .` régénère les icônes web, l'icône iOS 1024 et l'écran de lancement ;
+  `python3 gen_icons.py --mac` régénère l'icône de l'app Mac.
 - `npx cap sync ios` copie `www/` dans `ios/` (CocoaPods/Xcode requis : c'est fait par GitHub Actions).
 - Compilation cloud : `.github/workflows/ios-build.yml` (Mac GitHub, IPA non signée → Releases).
 - Code natif ajouté : `ios/App/App/AppDelegate.swift` (`MeSigning`) lit la date d'expiration de la signature.

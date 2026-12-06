@@ -1,22 +1,10 @@
 #!/usr/bin/env python3
 # Assemble l'app « Me » à partir des sources (app_src.html + me_app.js + me_sync.js) :
-#   index.html          -> version web / PWA (police Clash + icônes + JS de l'app)
+#   index.html          -> version web / PWA (police du système, icônes et JS de l'app intégrés)
 #   www/index.html      -> app iPhone (Capacitor) : même app + runtime Capacitor et plugins natifs intégrés
 #   mac/web/index.html  -> app Mac (WebKit + Swift, voir mac/) : même app, sans service worker ni manifest
 import re, sys, os, shutil, json
 HERE = os.path.dirname(os.path.abspath(__file__))
-PROTO = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'cap_extracted', 'cap', 'prototype', 'index.html')
-
-proto = open(PROTO, encoding='utf-8').read()
-m = re.search(r'src:url\((data:font/ttf;base64,[A-Za-z0-9+/=]+)\)', proto)
-if not m:
-    sys.exit('font not found in prototype')
-font = m.group(1)
-
-# IC icon dict: text from 'const IC=' up to 'function svg('
-i = proto.index('const IC=')
-j = proto.index('function svg(', i)
-ic_literal = proto[i:j].strip()        # ends with '};'
 
 appjs = open(os.path.join(HERE, 'me_app.js'), encoding='utf-8').read()
 syncjs = open(os.path.join(HERE, 'me_sync.js'), encoding='utf-8').read()
@@ -25,16 +13,16 @@ if syncjs.count('__SY_SQL__') != 1:
     sys.exit('__SY_SQL__ placeholder missing in me_sync.js')
 syncjs = syncjs.replace('__SY_SQL__', json.dumps(sql, ensure_ascii=False).replace('</', '<\\/'))
 # démarrage : l'app Mac restaure d'abord ses données depuis le disque si besoin
-full_js = ic_literal + '\n' + appjs + '\n' + syncjs + '\n(MAC?macBoot():boot());\n'
+full_js = appjs + '\n' + syncjs + '\n(MAC?macBoot():boot());\n'
 if '</script' in full_js.lower():
     sys.exit('unexpected </script> in app JS')
 
 src = open(os.path.join(HERE, 'app_src.html'), encoding='utf-8').read()
-out = src.replace('__FONT__', font).replace('__APP_JS__', full_js)
-if '__FONT__' in out or '__APP_JS__' in out:
+out = src.replace('__APP_JS__', full_js)
+if '__APP_JS__' in out:
     sys.exit('placeholder left unreplaced!')
 open(os.path.join(HERE, 'index.html'), 'w', encoding='utf-8').write(out)
-print('index.html written:', len(out), 'chars (font', len(font), 'js', len(full_js), ')')
+print('index.html written:', len(out), 'chars (js', len(full_js), ')')
 
 # pas de manifest / icônes web / service worker dans les apps natives
 no_web = lambda html: re.sub(r'<link rel="(manifest|apple-touch-icon|icon)"[^>]*>\n?', '', html)

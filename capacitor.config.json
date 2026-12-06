@@ -2,19 +2,17 @@
   "appId": "com.theo.me",
   "appName": "Me",
   "webDir": "www",
-  "backgroundColor": "#0A0A0B",
   "ios": {
     "contentInset": "never",
     "scrollEnabled": false,
-    "allowsLinkPreview": false,
-    "backgroundColor": "#0A0A0B"
+    "allowsLinkPreview": false
   },
   "plugins": {
     "Keyboard": {
       "resize": "native"
     },
     "StatusBar": {
-      "style": "DARK"
+      "style": "DEFAULT"
     }
   }
 }

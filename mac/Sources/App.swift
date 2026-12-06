@@ -53,30 +53,99 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
     }
 
     // MARK: fenêtre
+    var chrome: ChromeView!
+    private var lastBar: [String: Any] = [:]
+
     func buildWindow() {
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1180, height: 780),
-                          styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                          styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                           backing: .buffered, defer: false)
         window.title = "Me"
+        // façon Notion : la page couvre toute la fenêtre ; une barre d'outils vide « unifiée » place
+        // les boutons de fenêtre à la hauteur de la barre du haut de la page, sans trait de séparation
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
+        let bar = NSToolbar(identifier: "MeToolbar")
+        bar.allowsUserCustomization = false
+        window.toolbar = bar
+        window.toolbarStyle = .unified
+        window.titlebarSeparatorStyle = .none
         window.isReleasedWhenClosed = false
         window.tabbingMode = .disallowed
         window.minSize = NSSize(width: 720, height: 540)
-        window.backgroundColor = NSColor(hex: "#0A0A0B")
-        window.appearance = NSAppearance(named: .darkAqua)
-        window.contentView = web.webView
+        restoreChrome()
+        chrome = ChromeView(web: web.webView)
+        window.contentView = chrome
         window.delegate = self
         window.center()
         window.setFrameAutosaveName("MeMainWindow")
         window.makeKeyAndOrderFront(nil)
+        layoutChrome()
     }
 
-    /// Couleur de la barre de titre = fond de l'écran affiché (thème de l'app ou du lecteur)
-    func setChrome(bg: String, light: Bool) {
-        window.backgroundColor = NSColor(hex: bg)
-        window.appearance = NSAppearance(named: light ? .aqua : .darkAqua)
+    /// Fond et apparence de la fenêtre = thème affiché (app ou lecteur) ; « Système » suit macOS.
+    /// Gardés pour le prochain lancement : pas d'éclair de la mauvaise couleur à l'ouverture.
+    func setChrome(bg: String, light: Bool, auto: Bool) {
+        applyChrome(bg: bg, light: light, auto: auto)
+        UserDefaults.standard.set(["bg": bg, "light": light, "auto": auto], forKey: "MeChrome")
     }
+
+    private func applyChrome(bg: String, light: Bool, auto: Bool) {
+        window.backgroundColor = auto ? AppDelegate.systemBackground : NSColor(hex: bg)
+        window.appearance = auto ? nil : NSAppearance(named: light ? .aqua : .darkAqua)
+    }
+
+    private func restoreChrome() {
+        let s = UserDefaults.standard.dictionary(forKey: "MeChrome") ?? [:]
+        applyChrome(bg: s["bg"] as? String ?? "#FFFFFF", light: s["light"] as? Bool ?? true, auto: s["auto"] as? Bool ?? true)
+    }
+
+    /// fond blanc ou gris très sombre selon l'apparence de macOS (thème « Système »)
+    static let systemBackground = NSColor(name: nil) { a in
+        a.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? NSColor(hex: "#191919") : NSColor(hex: "#FFFFFF")
+    }
+
+    /// Hauteur de la barre du haut de la page, centrée sur les boutons de fenêtre (2 × leur milieu),
+    /// et bord droit des boutons, en points. (macOS 26 réserve plus haut que les boutons : on s'aligne sur eux.)
+    func chromeMetrics() -> [String: Any] {
+        guard let w = window else { return [:] }
+        let fs = w.styleMask.contains(.fullScreen)
+        var tb: CGFloat = 0, tlx: CGFloat = 0
+        if !fs, let c = w.standardWindowButton(.closeButton), let sv = c.superview {
+            tb = (2 * (w.frame.height - sv.convert(c.frame, to: nil).midY)).rounded()
+        }
+        if !fs, tb <= 0 || tb > 120 { tb = max(0, (w.frame.height - w.contentLayoutRect.height).rounded()) }
+        if let z = w.standardWindowButton(.zoomButton), let sv = z.superview {
+            tlx = sv.convert(z.frame, to: nil).maxX.rounded()
+        }
+        return ["tb": Int(tb), "tlx": Int(tlx), "fs": fs]
+    }
+
+    /// La bande du haut déplace la fenêtre ; la page reçoit les mesures (window.meNative.chrome)
+    func layoutChrome(notify: Bool = false) {
+        let m = chromeMetrics()
+        if m["fs"] as? Bool == false { lastBar = m }
+        chrome.setStrip(height: CGFloat(m["tb"] as? Int ?? 0))
+        if notify { sendChrome(m) }
+    }
+
+    private func sendChrome(_ m: [String: Any]) {
+        if let d = try? JSONSerialization.data(withJSONObject: m), let s = String(data: d, encoding: .utf8) { web.native("chrome", s) }
+    }
+
+    // plein écran : la barre d'outils se cache avec la barre des menus, la page remonte tout en haut
+    func window(_ window: NSWindow, willUseFullScreenPresentationOptions proposedOptions: NSApplication.PresentationOptions = []) -> NSApplication.PresentationOptions {
+        proposedOptions.union(.autoHideToolbar)
+    }
+    func windowWillEnterFullScreen(_ notification: Notification) {
+        chrome.setStrip(height: 0)
+        sendChrome(["tb": 0, "tlx": 0, "fs": true])
+    }
+    func windowDidEnterFullScreen(_ notification: Notification) { layoutChrome(notify: true) }
+    func windowWillExitFullScreen(_ notification: Notification) {
+        if !lastBar.isEmpty { sendChrome(lastBar) }
+    }
+    func windowDidExitFullScreen(_ notification: Notification) { layoutChrome(notify: true) }
 
     @objc func showWindow() {
         if window.isMiniaturized { window.deminiaturize(nil) }

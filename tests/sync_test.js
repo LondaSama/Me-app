@@ -85,7 +85,7 @@ test('appareil neuf (Mac) + iPhone déjà utilisé : le Mac reprend tout, sans d
   assert.deepStrictEqual(ids(mac, 'ideas'), ids(phone, 'ideas'));
   assert.deepStrictEqual(ids(mac, 'books'), ids(phone, 'books'));
   assert.strictEqual(mac.S.clients.length, 6);
-  assert.strictEqual(mac.S.theme, 'encre', 'la couleur du fond reste propre à chaque appareil');
+  assert.strictEqual(mac.S.theme, 'auto', 'la couleur du fond reste propre à chaque appareil');
   assert.strictEqual(mac.S.profile.name, 'Théo');
   assert.strictEqual(phone.S.theme, 'clair');
   assert.strictEqual(mac.SY.pristine, false);
@@ -95,21 +95,21 @@ test('Mac neuf : livre d\'exemple lu et thème changé avant le jumelage → pas
   const phone = upgradedPhone();
   tick(5000); const mac = makeDevice('mac', { devId: 'MACMAC01' }).boot();
   const macBook = mac.S.books[0].id;
-  tick(); mac.edit(S => { S.theme = 'foret'; S.books[0].page = 150; S.readPos['b:' + macBook] = 0.4 });
+  tick(); mac.edit(S => { S.theme = 'sombre'; S.books[0].page = 150; S.readPos['b:' + macBook] = 0.4 });
   assert.strictEqual(mac.SY.pristine, true, 'lire ou changer le thème ne compte pas comme une vraie donnée de liste');
   tick(); sync(phone, mac); tick(); sync(phone, mac);
   assert.deepStrictEqual(ids(mac, 'books'), ids(phone, 'books'));
   assert.strictEqual(mac.S.books.length, 3, 'pas de livre en double');
   assert(!ids(phone, 'books').includes(macBook));
-  assert.strictEqual(mac.S.theme, 'foret');
+  assert.strictEqual(mac.S.theme, 'sombre');
   assert.strictEqual(phone.S.theme, 'clair');
   assert(!(('b:' + macBook) in phone.S.readPos) && !(('b:' + macBook) in mac.S.readPos), 'pas de position de lecture orpheline');
   assert.deepStrictEqual(ids(mac, 'tasks'), ids(phone, 'tasks'));
   assert.strictEqual(mac.S.tasks.length, 6);
   // après le jumelage, changer de thème sur un appareil ne touche pas l'autre
-  tick(); phone.edit(S => { S.theme = 'ardoise' }); tick(); sync(phone, mac);
-  assert.strictEqual(mac.S.theme, 'foret');
-  assert.strictEqual(phone.S.theme, 'ardoise');
+  tick(); phone.edit(S => { S.theme = 'auto' }); tick(); sync(phone, mac);
+  assert.strictEqual(mac.S.theme, 'sombre');
+  assert.strictEqual(phone.S.theme, 'auto');
 });
 
 test('mise à jour d\'un Mac déjà essayé avec l\'ancienne version : il redevient neuf, thème local, pas de doublon', () => {
@@ -322,7 +322,7 @@ test('jumelage par lien (QR) puis synchro Wi-Fi local iPhone → Mac, chiffrée 
   assert.deepStrictEqual(calls, ['http://macbook.local:47470/me/sync', 'http://192.168.1.20:47470/me/sync'], 'essaie le nom puis l\'adresse IP');
   assert.strictEqual(phone.SY.mac.addr, '192.168.1.20', 'retient l\'adresse qui marche');
   assert.deepStrictEqual(ids(mac, 'tasks'), ids(phone, 'tasks'));
-  assert.strictEqual(mac.S.theme, 'encre', 'thème propre à chaque appareil');
+  assert.strictEqual(mac.S.theme, 'auto', 'thème propre à chaque appareil');
   assert(Object.keys(mac.SY.peers).length === 1);
   // une modif sur le Mac revient à l'iPhone à la synchro suivante
   tick(); mac.edit(S => { S.tasks[0].title = 'Modifié sur le Mac' });

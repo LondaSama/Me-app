@@ -11,7 +11,10 @@ final class Native {
 
     func handle(_ b: [String: Any], reply: @escaping (Any?) -> Void) {
         switch b["cmd"] as? String ?? "" {
-        case "info": reply(Native.info())
+        case "info":
+            var i = Native.info()
+            if let m = app?.chromeMetrics() { i.merge(m) { _, n in n } }
+            reply(i)
         case "server": reply(["state": app?.server.state ?? "starting", "port": Int(LanServer.port)])
         case "qr": reply(Native.qr(b["text"] as? String ?? ""))
         case "notifPerm": Native.notifPerm(ask: b["ask"] as? Bool ?? false, reply: reply)
@@ -22,7 +25,9 @@ final class Native {
             reply(true)
         case "focus": app?.status.setFocus(b); reply(true)
         case "syncLine": app?.status.setSync(b["text"] as? String ?? ""); reply(true)
-        case "theme": app?.setChrome(bg: b["bg"] as? String ?? "#0A0A0B", light: b["light"] as? Bool ?? false); reply(true)
+        case "theme":
+            app?.setChrome(bg: b["bg"] as? String ?? "#FFFFFF", light: b["light"] as? Bool ?? true, auto: b["auto"] as? Bool ?? false)
+            reply(true)
         case "open":
             if let s = b["url"] as? String, let u = URL(string: s), ["http", "https", "mailto"].contains(u.scheme?.lowercased() ?? "") {
                 NSWorkspace.shared.open(u)

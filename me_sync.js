@@ -161,7 +161,7 @@ function syMerge(doc){if(!SY||!doc||doc.v!==1||!doc.recs||typeof doc.recs!=='obj
  SY.base={};for(const path in r.V)SY.base[path]=jhash(r.V[path]);
  sySave();return r}
 // après une fusion qui a changé des données : l'écran suit
-function syAfterChange(){if(!THEMES[S.theme])S.theme='encre';setTheme(S.theme);
+function syAfterChange(){S.theme=themeNorm(S.theme);setTheme(S.theme);
  if(RD){if(RD.kind==='b'){const b=S.books.find(x=>x.id===RD.id);if(b)RD.book=b}else{const it=S.ideas.find(x=>x.id===RD.id);if(it)RD.item=it}}
  refreshSheet();if(S.notif)scheduleMorning()}
 
@@ -270,48 +270,48 @@ function syHandleUrl(url){if(!url||!/^meapp:\/\/pair/i.test(String(url)))return 
 function syAgo(t){if(!t)return'jamais';const s=Math.max(0,Math.round((Date.now()-t)/1000));if(s<50)return'à l\'instant';const m=Math.round(s/60);if(m<60)return'il y a '+m+' min';const h=Math.round(m/60);if(h<24)return'il y a '+h+' h';return'il y a '+Math.round(h/24)+' j'}
 function syLastOk(){if(!SY)return 0;let t=SY.cloud?(SY.clast||0):0;if(SY.mac&&SY.mac.last>t)t=SY.mac.last;for(const d in SY.peers||{})if((SY.peers[d].last||0)>t)t=SY.peers[d].last;return t}
 function syShort(){if(!SY||!SY.key)return MAC?'iPhone à connecter':'Non jumelé';const t=syLastOk();if(!t)return MAC?'en attente de l\'iPhone':'à vérifier';const a=syAgo(t);return a.replace(/^il y a /,'')}
-function syStep(n,t){return'<div class="sy-st"><b>'+n+'</b><span>'+t+'</span></div>'}
-function syDot(ok,err){return'<span class="sy-dot'+(err?' err':(ok?' ok':''))+'"></span>'}
+function syStep(n,t){return oli(n,t)}
+function syDot(ok,err){return'<span class="dot'+(err?' err':(ok?' ok':''))+'"></span>'}
 function renderSync(){const el=document.getElementById('sc-sync');if(!el||!SY)return;
- let h=(MAC?'':'<button class="backb" data-act="go:moi"><span style="transform:scaleX(-1);display:flex">'+svg('caret',18)+'</span>Retour</button>')+
- '<div class="tt" style="margin-top:2px"><div><div class="ov">'+(MAC?'MAC ↔ IPHONE':'IPHONE ↔ MAC')+'</div><h1>Synchro</h1></div><span class="tpill">chiffrée</span></div>';
- if(!(window.crypto&&crypto.subtle))h+='<div class="setcard"><div class="sy-err" style="margin:0">Le chiffrement n\'est pas disponible dans ce navigateur : synchro désactivée ici.</div></div>';
+ let h=backTo('moi')+pageHead('sync','Chiffrée de bout en bout : seuls tes appareils peuvent lire tes données.','',MAC?'Synchro avec l\'iPhone':'Synchro avec le Mac');
+ if(!(window.crypto&&crypto.subtle))h+='<div class="callout k k-red"><span class="ce">⚠️</span><div class="cb"><div class="cp">Le chiffrement n\'est pas disponible dans ce navigateur : synchro désactivée ici.</div></div></div>';
  if(MAC){const peers=Object.keys(SY.peers||{}).map(d=>SY.peers[d]).sort((a,b)=>(b.last||0)-(a.last||0));
-  h+='<div class="setcard"><div class="setlabel">CONNECTER TON IPHONE</div><div class="sy-qrw"><div class="sy-qr" id="syQR"><span class="sy-note">QR code…</span></div><div class="sy-steps">'+
+  h+='<div class="h">Connecter ton iPhone</div><div class="sy-qrw"><div class="sy-qr" id="syQR"><span class="p">QR code…</span></div><div class="sy-steps"><div class="ol" style="margin-top:0">'+
    syStep(1,'Sur l\'iPhone, ouvre l\'<b>appareil photo</b> et vise ce code.')+syStep(2,'Touche <b>« Ouvrir dans Me »</b>.')+
-   syStep(3,'C\'est tout : Me se synchronise dès que l\'iPhone est sur le <b>même Wi-Fi</b> que ce Mac'+(SY.cloud?', et partout grâce au cloud.':'.'))+
-   '<div class="sy-btns"><button class="sbtn" data-act="sy-copylink">'+svg('link',16)+'Copier le lien</button></div></div></div>'+
-   (peers.length?peers.map(p=>'<div class="sy-peer">'+syDot(Date.now()-(p.last||0)<864e5)+'<span style="flex:1"><b>'+esc(p.name||'iPhone')+'</b> · synchronisé '+syAgo(p.last)+'</span></div>').join(''):'<div class="sy-note">Aucun iPhone connecté pour l\'instant.</div>')+'</div>';
+   syStep(3,'C\'est tout : Me se synchronise dès que l\'iPhone est sur le <b>même Wi-Fi</b> que ce Mac'+(SY.cloud?', et partout grâce au cloud.':'.'))+'</div>'+
+   '<div class="btns"><button class="btn" data-act="sy-copylink">'+svg('link',15)+'Copier le lien</button></div></div></div>'+
+   '<div class="list lines" style="margin-top:14px">'+(peers.length?peers.map(p=>'<div class="row"><span class="ri">📱</span><span class="rb"><span class="rt">'+esc(p.name||'iPhone')+'</span><span class="rs">Synchronisé '+syAgo(p.last)+'</span></span>'+syDot(Date.now()-(p.last||0)<864e5)+'</div>').join(''):
+    '<div class="row"><span class="ri">📱</span><span class="rb"><span class="rt">Aucun iPhone connecté</span><span class="rs">Scanne le QR code avec l\'iPhone</span></span>'+syDot(false)+'</div>')+'</div>';
   const ok=MACSRV.state==='ok';
-  h+='<div class="setcard"><div class="setlabel">WI-FI LOCAL</div><div class="sy-stat">'+syDot(ok,!ok&&MACSRV.state)+'<span>'+(ok?'Actif · <b>'+esc(MACINFO.host||'ce Mac')+'</b>':'Indisponible'+(MACSRV.state?' · '+esc(MACSRV.state):''))+'</span></div>'+
-   '<div class="sy-note">Ton iPhone se synchronise à chaque ouverture de Me quand il est sur le même réseau. Me reste actif dans la barre des menus, même fenêtre fermée.</div></div>';
+  h+='<div class="h">Wi-Fi local</div><div class="list"><div class="row"><span class="ri">'+svg('laptop',18)+'</span><span class="rb"><span class="rt">'+(ok?'Actif · '+esc(MACINFO.host||'ce Mac'):'Indisponible')+'</span><span class="rs">'+(ok?'L\'iPhone se synchronise à chaque ouverture de Me sur le même réseau.':esc(MACSRV.state||'Serveur arrêté'))+'</span></span>'+syDot(ok,!ok&&MACSRV.state)+'</div></div>'+
+   '<p class="p mut">Me reste actif dans la barre des menus, même fenêtre fermée.</p>';
   h+=syCloudCardMac();
-  h+='<div class="setcard" style="padding:2px 16px"><button class="setrow" data-act="sy-login"><span class="si">'+svg('laptop',20)+'</span><span class="sl">Ouvrir Me à la connexion</span><span class="sv">'+(MACLOGIN?'Oui':'Non')+'</span></button></div>'}
- else if(!SY.key){h+='<div class="setcard"><div class="setlabel">JUMELER AVEC TON MAC</div>'+
-   syStep(1,'Sur ton Mac, ouvre <b>Me › Synchro</b>.')+syStep(2,'Vise le QR code avec l\'<b>appareil photo</b> de l\'iPhone.')+syStep(3,'Touche <b>« Ouvrir dans Me »</b> : c\'est jumelé.')+
-   '<div class="sy-btns"><button class="sbtn" data-act="sy-paste">'+svg('link',16)+'Coller un lien de jumelage</button></div></div>'}
+  h+='<div class="h">Ce Mac</div><div class="list"><button class="row" data-act="sy-login"><span class="ri">'+svg('laptop',18)+'</span><span class="rb"><span class="rt">Ouvrir Me à la connexion</span></span><span class="swi'+(MACLOGIN?' on':'')+'"></span></button></div>'}
+ else if(!SY.key){h+='<div class="h">Jumeler avec ton Mac</div><div class="ol">'+
+   syStep(1,'Sur ton Mac, ouvre <b>Me › Synchro</b>.')+syStep(2,'Vise le QR code avec l\'<b>appareil photo</b> de l\'iPhone.')+syStep(3,'Touche <b>« Ouvrir dans Me »</b> : c\'est jumelé.')+'</div>'+
+   '<div class="btns"><button class="btn" data-act="sy-paste">'+svg('link',15)+'Coller un lien de jumelage</button></div>'}
  else{const m=SY.mac;
-  if(m)h+='<div class="setcard"><div class="setlabel">TON MAC · WI-FI</div><div class="sy-stat">'+syDot(m.last&&!m.err,m.err)+'<span style="flex:1"><b>'+esc(m.name||'Mac')+'</b><span class="sy-sub">'+(m.last?'Synchronisé '+syAgo(m.last):'Pas encore synchronisé')+'</span></span></div>'+
+  if(m)h+='<div class="h">Ton Mac · Wi-Fi</div><div class="list"><div class="row"><span class="ri">'+svg('laptop',18)+'</span><span class="rb"><span class="rt">'+esc(m.name||'Mac')+'</span><span class="rs">'+(m.last?'Synchronisé '+syAgo(m.last):'Pas encore synchronisé')+'</span></span>'+syDot(m.last&&!m.err,m.err)+'</div></div>'+
    (m.err?'<div class="sy-err">'+esc(m.err)+(/introuvable/.test(m.err)?'. Même Wi-Fi que le Mac, Me ouvert sur le Mac, et accès au réseau local autorisé (Réglages › Confidentialité et sécurité › Réseau local) ?':'')+'</div>':'')+
-   '<div class="sy-btns"><button class="sbtn acc" data-act="sy-now">'+svg('sync',16)+'Synchroniser</button></div></div>';
-  h+='<div class="setcard"><div class="setlabel">CLOUD · PARTOUT</div>'+(SY.cloud?'<div class="sy-stat">'+syDot(SY.clast&&!SY.cerr,SY.cerr)+'<span style="flex:1">'+(SY.clast?'Synchronisé '+syAgo(SY.clast):'Activé')+'</span></div>'+(SY.cerr?'<div class="sy-err">'+esc(SY.cerr)+'</div>':'')+(m?'':'<div class="sy-btns"><button class="sbtn acc" data-act="sy-now">'+svg('sync',16)+'Synchroniser</button></div>'):
-   '<div class="sy-note" style="margin-top:0">Pas activé. Active le cloud dans Me sur ton Mac (Synchro › Cloud) : ton iPhone le recevra à la prochaine synchro sur le Wi-Fi.</div>')+'</div>';
-  h+='<div class="setcard" style="padding:2px 16px"><button class="setrow" data-act="sy-unpair"><span class="si" style="color:var(--acc)">'+svg('close',18)+'</span><span class="sl">'+(Date.now()-syUnpairArm<4000?'Touche encore pour dissocier':'Dissocier cet appareil')+'</span></button></div>'}
- h+='<div class="empty" style="padding:8px 6px 30px">Chiffré de bout en bout : seuls tes appareils peuvent lire tes données.</div>';
- el.innerHTML=h;if(MAC)macQR()}
-function syCloudCardMac(){let h='<div class="setcard"><div class="setlabel">CLOUD · SUPABASE</div>';
+   '<div class="btns"><button class="btn pri" data-act="sy-now">'+svg('sync',15)+'Synchroniser</button></div>';
+  h+='<div class="h">Cloud · partout</div>'+(SY.cloud?'<div class="list"><div class="row"><span class="ri">☁️</span><span class="rb"><span class="rt">'+(SY.clast?'Synchronisé '+syAgo(SY.clast):'Activé')+'</span></span>'+syDot(SY.clast&&!SY.cerr,SY.cerr)+'</div></div>'+(SY.cerr?'<div class="sy-err">'+esc(SY.cerr)+'</div>':'')+
+    (m?'':'<div class="btns"><button class="btn pri" data-act="sy-now">'+svg('sync',15)+'Synchroniser</button></div>'):
+   '<p class="p mut">Pas activé. Active le cloud dans Me sur ton Mac (Synchro › Cloud) : ton iPhone le recevra à la prochaine synchro sur le Wi-Fi.</p>');
+  h+='<div class="hr0"></div><div class="list"><button class="row red" data-act="sy-unpair"><span class="ri">'+svg('close',18)+'</span><span class="rb"><span class="rt">'+(Date.now()-syUnpairArm<4000?'Touche encore pour dissocier':'Dissocier cet appareil')+'</span></span></button></div>'}
+ el.innerHTML=wrap(h);if(MAC)macQR()}
+function syCloudCardMac(){let h='<div class="h">Cloud · Supabase</div>';
  if(SY.cloud){let host='';try{host=new URL(SY.cloud.url).host}catch(e){}
-  h+='<div class="sy-stat">'+syDot(SY.clast&&!SY.cerr,SY.cerr)+'<span style="flex:1">Actif · <b>'+esc(host)+'</b><span class="sy-sub">'+(SY.clast?'Synchronisé '+syAgo(SY.clast):'Pas encore synchronisé')+'</span></span></div>'+(SY.cerr?'<div class="sy-err">'+esc(SY.cerr)+'</div>':'')+
-   '<div class="sy-btns"><button class="sbtn acc" data-act="sy-now">'+svg('sync',16)+'Synchroniser</button><button class="sbtn" data-act="sy-cloudoff">Désactiver</button></div>'+
-   '<div class="sy-note">Si ton iPhone n\'a pas encore croisé ce Mac sur le Wi-Fi depuis l\'activation, re-scanne le QR code : il contient le réglage du cloud.</div>'}
- else h+='<div class="sy-note" style="margin-top:0">Pour synchroniser partout, même en 4G. Gratuit, en 3 étapes :</div>'+
-  '<div style="margin-top:12px">'+syStep(1,'Crée un compte et un projet gratuits sur <b>supabase.com</b>.')+'</div><div class="sy-btns sy-in"><button class="sbtn" data-act="sy-open:https://supabase.com/dashboard/projects">Ouvrir Supabase</button></div>'+
-  syStep(2,'Dans ton projet : <b>SQL Editor</b>, colle le script, puis <b>Run</b>.')+'<div class="sy-btns sy-in"><button class="sbtn" data-act="sy-copysql">Copier le script</button></div>'+
-  syStep(3,'Bouton <b>Connect</b> (ou <b>Project Settings › API Keys</b>) : copie l\'URL du projet et la clé <b>publishable</b> (ou <i>anon</i>). Jamais la clé secrète.')+
+  h+='<div class="list"><div class="row"><span class="ri">☁️</span><span class="rb"><span class="rt">Actif · '+esc(host)+'</span><span class="rs">'+(SY.clast?'Synchronisé '+syAgo(SY.clast):'Pas encore synchronisé')+'</span></span>'+syDot(SY.clast&&!SY.cerr,SY.cerr)+'</div></div>'+(SY.cerr?'<div class="sy-err">'+esc(SY.cerr)+'</div>':'')+
+   '<div class="btns"><button class="btn pri" data-act="sy-now">'+svg('sync',15)+'Synchroniser</button><button class="btn" data-act="sy-cloudoff">Désactiver</button></div>'+
+   '<p class="p mut">Si ton iPhone n\'a pas encore croisé ce Mac sur le Wi-Fi depuis l\'activation, re-scanne le QR code : il contient le réglage du cloud.</p>'}
+ else h+='<p class="p mut">Pour synchroniser partout, même en 4G. Gratuit, en 3 étapes :</p><div class="ol">'+
+  syStep(1,'Crée un compte et un projet gratuits sur <b>supabase.com</b>.<div class="btns"><button class="btn sm" data-act="sy-open:https://supabase.com/dashboard/projects">Ouvrir Supabase</button></div>')+
+  syStep(2,'Dans ton projet : <b>SQL Editor</b>, colle le script, puis <b>Run</b>.<div class="btns"><button class="btn sm" data-act="sy-copysql">Copier le script</button></div>')+
+  syStep(3,'Bouton <b>Connect</b> (ou <b>Project Settings › API Keys</b>) : copie l\'URL du projet et la clé <b>publishable</b> (ou <i>anon</i>). Jamais la clé secrète.')+'</div>'+
   '<input class="field" id="syUrl" placeholder="https://xxxx.supabase.co" autocomplete="off" spellcheck="false" autocapitalize="off"><input class="field" id="syAnon" placeholder="Clé publishable (sb_publishable_…)" autocomplete="off" spellcheck="false" autocapitalize="off">'+
-  '<div class="sy-btns"><button class="sbtn acc" data-act="sy-cloudon">Activer le cloud</button></div>'+(syCloudErr?'<div class="sy-err">'+esc(syCloudErr)+'</div>':'')+
-  '<div class="sy-note">Me chiffre tout sur ce Mac avant l\'envoi : Supabase ne stocke qu\'un bloc illisible.</div>';
- return h+'</div>'}
+  '<div class="btns"><button class="btn pri" data-act="sy-cloudon">Activer le cloud</button></div>'+(syCloudErr?'<div class="sy-err">'+esc(syCloudErr)+'</div>':'')+
+  '<p class="p mut">Me chiffre tout sur ce Mac avant l\'envoi : Supabase ne stocke qu\'un bloc illisible.</p>';
+ return h}
 async function macQR(){if(!document.getElementById('syQR'))return;const link=await syPairLink();
  if(syQRCache.link!==link){const r=await mac('qr',{text:link});syQRCache={link,img:typeof r==='string'?r:''}}
  const box=document.getElementById('syQR');if(box&&syQRCache.img)box.innerHTML='<img alt="QR code de jumelage" src="'+syQRCache.img+'">'}
@@ -327,7 +327,7 @@ function syCopy(text,msg){if(MAC)mac('copy',{text});else if(navigator.clipboard)
 function syAct(cmd,arg){switch(cmd){
  case 'sy-now':toast('Synchronisation…');syncNow('manual').then(()=>{const e=(SY.mac&&SY.mac.err)||(SY.cloud&&SY.cerr);toast(e?e:'Synchronisé ✓')});break;
  case 'sy-copylink':syPairLink().then(l=>syCopy(l,'Lien copié : colle-le dans Me sur l\'iPhone (Synchro)'));break;
- case 'sy-paste':promptSheet({eye:'JUMELAGE',title:'Colle le lien du Mac',fields:[{id:'syL',type:'textarea',ph:'meapp://pair?d=…'}],ok:'Jumeler',onok:()=>{const v=document.getElementById('syL').value.trim();closeSheet();if(!syHandleUrl(v))toast('Ce n\'est pas un lien de jumelage')}});break;
+ case 'sy-paste':promptSheet({icon:'🔗',eye:'Jumelage',title:'Colle le lien du Mac',fields:[{id:'syL',type:'textarea',ph:'meapp://pair?d=…'}],ok:'Jumeler',onok:()=>{const v=document.getElementById('syL').value.trim();closeSheet();if(!syHandleUrl(v))toast('Ce n\'est pas un lien de jumelage')}});break;
  case 'sy-unpair':if(Date.now()-syUnpairArm>4000){syUnpairArm=Date.now();renderSync();setTimeout(renderSync,4100);break}
   syUnpairArm=0;SY.key=null;_syCKraw='';SY.mac=null;if(SY.cloud&&SY.cloud.peer)SY.cloud=null;SY.crev=0;SY.cdig='';sySave();render();toast('Appareil dissocié (tes données restent ici)');break;
  case 'sy-cloudon':syCloudOn();break;
@@ -344,7 +344,7 @@ let macPT=null;
 function macPersistSoon(){if(!MAC)return;clearTimeout(macPT);macPT=setTimeout(macPersist,4000)}
 function macPersist(){clearTimeout(macPT);if(!MAC)return Promise.resolve(null);let st='',sy='';try{st=localStorage.getItem('me-state')||'';sy=localStorage.getItem(SYK)||''}catch(e){}return mac('persist',{state:st,sync:sy,dev:DEV})}
 // couleur de la barre de titre : celle de l'écran affiché (thème de l'app ou du lecteur)
-function macChrome(){if(!MAC||!S)return;let bg,light;if(RD){const th=rdTheme();bg=th==='sepia'?'#F3EAD8':th==='papier'?'#FAF9F6':'#0C0C0E';light=th!=='nuit'}else{bg=(THEMES[S.theme]||THEMES.encre).bg;light=S.theme==='clair'}mac('theme',{bg,light})}
+function macChrome(){if(!MAC||!S)return;let bg,light,auto=false;if(RD){const th=rdTheme();bg=th==='sepia'?'#F4ECDD':th==='papier'?'#FFFFFF':'#191919';light=th!=='nuit'}else{const t=themeNow();bg=THEMES[t].bg;light=t==='clair';auto=S.theme==='auto'}mac('theme',{bg,light,auto})}
 function macFocus(){if(!MAC)return;mac('focus',{active:!!focusState.total,running:!!focusState.running,endAt:focusState.endAt||0,remain:focusState.total?remainNow():0,label:focusState.label||''})}
 // rappel sur le Mac la veille de l'expiration de l'app iPhone (c'est le Mac qui la renouvelle)
 function macExpiryRemind(){if(!MAC||!S.notif)return;let exp=0;for(const d in SY.peers){const e=SY.peers[d].expiry;const t=e?new Date(e).getTime():0;if(t&&(!exp||t<exp))exp=t}
@@ -352,9 +352,9 @@ function macExpiryRemind(){if(!MAC||!S.notif)return;let exp=0;for(const d in SY.
 function macPeerExpiry(){let exp=0;for(const d in (SY&&SY.peers)||{}){const e=SY.peers[d].expiry;const t=e?new Date(e).getTime():0;if(t&&(!exp||t<exp))exp=t}return exp?Math.ceil((exp-Date.now())/864e5):null}
 async function macBoot(){
  try{if(!localStorage.getItem('me-state')){const r=await mac('restore');if(r&&r.state){localStorage.setItem('me-state',r.state);if(r.sync)localStorage.setItem(SYK,r.sync);if(r.dev)localStorage.setItem('me-dev',r.dev)}}}catch(e){}
- MACINFO=(await mac('info'))||{};MACSRV=(await mac('server'))||{};const li=await mac('loginItem',{});MACLOGIN=!!(li&&li.on);
+ MACINFO=(await mac('info'))||{};if('tb' in MACINFO)window.meNative.chrome(MACINFO);MACSRV=(await mac('server'))||{};const li=await mac('loginItem',{});MACLOGIN=!!(li&&li.on);
  boot();
- mac('log',{msg:'page chargée · chiffrement '+(window.crypto&&crypto.subtle?'disponible':'INDISPONIBLE')+' · contexte sûr '+window.isSecureContext+' · jumelé '+!!(SY&&SY.key)+' · cloud '+!!(SY&&SY.cloud)+' · appareil neuf '+!!(SY&&SY.pristine)+' · iPhones '+Object.keys((SY&&SY.peers)||{}).length});
+ mac('log',{msg:'page chargée · chiffrement '+(window.crypto&&crypto.subtle?'disponible':'INDISPONIBLE')+' · contexte sûr '+window.isSecureContext+' · jumelé '+!!(SY&&SY.key)+' · cloud '+!!(SY&&SY.cloud)+' · appareil neuf '+!!(SY&&SY.pristine)+' · iPhones '+Object.keys((SY&&SY.peers)||{}).length+' · barre de titre '+(MACINFO.tb||0)+'/'+(MACINFO.tlx||0)+' · page '+innerWidth+'×'+innerHeight});
  macPersistSoon();   // la copie sur le disque suit l'état du démarrage (mises à jour comprises)
  setTimeout(async()=>{MACSRV=(await mac('server'))||{};renderSync()},2500)}
 // appelé par l'app Mac (menus, barre des menus, réveil, minuterie)
@@ -363,6 +363,8 @@ window.meNative={
  act(a){if(document.body.classList.contains('lockon'))return;if(RD)closeReader();const b=document.createElement('button');b.dataset.act=a;b.style.display='none';document.body.appendChild(b);b.click();b.remove()},
  sync(){toast('Synchronisation…');syncNow('menu').then(()=>toast(syShort()==='à l\'instant'?'Synchronisé ✓':'Synchro : '+syShort()))},
  resume(){onResume()},
- async tick(){MACSRV=(await mac('server'))||MACSRV;MACINFO=(await mac('info'))||MACINFO;rollDay();syncNow('tick');syStatusChanged()},
- flush(){return macPersist()}
+ async tick(){MACSRV=(await mac('server'))||MACSRV;MACINFO=(await mac('info'))||MACINFO;if((rollDay()||isEve()!==eveState)&&!RD&&!open)render();syncNow('tick');syStatusChanged()},
+ flush(){return macPersist()},
+ // barre de titre du Mac : hauteur (feux tricolores inclus) et plein écran
+ chrome(o){try{o=typeof o==='string'?JSON.parse(o):(o||{})}catch(e){o={}}const r=document.documentElement.style;if(typeof o.tb==='number')r.setProperty('--tb',o.tb+'px');if(typeof o.tlx==='number')r.setProperty('--tlx',o.tlx+'px');document.body.classList.toggle('fs',!!o.fs)}
 };

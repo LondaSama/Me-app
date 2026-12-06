@@ -28,6 +28,7 @@ final class WebController: NSObject, WKNavigationDelegate, WKUIDelegate {
         webView.setValue(false, forKey: "drawsBackground")   // pas de flash blanc au lancement
         webView.allowsBackForwardNavigationGestures = false
         webView.allowsMagnification = false
+        webView.disableAutomaticInsets()   // la page passe sous la barre de titre (fenêtre façon Notion)
         if #available(macOS 13.3, *) { webView.isInspectable = true }
     }
 

@@ -1,16 +1,49 @@
-/* ===== Me — app logic (IC icon dict is prepended at build time) ===== */
-Object.assign(IC,{
- lock:{b:'<path fill="currentColor" d="M6 10V8a6 6 0 0 1 12 0v2h.5A2.5 2.5 0 0 1 21 12.5v6A2.5 2.5 0 0 1 18.5 21h-13A2.5 2.5 0 0 1 3 18.5v-6A2.5 2.5 0 0 1 5.5 10H6Zm2 0h8V8a4 4 0 0 0-8 0v2Z"/>',w:24,h:24},
- pause:{b:'<path fill="currentColor" d="M8 4.5A1.5 1.5 0 0 1 9.5 6v12a1.5 1.5 0 0 1-3 0V6A1.5 1.5 0 0 1 8 4.5Zm8 0A1.5 1.5 0 0 1 17.5 6v12a1.5 1.5 0 0 1-3 0V6A1.5 1.5 0 0 1 16 4.5Z"/>',w:24,h:24},
- close:{b:'<path fill="currentColor" d="M6.4 5A1 1 0 0 0 5 6.4L10.6 12 5 17.6A1 1 0 0 0 6.4 19L12 13.4 17.6 19A1 1 0 0 0 19 17.6L13.4 12 19 6.4A1 1 0 0 0 17.6 5L12 10.6 6.4 5Z"/>',w:24,h:24},
- share:{b:'<path fill="currentColor" d="M12 2.5a1 1 0 0 1 .7.3l3.5 3.5a1 1 0 1 1-1.4 1.4L13 5.9V15a1 1 0 1 1-2 0V5.9L9.2 7.7a1 1 0 1 1-1.4-1.4l3.5-3.5a1 1 0 0 1 .7-.3Z"/><path fill="currentColor" d="M5 10a2 2 0 0 1 2-2h2a1 1 0 1 1 0 2H7v9h10v-9h-2a1 1 0 1 1 0-2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-9Z"/>',w:24,h:24},
- trash:{b:'<path fill="currentColor" fill-rule="evenodd" d="M10 2a1 1 0 0 0-1 1v1H5a1 1 0 0 0 0 2h14a1 1 0 1 0 0-2h-4V3a1 1 0 0 0-1-1h-4ZM6 8a1 1 0 0 1 1 1v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V9a1 1 0 1 1 2 0v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V9a1 1 0 0 1 1-1Z" clip-rule="evenodd"/>',w:24,h:24},
- edit:{b:'<path fill="currentColor" d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8.9 17.1l-4 1.1 1.1-4L16.5 3.5Z"/>',w:24,h:24},
- link:{b:'<path fill="currentColor" d="M10.5 7.5a1 1 0 0 1 0 2 2.5 2.5 0 0 0 0 5h2a1 1 0 1 1 0 2h-2a4.5 4.5 0 0 1 0-9Zm3 0h2a4.5 4.5 0 0 1 0 9 1 1 0 1 1 0-2 2.5 2.5 0 0 0 0-5h-2a1 1 0 1 1 0-2Z"/><path fill="currentColor" d="M8.5 11h7a1 1 0 1 1 0 2h-7a1 1 0 1 1 0-2Z"/>',w:24,h:24},
- sync:{b:'<path fill="currentColor" d="M12 4a8 8 0 0 1 7.2 4.5H17a1 1 0 1 0 0 2h4.5a1 1 0 0 0 1-1V5a1 1 0 1 0-2 0v1.8A10 10 0 0 0 2.1 10.9a1 1 0 0 0 2 .3A8 8 0 0 1 12 4Zm9 8.1a1 1 0 0 0-1.1.9A8 8 0 0 1 4.8 15.5H7a1 1 0 1 0 0-2H2.5a1 1 0 0 0-1 1V19a1 1 0 1 0 2 0v-1.8a10 10 0 0 0 18.4-4 1 1 0 0 0-.9-1.1Z"/>',w:24,h:24},
- laptop:{b:'<path fill="currentColor" d="M5 5.5A1.5 1.5 0 0 1 6.5 4h11A1.5 1.5 0 0 1 19 5.5V15H5V5.5Zm-3 11h20v1A2.5 2.5 0 0 1 19.5 20h-15A2.5 2.5 0 0 1 2 17.5v-1Z"/>',w:24,h:24}
-});
-function svg(n,s,c){const g=IC[n]||IC.caret;return '<svg viewBox="0 0 '+g.w+' '+g.h+'" width="'+s+'" height="'+s+'" style="display:block'+(c?';color:'+c:'')+'" aria-hidden="true">'+g.b+'</svg>'}
+/* ===== Me — logique de l'app ===== */
+/* Icônes au trait, dessinées pour Me (grille 20 px, trait ~1,5 px, bouts arrondis) — f:1 = icône pleine */
+const IC={
+ home:{b:'<path d="M3.75 8.6 10 3.5l6.25 5.1v7.15a1 1 0 0 1-1 1H12.4V12.6H7.6v4.15H4.75a1 1 0 0 1-1-1Z"/>'},
+ clients:{b:'<circle cx="7.6" cy="7.1" r="2.75"/><path d="M2.75 16.4c.55-2.7 2.45-4.15 4.85-4.15s4.3 1.45 4.85 4.15"/><path d="M12.9 4.55a2.75 2.75 0 0 1 0 5.1"/><path d="M14.6 12.5c1.45.55 2.35 1.8 2.65 3.9"/>'},
+ focus:{b:'<circle cx="10" cy="10" r="6.75"/><circle cx="10" cy="10" r="3.4"/><circle cx="10" cy="10" r="1.05" fill="currentColor" stroke="none"/>'},
+ idees:{b:'<path d="M7.6 14.35h4.8"/><path d="M8.3 16.9h3.4"/><path d="M10 2.9a4.95 4.95 0 0 0-2.85 9c.45.35.7.85.7 1.4v1.05h4.3V13.3c0-.55.25-1.05.7-1.4A4.95 4.95 0 0 0 10 2.9Z"/>'},
+ moi:{b:'<circle cx="10" cy="10" r="7.1"/><circle cx="10" cy="8.4" r="2.5"/><path d="M5.45 15.15c1-1.55 2.6-2.45 4.55-2.45s3.55.9 4.55 2.45"/>'},
+ book:{b:'<path d="M10 5.6C8.55 4.45 6.6 3.95 3.5 4.05V15c3.1-.1 5.05.4 6.5 1.55C11.45 15.4 13.4 14.9 16.5 15V4.05c-3.1-.1-5.05.4-6.5 1.55Z"/><path d="M10 5.6v10.95"/>'},
+ add:{b:'<path d="M10 4.25v11.5M4.25 10h11.5"/>'},
+ caret:{b:'<path d="M8 5.25 12.75 10 8 14.75"/>'},
+ back:{b:'<path d="M12.25 4.75 7 10l5.25 5.25"/>'},
+ down:{b:'<path d="M5.25 8 10 12.75 14.75 8"/>'},
+ check:{b:'<path d="M4.6 10.4 8.2 14l7.2-8.1"/>'},
+ close:{b:'<path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/>'},
+ play:{b:'<path d="M6.5 4.7v10.6a.8.8 0 0 0 1.22.68l8.45-5.3a.8.8 0 0 0 0-1.36L7.72 4.02A.8.8 0 0 0 6.5 4.7Z"/>'},
+ playf:{f:1,b:'<path d="M6.25 4.55v10.9a1 1 0 0 0 1.53.85l8.7-5.45a1 1 0 0 0 0-1.7l-8.7-5.45a1 1 0 0 0-1.53.85Z"/>'},
+ pause:{f:1,b:'<rect x="5.25" y="4.25" width="3.4" height="11.5" rx="1.1"/><rect x="11.35" y="4.25" width="3.4" height="11.5" rx="1.1"/>'},
+ sync:{b:'<path d="M15.6 8.4A5.9 5.9 0 0 0 4.75 6.9"/><path d="M4.4 3.9v3.3h3.3"/><path d="M4.4 11.6a5.9 5.9 0 0 0 10.85 1.5"/><path d="M15.6 16.1v-3.3h-3.3"/>'},
+ magic:{b:'<path d="M9.4 3.4 10.7 7l3.6 1.3-3.6 1.3-1.3 3.6-1.3-3.6L4.5 8.3 8.1 7Z"/><path d="M14.6 12.3l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6Z"/>'},
+ fire:{b:'<path d="M10 17.2c2.95 0 4.95-1.95 4.95-4.8 0-2.95-2.2-4.55-3.1-7.45-1.9 1.3-2.45 3.2-2.4 4.45-.95-.45-1.55-1.35-1.75-2.35-1.4 1.35-2.65 3.15-2.65 5.35 0 2.85 2 4.8 4.95 4.8Z"/>'},
+ clock:{b:'<circle cx="10" cy="10" r="6.9"/><path d="M10 6.2V10l2.6 1.7"/>'},
+ bell:{b:'<path d="M4.1 14.6h11.8l-1.2-1.55V9a4.7 4.7 0 0 0-9.4 0v4.05Z"/><path d="M8.2 16.9a1.95 1.95 0 0 0 3.6 0"/>'},
+ bolt:{b:'<path d="M11.1 2.9 4.9 11.2h5.1l-1.1 5.9 6.2-8.3H10Z"/>'},
+ link:{b:'<path d="M8.6 11.4a3 3 0 0 0 4.25 0l2.45-2.45a3 3 0 0 0-4.25-4.25l-.95.95"/><path d="M11.4 8.6a3 3 0 0 0-4.25 0L4.7 11.05a3 3 0 0 0 4.25 4.25l.95-.95"/>'},
+ share:{b:'<path d="M10 12.25V3.4"/><path d="M6.9 6.3 10 3.2l3.1 3.1"/><path d="M7.1 8.9H5.9a1.1 1.1 0 0 0-1.1 1.1v5.9a1.1 1.1 0 0 0 1.1 1.1h8.2a1.1 1.1 0 0 0 1.1-1.1V10a1.1 1.1 0 0 0-1.1-1.1h-1.2"/>'},
+ edit:{b:'<path d="M9.1 4.3H5.4a1.15 1.15 0 0 0-1.15 1.15v9.15a1.15 1.15 0 0 0 1.15 1.15h9.15a1.15 1.15 0 0 0 1.15-1.15v-3.7"/><path d="M14.35 3.65a1.45 1.45 0 0 1 2.05 2.05l-6.25 6.25-2.75.7.7-2.75Z"/>'},
+ laptop:{b:'<rect x="4" y="4.6" width="12" height="8.6" rx="1.2"/><path d="M2.5 15.8h15"/>'},
+ trash:{b:'<path d="M4 5.8h12"/><path d="M8 5.8V4.5a.8.8 0 0 1 .8-.8h2.4a.8.8 0 0 1 .8.8v1.3"/><path d="M5.6 5.8l.65 9.95a1.1 1.1 0 0 0 1.1 1.05h5.3a1.1 1.1 0 0 0 1.1-1.05l.65-9.95"/>'},
+ flag:{b:'<path d="M5 17.1V3.6"/><path d="M5 4.1h9.3l-2.05 3.25 2.05 3.25H5"/>'},
+ note:{b:'<path d="M5.25 3.25h6.4l3.1 3.1v10.4h-9.5Z"/><path d="M11.6 3.3v3.1h3.1"/><path d="M7.7 10.1h4.6M7.7 13h4.6"/>'},
+ gallery:{b:'<rect x="3.1" y="4.6" width="13.8" height="10.8" rx="1.6"/><path d="M8.6 7.8v4.4l3.7-2.2Z"/>'},
+ lock:{b:'<rect x="4.5" y="8.7" width="11" height="8.1" rx="1.5"/><path d="M7 8.7V6.5a3 3 0 0 1 6 0v2.2"/>'},
+ chart:{b:'<path d="M3.6 16.4h12.8"/><path d="M6.2 13.2v-2.9M10 13.2V5.9M13.8 13.2V8.8"/>'},
+ tag:{b:'<path d="M3.6 10.4V4.6a1 1 0 0 1 1-1h5.8l6 6-6.8 6.8Z"/><circle cx="7.1" cy="7.1" r="1.05" fill="currentColor" stroke="none"/>'},
+ sun:{b:'<circle cx="10" cy="10" r="3.1"/><path d="M10 2.9v1.6M10 15.5v1.6M2.9 10h1.6M15.5 10h1.6M4.95 4.95l1.15 1.15M13.9 13.9l1.15 1.15M4.95 15.05l1.15-1.15M13.9 6.1l1.15-1.15"/>'},
+ moon:{b:'<path d="M15.6 12.1a6.3 6.3 0 0 1-7.7-7.7 6.3 6.3 0 1 0 7.7 7.7Z"/>'},
+ display:{b:'<rect x="3" y="4" width="14" height="9.6" rx="1.3"/><path d="M7.4 16.6h5.2M10 13.6v3"/>'},
+ cal:{b:'<rect x="3.5" y="4.5" width="13" height="12" rx="1.6"/><path d="M3.5 8.2h13M7 3v3M13 3v3"/>'},
+ download:{b:'<path d="M10 3.4v9"/><path d="M6.6 9.1 10 12.5l3.4-3.4"/><path d="M4 15.9h12"/>'},
+ text:{b:'<path d="M4.5 5.5h11M4.5 10h11M4.5 14.5h7"/>'},
+ dots:{f:1,b:'<circle cx="4.6" cy="10" r="1.35"/><circle cx="10" cy="10" r="1.35"/><circle cx="15.4" cy="10" r="1.35"/>'}
+};
+// trait constant (~1,5 px affiché) quelle que soit la taille de l'icône
+function svg(n,s,c){const g=IC[n]||IC.caret;s=s||20;const sw=Math.max(1.3,Math.min(1.9,30/s)).toFixed(2);
+ return '<svg viewBox="0 0 20 20" width="'+s+'" height="'+s+'" '+(g.f?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round"')+' style="display:block;flex:none'+(c?';color:'+c:'')+'" aria-hidden="true">'+g.b+'</svg>'}
 
 /* ---------- pont natif (Capacitor, app iPhone) ---------- */
 const CAP=window.Capacitor||null;
@@ -24,13 +57,16 @@ function mac(cmd,args){if(!MAC)return Promise.resolve(null);try{return Promise.r
 const hasNotif=isNative||MAC; // vraies notifications du système (programmées, app fermée comprise)
 
 /* ---------- state ---------- */
-const THEMES={encre:{bg:'#0A0A0B',card:'#151518',card2:'#1C1C20',hair:'rgba(255,255,255,.07)',ink:'#F5F4F2',mut:'#86868C',mut2:'#605F66',track:'rgba(255,255,255,.1)',bar:'#3A3A40'},ardoise:{bg:'#0E1016',card:'#171A22',card2:'#1E222C',hair:'rgba(255,255,255,.07)',ink:'#EEF1F6',mut:'#828A99',mut2:'#5A6170',track:'rgba(255,255,255,.1)',bar:'#363B47'},chaude:{bg:'#120E0B',card:'#1C1713',card2:'#241D17',hair:'rgba(255,255,255,.07)',ink:'#F4EFEA',mut:'#94887C',mut2:'#6A6054',track:'rgba(255,255,255,.1)',bar:'#3E372F'},foret:{bg:'#0A100D',card:'#141B17',card2:'#1B241E',hair:'rgba(255,255,255,.07)',ink:'#EDF3EF',mut:'#7E9089',mut2:'#586860',track:'rgba(255,255,255,.1)',bar:'#2F3A34'},clair:{bg:'#FFFFFF',card:'#FFFFFF',card2:'#F1F4F8',hair:'rgba(16,22,38,.10)',ink:'#0E1116',mut:'#6A7280',mut2:'#AAB0BA',track:'rgba(16,22,38,.10)',bar:'#CBD2DB'}};
-const THEME_LABEL={encre:'Encre',ardoise:'Ardoise',chaude:'Chaude',foret:'Forêt',clair:'Clair'};
+const THEMES={clair:{bg:'#FFFFFF',side:'#F7F7F5'},sombre:{bg:'#191919',side:'#202020'}};
+// thème : « auto » suit l'apparence du système, comme Notion. Les anciens fonds sombres (encre, ardoise…) passent en « auto ».
+function themeNorm(t){return t==='clair'||t==='sombre'?t:'auto'}
+function themeNow(){const t=typeof S!=='undefined'&&S?S.theme:'auto';if(t==='clair'||t==='sombre')return t;try{return matchMedia('(prefers-color-scheme: dark)').matches?'sombre':'clair'}catch(e){return 'clair'}}
+const THEME_LABEL={auto:'Système',clair:'Clair',sombre:'Sombre'};
 function uid(){return Math.random().toString(36).slice(2,9)}
 function seed(){return{
  v:1,
  profile:{name:'Theo',city:'Dakar',role:'freelance motion',focusMin:25,morning:'08:00',goal:'Être régulier, finir ce que je commence.'},
- theme:'encre', notif:false, streak:4, lastDay:todayKey(),
+ theme:'auto', notif:false, streak:4, lastDay:todayKey(),
  clients:[
   {id:uid(),name:'Hoballahome',kind:'Mobilier · luxe',color:'#C9A24B',priority:true,tag:'MOBILIER · LUXE',rules:['Ton haut de gamme, rien de « bas de gamme »','Nom écrit collé, en un seul mot','Captions du jour + 3 stories/jour'],checks:[['Caption produit du jour',true],['Story 1 — ambiance',true],['Story 2 — détail',false],['Story 3 — prix',false]]},
   {id:uid(),name:'Halima Beauty',kind:'Salon · coiffure',color:'#D86A8E',priority:false,tag:'SALON · COIFFURE',rules:['Story du jour','Calendrier de la semaine'],checks:[['Story coiffure',false],['Caler le calendrier semaine',false]]},
@@ -75,7 +111,7 @@ function load(){FRESH=false;try{const r=localStorage.getItem('me-state');if(r){S
  // migrations douces (anciennes données conservées)
  S.focus=S.focus||{todayMin:0,sessions:0};S.focus.log=S.focus.log||{};S.reading=S.reading||{todayMin:0,goalMin:20};
  S.read=Object.assign({size:19,font:'serif',theme:'auto'},S.read||{});S.readPos=S.readPos||{};S.parking=S.parking||[];S.concepts=S.concepts||[];
- S.concepts.forEach(c=>{if(!c.id)c.id=uid()});
+ S.concepts.forEach(c=>{if(!c.id)c.id=uid()});S.theme=themeNorm(S.theme);
  // compteurs par appareil (synchro) : l'historique existant devient celui de cet appareil
  if(!S.stats){const me={f:Object.assign({},S.focus.log),s:{},r:{}};if(S.lastDay===todayKey()){me.s[todayKey()]=S.focus.sessions||0;me.r[todayKey()]=S.reading.todayMin||0}S.stats={};S.stats[DEV]=me}
  recomputeStats();rollDay();}
@@ -95,8 +131,7 @@ function initial(n){return(n||'?').trim().charAt(0).toUpperCase()}
 function fmtMin(m){const h=Math.floor(m/60),mm=m%60;return h>0?(h+' h'+(mm?' '+mm:'')):(mm+' min')}
 function clock(){const d=new Date();const el=document.getElementById('clock');if(el)el.textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2200)}
-const DAYS=['DIM','LUN','MAR','MER','JEU','VEN','SAM'];
-function dateLine(){const d=new Date();const D=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'][d.getDay()];const M=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][d.getMonth()];return (D+' '+d.getDate()+' '+M).toUpperCase()}
+function dateLine(){const d=new Date();const D=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'][d.getDay()];const M=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][d.getMonth()];const s=D+' '+d.getDate()+' '+M;return s.charAt(0).toUpperCase()+s.slice(1)}
 
 /* ---------- derived ---------- */
 function dayProgress(){const t=S.tasks,done=t.filter(x=>x.done).length;const pct=t.length?Math.round(done/t.length*100):0;return{done,total:t.length,pct}}
@@ -109,117 +144,133 @@ function streakDays(){const log=S.focus.log||{};const d=new Date();if(!(log[dayK
 function spark(){const w=weekMins(),ti=todayIdx();return w.map((v,i)=>'<i class="'+(i===ti?'a':'')+'" style="height:'+Math.max(12,barH(v,w))+'%"></i>').join('')}
 function fmtDate(d){return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+' à '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
 
-/* ---------- gauge ---------- */
-function gauge(pct,size,label){const r=52,c=2*Math.PI*r,dash=Math.max(0,Math.min(100,pct))/100*c;return '<div class="gauge" style="width:'+size+'px;height:'+size+'px"><svg width="'+size+'" height="'+size+'" viewBox="0 0 118 118" fill="none"><circle cx="59" cy="59" r="52" stroke="var(--track)" stroke-width="9"/><circle cx="59" cy="59" r="52" stroke="var(--acc)" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+dash.toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 59 59)"/></svg><div class="pct"><b>'+pct+'%</b><span>'+label+'</span></div></div>'}
+/* ---------- façon Notion : couleurs d'étiquettes, en-têtes de page, propriétés ---------- */
+// couleur libre (hex) → la couleur Notion la plus proche (étiquettes, icônes de clients)
+function ncol(hex){const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return 'gray';const n=parseInt(m[1],16),r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255;
+ const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;if(d<.12)return 'gray';
+ let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h=(h*60+360)%360;
+ if(h<15||h>=345)return 'red';if(h<40)return mx<.6?'brown':'orange';if(h<66)return 'yellow';if(h<170)return 'green';if(h<250)return 'blue';if(h<300)return 'purple';return 'pink'}
+function tag(t,col){return '<span class="tag k-'+(col||'gray')+'">'+esc(t)+'</span>'}
+function cIcon(c,cls){return '<span class="ci k-'+ncol(c&&c.color)+(cls?' '+cls:'')+'">'+esc(initial(c&&c.name))+'</span>'}
+function clientTag(name){const c=S.clients.find(x=>x.name===name);return tag(name,c?ncol(c.color):'gray')}
+// le soir, la page du jour passe de ☀️ à 🌙 (barre latérale, fil d'Ariane et titre)
+let eveState=null;function isEve(){const h=new Date().getHours();return h>=18||h<5}
+const PAGE={jour:['☀️','Aujourd\'hui'],clients:['👥','Clients'],focus:['🎯','Focus'],idees:['💡','Idées'],biblio:['📚','Lecture'],moi:['👤','Moi'],install:['📲','App iPhone'],sync:['🔄','Synchro']};
+function pageHead(key,desc,right,title,icon){return '<div class="ph"><div class="ph-ic">'+(icon||PAGE[key][0])+'</div><div class="ph-row"><h1 class="ph-t">'+esc(title||PAGE[key][1])+'</h1>'+(right||'')+'</div>'+(desc?'<div class="ph-d">'+desc+'</div>':'')+'</div>'}
+function backTo(to){return MAC?'':'<button class="back" data-act="go:'+to+'">'+svg('back',22)+'<span>'+esc(PAGE[to][1])+'</span></button>'}
+function prop(ic,label,val,act){const t=act?'button':'div';return '<'+t+' class="prop"'+(act?' data-act="'+act+'"':'')+'><span class="pk">'+svg(ic,16)+label+'</span><span class="pv">'+val+'</span></'+t+'>'}
+function pbar(pct){return '<span class="pbar"><i style="width:'+Math.max(0,Math.min(100,pct)).toFixed(1)+'%"></i></span>'}
+function lc1(t){return t?t.charAt(0).toLowerCase()+t.slice(1):t}
+function plural(n,w){return n+' '+w+(n>1?'s':'')}
+function oli(n,t){return '<div class="oli"><span class="oln">'+n+'.</span><span class="ob">'+t+'</span></div>'}
+function chev(){return '<span class="chev">'+svg('caret',16)+'</span>'}
+function wrap(h){return '<div class="pg">'+h+'</div>'}
+function xb(){return '<div class="grip" data-act="closesheet"></div><button class="sh-x" data-act="closesheet" aria-label="Fermer">'+svg('close',16)+'</button>'}
+function byBlock(a,b){return (a.block||'99:99').localeCompare(b.block||'99:99')}
+function barsHTML(d){return '<div class="chart"><div class="cap">'+esc(d.cap)+'</div><div class="brow">'+d.bars.map(b=>'<div class="bcol'+(b[2]?' hi':'')+'"><div class="bw"><span class="bar" style="height:'+b[0]+'%"></span></div><span class="dl">'+b[1]+'</span></div>').join('')+'</div></div>'}
 
-/* ========== RENDER SCREENS ========== */
+/* ========== ÉCRANS ========== */
 function render(){renderJour();renderClients();renderFocus();renderIdees();renderMoi();renderBiblio();renderInstall();renderSync();renderTabs();}
 
-function renderTabs(){
- if(MAC){// app Mac : barre latérale
-  const tabs=[['jour','home','Jour'],['clients','clients','Clients'],['focus','focus','Focus'],['idees','idees','Idées'],['biblio','book','Lecture'],['moi','moi','Moi']];
-  document.getElementById('tabs').innerHTML='<div class="sbrand">Me</div>'+tabs.map(t=>'<button class="tab" data-act="go:'+t[0]+'" data-tab="'+t[0]+'"><span class="ib">'+svg(t[1],20)+'</span><span class="tl">'+t[2]+'</span></button>').join('')+
-   '<div class="sgap"></div><button class="tab sytab" data-act="go:sync" data-tab="sync"><span class="ib">'+svg('sync',18)+'</span><span class="tl">Synchro<small>'+esc(syShort())+'</small></span></button>';
+function renderTabs(){const el=document.getElementById('tabs');
+ if(MAC){// app Mac : barre latérale façon Notion (pages avec leur emoji, actions rapides, synchro en bas)
+  el.innerHTML='<button class="sws" data-act="go:moi" title="Moi"><span class="av">'+esc(initial(S.profile.name))+'</span><span class="tl">'+esc(S.profile.name)+'</span></button>'+
+   '<button class="tab" data-act="idea-add" title="Nouvelle idée (⌘N)"><span class="ib">'+svg('edit',18)+'</span><span class="tl">Nouvelle idée</span></button>'+
+   '<button class="tab" data-act="startfocus" title="Lancer un focus (⇧⌘F)"><span class="ib">'+svg('play',18)+'</span><span class="tl">Lancer un focus</span></button>'+
+   '<div class="ssec">Pages</div>'+['jour','clients','focus','idees','biblio','moi'].map(k=>'<button class="tab" data-act="go:'+k+'" data-tab="'+k+'" title="'+esc(PAGE[k][1])+'"><span class="ib">'+PAGE[k][0]+'</span><span class="tl">'+esc(PAGE[k][1])+'</span></button>').join('')+
+   '<div class="sgap"></div><button class="tab" data-act="go:sync" data-tab="sync" title="Synchro"><span class="ib">'+svg('sync',18)+'</span><span class="tl">Synchro <small>· '+esc(syShort())+'</small></span></button>';
   syncTabs();return}
- const tabs=[['jour','home','Jour'],['clients','clients','Clients'],['focus','focus','Focus'],['idees','idees','Idées'],['moi','moi','Moi']];
- document.getElementById('tabs').innerHTML=tabs.map(t=>'<button class="tab" data-act="go:'+t[0]+'" data-tab="'+t[0]+'"><span class="ib">'+svg(t[1],27)+'</span>'+t[2]+'</button>').join('');
+ const tabs=[['jour','home','Aujourd\'hui'],['clients','clients','Clients'],['focus','focus','Focus'],['idees','idees','Idées'],['moi','moi','Moi']];
+ el.innerHTML=tabs.map(t=>'<button class="tab" data-act="go:'+t[0]+'" data-tab="'+t[0]+'"><span class="ib">'+svg(t[1],25)+'</span>'+t[2]+'</button>').join('');
  syncTabs();}
-function syncTabs(){const cur=document.querySelector('.screen.on').dataset.s;const map=MAC?{install:'moi'}:{biblio:'jour',install:'moi',sync:'moi'};const active=map[cur]||cur;document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.tab===active));}
+function syncTabs(){const on=document.querySelector('.screen.on');const cur=on?on.dataset.s:'jour';const map=MAC?{install:'moi'}:{biblio:'jour',install:'moi',sync:'moi'};const active=map[cur]||cur;
+ document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.dataset.tab===active));
+ if(!MAC)return;const tb=document.getElementById('topbar');if(!tb)return;
+ const cr=k=>'<span class="crumb"><span class="e">'+PAGE[k][0]+'</span>'+esc(PAGE[k][1])+'</span>';const last=SY&&SY.key?syLastOk():0;
+ tb.innerHTML='<div class="crumbs">'+(cur==='install'?cr('moi')+'<span class="csep">/</span>':'')+cr(PAGE[cur]?cur:'jour')+'</div>'+
+  (SY&&SY.key?'<div class="tbr">'+svg('lock',13)+(last?'Synchronisé '+esc(syAgo(last)):'En attente de l\'iPhone')+'</div>':'');}
 
-function renderJour(){const p=S.profile,dp=dayProgress(),fh=focusHM();const rest=dp.total-dp.done;
- const prio=S.clients.find(c=>c.priority)||S.clients[0];
- const prioTask=S.tasks.find(t=>!t.done)||S.tasks[0];
- const wk=spark();
- const rbook=S.books.find(b=>b.status==='reading');
- const ed=expiryDays();
- document.getElementById('sc-jour').innerHTML=
- '<div class="hd rise" style="animation-delay:.02s"><div><div class="ov">'+dateLine()+'</div><div class="hi">Bonjour, '+esc(p.name)+'</div></div>'+
- '<div class="streak">'+svg('fire',18)+streakDays()+'</div><div class="ava">'+initial(p.name)+'</div></div>'+
- (isNative&&ed!==null&&ed<=2?'<button class="expb rise" data-act="go:install" style="animation-delay:.05s">'+svg('bell',18)+'<span>Me expire '+(ed<=0?'aujourd\'hui':ed===1?'demain':'dans '+ed+' jours')+' — re-signe-la avec Sideloadly</span>'+svg('caret',16)+'</button>':'')+
- '<button class="hero rise" data-act="sheet:jour" style="animation-delay:.08s"><div class="hglow"></div><div class="l"><div class="t">TA JOURNÉE</div><div class="big">'+dp.done+'<em>/'+dp.total+'</em></div><div class="s">'+(rest>0?('blocs faits — il te reste '+rest+' bloc'+(rest>1?'s':'')+'.'):'tout est fait, bravo.')+'</div></div>'+gauge(dp.pct,118,'FAIT')+'</button>'+
- '<div class="ov2 rise" style="animation-delay:.12s">MAINTENANT</div>'+
- '<div class="bento rise" style="animation-delay:.16s">'+
-  '<button class="prio" data-act="startfocus"><div class="pk"></div><div class="eye">À FAIRE D\'ABORD</div><h3>'+esc(prioTask?prioTask.title:'Rien pour l’instant')+'</h3><div class="cl">'+esc(prioTask&&prioTask.client?prioTask.client:'Perso')+(prioTask&&prioTask.block?' · '+prioTask.block:'')+'</div><div class="go">'+svg('playf',22)+'</div></button>'+
-  '<button class="sm" data-act="sheet:focus"><span class="cnr">'+svg('caret',16)+'</span><span class="ic" style="color:var(--acc)">'+svg('focus',30)+'</span><div class="v">'+fh.v+fh.u+'</div><div class="l">focus aujourd\'hui</div><div class="spark">'+wk+'</div></button>'+
-  '<button class="sm" data-act="go:biblio"><span class="cnr">'+svg('caret',16)+'</span><span class="ic" style="color:var(--acc2)">'+svg('book',30)+'</span><div class="v">'+S.reading.todayMin+' min</div><div class="l">lecture'+(rbook?' · '+rbook.title.split(' ')[0]:'')+'</div><div style="height:22px"></div></button>'+
- '</div>'+
- '<div class="ov2 rise" style="animation-delay:.18s">TES BLOCS</div>'+
- '<div class="setcard rise" style="animation-delay:.2s;padding:4px 16px">'+S.tasks.map(t=>'<div class="setrow" data-act="toggletask:'+t.id+'" style="cursor:pointer"><span class="b" style="width:24px;height:24px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;'+(t.done?'background:var(--ink);color:var(--bg)':'box-shadow:inset 0 0 0 1.5px rgba(128,128,128,.4)')+'">'+(t.done?svg('check',14):'')+'</span><span class="sl" style="'+(t.done?'color:var(--mut);text-decoration:line-through':'')+'">'+esc(t.title)+'</span><span class="sv">'+(t.block||'')+'</span></div>').join('')+'</div>'+
- '<div class="ov2 rise" style="animation-delay:.22s">TES CLIENTS AUJOURD\'HUI</div>'+
- '<div class="cli rise" style="animation-delay:.24s">'+S.clients.map(c=>{const open=c.checks.filter(x=>!x[1]).length;return '<button class="ccard" data-act="sheet:client:'+c.id+'"><div class="ci" style="background:'+c.color+'">'+initial(c.name)+'</div><div class="cn">'+esc(c.name)+'</div><div class="ct">'+(open?'<span class="dot"></span>'+open+' tâche'+(open>1?'s':''):'à jour')+'</div></button>'}).join('')+'</div>';
+function todoHTML(t){return '<button class="todo'+(t.done?' on':'')+'" data-act="toggletask:'+t.id+'"><span class="cbx">'+(t.done?svg('check',13):'')+'</span><span class="tt">'+esc(t.title)+'</span><span class="tr2">'+(t.client?clientTag(t.client):'')+(t.block?'<span class="tm">'+esc(t.block)+'</span>':'')+'</span></button>'}
+function renderJour(){const p=S.profile,dp=dayProgress(),ed=expiryDays(),st=streakDays(),eve=isEve();eveState=eve;PAGE.jour[0]=eve?'🌙':'☀️';
+ const tasks=S.tasks.slice().sort(byBlock),next=tasks.find(t=>!t.done);const rbook=S.books.find(b=>b.status==='reading');
+ let h=pageHead('jour',esc(dateLine())+(dp.total?' · '+dp.done+' bloc'+(dp.done>1?'s':'')+' fait'+(dp.done>1?'s':'')+' sur '+dp.total:''),'',(eve?'Bonsoir, ':'Bonjour, ')+p.name);
+ if(isNative&&ed!==null&&ed<=2)h+='<button class="callout k k-red" data-act="go:install"><span class="ce">⚠️</span><span class="cb"><span class="ct">Me expire '+(ed<=0?'aujourd\'hui':ed===1?'demain':'dans '+ed+' jours')+'</span><span class="cs">Re-signe-la avec Sideloadly depuis ton Mac : 2 minutes, tes données restent.</span></span></button>';
+ h+='<div class="props">'+
+  prop('chart','Progression',pbar(dp.pct)+'<span class="mut">'+dp.pct+' %</span>','sheet:jour')+
+  prop('clock','Focus',esc(fmtMin(S.focus.todayMin))+'<span class="mut">· '+plural(S.focus.sessions,'session')+'</span>','sheet:focus')+
+  prop('fire','Série',plural(st,'jour'),'sheet:bilan')+
+  prop('book','Lecture',S.reading.todayMin+' min'+(rbook?'<span class="mut">· '+esc(rbook.title)+'</span>':''),'go:biblio')+'</div>';
+ h+=next?'<div class="callout"><span class="ce">🎯</span><div class="cb"><div class="ct">'+esc(next.title)+'</div><div class="cs">Prochain bloc'+(next.block?' · '+esc(next.block):'')+(next.client?' · '+esc(next.client):'')+'</div><div class="ca"><button class="btn pri sm" data-act="startfocus:'+next.id+'">'+svg('playf',14)+'Lancer le focus</button></div></div></div>'
+  :'<div class="callout k k-green"><span class="ce">✅</span><div class="cb"><div class="ct">Journée bouclée</div><div class="cs">Tout est fait. Prends du recul, ou lis 20 minutes.</div></div></div>';
+ h+='<div class="h">Blocs du jour<span class="n">'+dp.done+'/'+dp.total+'</span></div><div class="list">'+tasks.map(todoHTML).join('')+
+  '<button class="row add" data-act="addtask"><span class="ri">'+svg('add',18)+'</span><span class="rb"><span class="rt">Nouveau bloc</span></span></button></div>';
+ h+='<div class="h">Clients<span class="n">'+S.clients.length+'</span></div><div class="list lines">'+S.clients.map(c=>{const o=c.checks.filter(x=>!x[1]).length;
+  return '<button class="row" data-act="sheet:client:'+c.id+'"><span class="ri">'+cIcon(c)+'</span><span class="rb"><span class="rt">'+esc(c.name)+'</span></span><span class="rv">'+(o?plural(o,'tâche'):'À jour')+'</span>'+chev()+'</button>'}).join('')+'</div>';
+ document.getElementById('sc-jour').innerHTML=wrap(h);
 }
 
-function renderClients(){const feat=S.clients.find(c=>c.priority)||S.clients[0];const others=S.clients.filter(c=>c!==feat);
- const fdone=feat.checks.filter(x=>x[1]).length,ftot=feat.checks.length;
- document.getElementById('sc-clients').innerHTML=
- '<div class="tt rise" style="animation-delay:.02s"><div><div class="ov">TON STUDIO</div><h1>Tes clients</h1></div><span class="tpill">'+S.clients.length+' actifs</span></div>'+
- '<button class="feat rise" data-act="sheet:client:'+feat.id+'" style="animation-delay:.08s"><div class="row"><div class="ci" style="background:'+feat.color+';width:46px;height:46px;border-radius:14px;font-size:19px">'+initial(feat.name)+'</div><div style="flex:1"><div class="cn">'+esc(feat.name)+'</div><div style="font-size:12.5px;color:var(--mut);margin-top:3px">'+esc(feat.kind)+'</div></div>'+(feat.priority?'<span class="tag">PRIORITÉ</span>':'')+'</div>'+
- '<div class="task">'+esc(feat.rules[0]||'')+'</div>'+
- '<div class="prog"><div class="pbar"><i style="width:'+(ftot?fdone/ftot*100:0)+'%"></i></div><span style="font-size:12.5px;color:var(--mut);font-weight:600">'+fdone+'/'+ftot+'</span></div></button>'+
- '<div class="ov2 rise" style="animation-delay:.12s">AUTRES CLIENTS</div>'+
- '<div class="clist rise" style="animation-delay:.16s">'+others.map(c=>{const open=c.checks.filter(x=>!x[1]).length;return '<button class="clientC" data-act="sheet:client:'+c.id+'"><span class="cnr">'+svg('caret',16)+'</span><div class="ci" style="background:'+c.color+'">'+initial(c.name)+'</div><div class="cn">'+esc(c.name)+'</div><div class="ct">'+(open?'<span class="dot"></span>'+open+' à faire':'à jour')+'</div></button>'}).join('')+
- '<button class="clientC" data-act="addclient"><div class="ci" style="background:#2A2A30">+</div><div class="cn">Ajouter</div><div class="ct">Nouveau client</div></button></div>';
+function renderClients(){const cl=S.clients,open=cl.reduce((a,c)=>a+c.checks.filter(x=>!x[1]).length,0);
+ let h=pageHead('clients',plural(cl.length,'client')+' · '+plural(open,'tâche')+' à faire','<button class="btn pri'+(MAC?'':' sm')+'" data-act="addclient">'+svg('add',15)+'Nouveau</button>');
+ if(MAC)h+='<div class="tbl"><div class="tr th"><span class="td">'+svg('text',14)+'Nom</span><span class="td">'+svg('tag',14)+'Type</span><span class="td">'+svg('chart',14)+'Avancement</span><span class="td">'+svg('flag',14)+'Priorité</span></div>'+
+  cl.map(c=>{const d=c.checks.filter(x=>x[1]).length,t=c.checks.length;return '<button class="tr" data-act="sheet:client:'+c.id+'"><span class="td">'+cIcon(c)+'<span class="nm">'+esc(c.name)+'</span></span><span class="td">'+tag(c.kind||'Client',ncol(c.color))+'</span><span class="td">'+pbar(t?d/t*100:0)+'<span class="mut">'+d+'/'+t+'</span></span><span class="td">'+(c.priority?tag('Priorité','red'):'')+'</span></button>'}).join('')+
+  '<button class="tr add" data-act="addclient">'+svg('add',15)+'Nouveau client</button></div>';
+ else h+='<div class="list lines" style="margin-top:12px">'+cl.map(c=>{const d=c.checks.filter(x=>x[1]).length,t=c.checks.length;
+  return '<button class="row" data-act="sheet:client:'+c.id+'"><span class="ri ri-lg">'+cIcon(c,'lg')+'</span><span class="rb"><span class="rt">'+esc(c.name)+'</span><span class="rs">'+esc(c.kind||'Client')+(c.priority?' · Priorité':'')+'</span></span><span class="rv">'+d+'/'+t+'</span>'+chev()+'</button>'}).join('')+
+  '<button class="row add" data-act="addclient"><span class="ri ri-lg">'+svg('add',18)+'</span><span class="rb"><span class="rt">Nouveau client</span></span></button></div>';
+ document.getElementById('sc-clients').innerHTML=wrap(h);
 }
 
-function renderFocus(){const fh=focusHM();const wk=spark();
- const open=S.parking.filter(p=>!p.done).length;
- document.getElementById('sc-focus').innerHTML=
- '<div class="tt rise" style="animation-delay:.02s"><div><div class="ov">CONCENTRATION</div><h1>Focus</h1></div><span class="tpill">'+S.focus.sessions+' session'+(S.focus.sessions!==1?'s':'')+'</span></div>'+
- '<button class="hero rise" data-act="startfocus" style="animation-delay:.08s"><div class="hglow"></div><div class="l"><div class="t">SESSION DU JOUR</div><div class="big">'+S.profile.focusMin+':00</div><div class="s">Lance une session sans distraction.</div></div><span class="gauge" style="width:72px;height:72px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--acc);color:#160A05">'+svg('playf',30)+'</span></button>'+
- '<button class="decomp rise" data-act="decompose" style="animation-delay:.12s"><span class="di">'+svg('magic',24)+'</span><span class="dt"><b>Pas clair ? Décompose-la</b><span>Des étapes intelligentes et un suivi</span></span><span style="color:var(--acc)">'+svg('caret',18)+'</span></button>'+
- '<div class="bento rise" style="animation-delay:.16s;grid-template-columns:1fr 1fr">'+
-  '<button class="sm" data-act="sheet:focus"><span class="cnr">'+svg('caret',16)+'</span><span class="ic" style="color:var(--acc)">'+svg('clock',30)+'</span><div class="v">'+fh.v+fh.u+'</div><div class="l">focus aujourd\'hui</div><div class="spark">'+wk+'</div></button>'+
-  '<button class="sm" data-act="sheet:bilan"><span class="ic" style="color:var(--gold)">'+svg('fire',30)+'</span><div class="v">'+streakDays()+' j</div><div class="l">série de focus</div><div style="height:22px"></div></button>'+
- '</div>'+
- '<button class="park rise" data-act="park" style="animation-delay:.2s;width:100%"><span class="pi">'+svg('bolt',22,'var(--acc)')+'</span><div style="flex:1"><div style="font-size:13.5px;font-weight:600">Parking à distractions'+(open?' · '+open:'')+'</div><div style="font-size:12.5px;color:var(--mut);margin-top:3px;line-height:1.35">Une idée t\'interrompt ? Note-la, tu y reviens après.</div></div><span style="width:40px;height:40px;border-radius:11px;background:var(--card2);display:flex;align-items:center;justify-content:center;flex:none">'+svg('add',20)+'</span></button>';
+function renderFocus(){const w=weekMins(),tot=w.reduce((a,b)=>a+b,0),pk=S.parking.filter(p=>!p.done).length;
+ let h=pageHead('focus','Une tâche à la fois, sans distraction. Le minuteur continue même écran verrouillé.');
+ h+='<div class="fbox"><div><div class="ft">'+S.profile.focusMin+':00</div><div class="fd">Session de focus · <button class="lnk" data-act="editfocus">changer la durée</button></div></div><button class="btn pri" data-act="startfocus">'+svg('playf',15)+'Démarrer</button></div>';
+ h+='<div class="props">'+prop('clock','Aujourd\'hui',esc(fmtMin(S.focus.todayMin)),'sheet:focus')+prop('check','Sessions',''+S.focus.sessions,'sheet:focus')+prop('fire','Série',plural(streakDays(),'jour'),'sheet:bilan')+prop('cal','Cette semaine',esc(fmtMin(tot)),'sheet:focus')+'</div>';
+ h+=barsHTML({cap:'Minutes de focus · cette semaine',bars:w.map((v,i)=>[barH(v,w),'LMMJVSD'[i],i===todayIdx()?1:0])});
+ h+='<div class="h">Outils</div><div class="list lines">'+
+  '<button class="row" data-act="decompose"><span class="ri">🪄</span><span class="rb"><span class="rt">Décomposer une tâche</span><span class="rs">Des étapes courtes pour enfin commencer</span></span>'+chev()+'</button>'+
+  '<button class="row" data-act="park"><span class="ri">🅿️</span><span class="rb"><span class="rt">Parking à distractions</span><span class="rs">Note ce qui t\'interrompt, tu y reviens après</span></span>'+(pk?'<span class="rv">'+pk+'</span>':'')+chev()+'</button></div>';
+ document.getElementById('sc-focus').innerHTML=wrap(h);
 }
 
-const IDEA_KIND={reel:['gallery','var(--acc2)','Reel'],note:['note','var(--gold)','Note'],plan:['flag','var(--acc)','Plan'],read:['book','var(--ink)','À lire']};
+const IDEA_KIND={reel:['🎬','Reel','purple'],note:['📝','Note','yellow'],plan:['🗺️','Plan','green'],read:['📖','À lire','blue']};
 let ideaFilter='tout';
 function renderIdees(){const filters=[['tout','Tout'],['reel','Reels'],['note','Notes'],['plan','Plans'],['read','À lire']];
- let items=S.ideas.slice();if(ideaFilter!=='tout')items=items.filter(i=>i.kind===ideaFilter);
- const cards=items.map((i,idx)=>{const k=IDEA_KIND[i.kind]||IDEA_KIND.note;
-  if(idx===0&&i.kind==='reel')return '<div class="ideaBig"><div class="et">REEL · RÉFÉRENCE</div><h4>'+esc(i.title)+'</h4><div class="cl">'+esc(i.sub)+'</div>'+(i.url?'<a class="pl" href="'+esc(i.url)+'" target="_blank" rel="noopener">'+svg('playf',24)+'</a>':'<span class="pl">'+svg('playf',24)+'</span>')+'</div>';
-  const act=i.kind==='read'?'readidea:'+i.id:(i.url?'openurl:'+i.id:'');const tag=act?'button':'div';
-  return '<'+tag+' class="sm"'+(act?' data-act="'+act+'"':'')+'>'+(i.kind==='read'?'<span class="cnr">'+svg(i.done?'check':'caret',16)+'</span>':'')+'<span class="ic" style="color:'+k[1]+'">'+svg(k[0],28)+'</span><div class="v" style="font-size:16px;letter-spacing:-.01em;line-height:1.15">'+esc(i.title)+'</div><div class="l">'+(i.kind==='read'&&i.done?'Lu':k[2])+(i.sub?' · '+esc(i.sub):'')+'</div></'+tag+'>'}).join('');
- document.getElementById('sc-idees').innerHTML=
- '<div class="tt rise" style="animation-delay:.02s"><div><div class="ov">INSPIRATION & CONTENUS</div><h1>Idées</h1></div><span class="tpill">'+S.ideas.length+'</span></div>'+
- '<button class="decomp rise" data-act="idea-add" style="animation-delay:.06s;background:var(--card);box-shadow:inset 0 0 0 1px var(--hair)"><span class="di" style="background:var(--card2);color:var(--ink)">'+svg('add',24)+'</span><span class="dt"><b>Colle un lien ou écris une idée</b><span>Un Reel, une note, un plan de tournage…</span></span></button>'+
- '<div class="rise chips" style="animation-delay:.1s;display:flex;gap:8px;overflow-x:auto;margin:0 -18px 16px;padding:0 18px">'+filters.map(f=>'<span class="fchip'+(ideaFilter===f[0]?' on':'')+'" data-act="ideafilter:'+f[0]+'">'+f[1]+'</span>').join('')+'</div>'+
- (items.length?'<div class="bento rise" style="animation-delay:.14s">'+cards+'</div>':'<div class="empty">Rien ici pour l’instant. Colle un lien ou écris une idée.</div>');
+ const cnt=k=>k==='tout'?S.ideas.length:S.ideas.filter(i=>i.kind===k).length;
+ const items=ideaFilter==='tout'?S.ideas:S.ideas.filter(i=>i.kind===ideaFilter);
+ let h=pageHead('idees','Reels à reproduire, notes, plans de tournage et articles à lire.','<button class="btn pri'+(MAC?'':' sm')+'" data-act="idea-add">'+svg('add',15)+'Nouveau</button>');
+ h+='<div class="vtabs">'+filters.map(f=>'<button class="vt'+(ideaFilter===f[0]?' on':'')+'" data-act="ideafilter:'+f[0]+'">'+f[1]+'<span class="n">'+cnt(f[0])+'</span></button>').join('')+'</div>';
+ if(!items.length)h+='<div class="empty">Rien ici pour l\'instant.</div>';
+ h+='<div class="list lines">'+items.map(i=>{const k=IDEA_KIND[i.kind]||IDEA_KIND.note;const act=i.kind==='read'?'readidea:'+i.id:(i.url?'openurl:'+i.id:'');const t=act?'button':'div';
+  return '<'+t+' class="row"'+(act?' data-act="'+act+'"':'')+'><span class="ri">'+k[0]+'</span><span class="rb"><span class="rt">'+esc(i.title)+'</span>'+(i.sub?'<span class="rs">'+esc(i.sub)+'</span>':'')+'</span>'+(i.kind==='read'&&i.done?tag('Lu','green'):tag(k[1],k[2]))+(act?'<span class="chev">'+svg(i.kind==='read'?'caret':'link',16)+'</span>':'')+'</'+t+'>'}).join('')+
+  '<button class="row add" data-act="idea-add"><span class="ri">'+svg('add',18)+'</span><span class="rb"><span class="rt">Nouvelle idée</span></span></button></div>';
+ document.getElementById('sc-idees').innerHTML=wrap(h);
 }
 
-function renderMoi(){const p=S.profile;const ed=expiryDays();
- const sw=Object.keys(THEMES).map(k=>'<div class="swo"><button class="sw'+(S.theme===k?' on':'')+'" data-act="theme:'+k+'" style="background:'+THEMES[k].bg+'"></button><span>'+THEME_LABEL[k]+'</span></div>').join('');
- document.getElementById('sc-moi').innerHTML=
- '<div class="tt rise" style="animation-delay:.02s"><div><div class="ov">TON PROFIL</div><h1>Moi</h1></div></div>'+
- '<button class="pcard rise" data-act="editprofile" style="animation-delay:.06s;width:100%"><span class="pa">'+initial(p.name)+'</span><div style="flex:1"><div style="font-size:17px;font-weight:600">'+esc(p.name)+'</div><div style="font-size:13px;color:var(--mut);margin-top:2px">'+esc(p.city)+' · '+esc(p.role)+'</div></div><span style="color:var(--mut2)">'+svg('edit',18)+'</span></button>'+
- '<button class="hero rise" data-act="sheet:bilan" style="animation-delay:.1s;padding:18px"><div class="hglow"></div><div class="l"><div class="t" style="color:var(--acc)">CE QUE JE VEUX CHANGER</div><div style="font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.16;margin-top:10px">'+esc(p.goal)+'</div><div style="font-size:12.5px;color:var(--mut);margin-top:10px;display:flex;align-items:center;gap:3px">Voir mon bilan '+svg('caret',14)+'</div></div></button>'+
- '<div class="bento rise" style="animation-delay:.14s">'+
-  '<div class="sm"><span class="ic" style="color:var(--acc)">'+svg('clock',30)+'</span><div class="v">'+S.focus.sessions+'</div><div class="l">focus aujourd\'hui</div></div>'+
-  '<div class="sm"><span class="ic" style="color:var(--gold)">'+svg('fire',30)+'</span><div class="v">'+streakDays()+' j</div><div class="l">série de focus</div></div>'+
- '</div>'+
- '<div class="ov2 rise" style="animation-delay:.18s">RÉGLAGES</div>'+
- '<div class="setcard rise" style="animation-delay:.2s"><div class="setlabel">COULEUR DU FOND</div><div class="swrow">'+sw+'</div></div>'+
- '<div class="setcard rise" style="animation-delay:.24s;padding:2px 16px">'+
-  '<button class="setrow" data-act="editmorning"><span class="si">'+svg('bell',20)+'</span><span class="sl">Rappel du matin</span><span class="sv">'+esc(p.morning)+'</span><span style="color:var(--mut2)">'+svg('caret',16)+'</span></button>'+
-  '<button class="setrow" data-act="editfocus"><span class="si">'+svg('clock',20)+'</span><span class="sl">Durée du focus</span><span class="sv">'+p.focusMin+' min</span><span style="color:var(--mut2)">'+svg('caret',16)+'</span></button>'+
-  '<button class="setrow" data-act="notif"><span class="si">'+svg('bell',20)+'</span><span class="sl">Notifications</span><span class="sv">'+(S.notif?'Activées':'Activer')+'</span><span style="color:var(--mut2)">'+svg('caret',16)+'</span></button>'+
-  '<button class="setrow" data-act="go:sync"><span class="si">'+svg('sync',20)+'</span><span class="sl">Synchronisation</span><span class="sv">'+esc(syShort())+'</span><span style="color:var(--mut2)">'+svg('caret',16)+'</span></button>'+
-  (MAC?'<button class="setrow" data-act="go:install"><span class="si">'+svg('playf',20)+'</span><span class="sl">Renouveler l\'app iPhone</span><span class="sv">'+(macPeerExpiry()!==null?(macPeerExpiry()>0?'J-'+macPeerExpiry():'expirée'):'')+'</span><span style="color:var(--mut2)">'+svg('caret',16)+'</span></button>':
-  '<button class="setrow" data-act="go:install"><span class="si">'+svg(isNative?'check':'share',20)+'</span><span class="sl">'+(isNative?'Ton app iPhone':'Installer sur l\'iPhone')+'</span><span class="sv">'+(isNative&&ed!==null?(ed>0?'J-'+ed:'expire'):'')+'</span><span style="color:var(--mut2)">'+svg('caret',16)+'</span></button>')+
- '</div>'+
- '<div class="empty" style="padding:12px 6px 30px">'+(SY&&SY.key?'Me · tes données restent sur tes appareils, chiffrées.':'Me · tes données restent sur cet appareil.')+'</div>';
+function renderMoi(){const p=S.profile,ed=expiryDays(),me=MAC?macPeerExpiry():null;
+ let h=pageHead('moi','');
+ h+='<button class="row" data-act="editprofile" style="margin-top:8px"><span class="av">'+esc(initial(p.name))+'</span><span class="rb"><span class="rt">'+esc(p.name)+'</span><span class="rs">'+esc([p.city,p.role].filter(Boolean).join(' · '))+'</span></span><span class="btn sm">Modifier</span></button>';
+ h+='<button class="callout" data-act="sheet:bilan"><span class="ce">🧭</span><span class="cb"><span class="cs">Ce que je veux changer</span><span class="cp">'+esc(p.goal)+'</span><span class="cs" style="margin-top:8px">Voir mon bilan de la semaine →</span></span></button>';
+ h+='<div class="props">'+prop('clock','Focus',esc(fmtMin(S.focus.todayMin))+' <span class="mut">aujourd\'hui</span>','sheet:focus')+prop('fire','Série',plural(streakDays(),'jour'),'sheet:bilan')+prop('book','Lecture',S.reading.todayMin+' / '+S.reading.goalMin+' min','go:biblio')+'</div>';
+ const th=['auto','clair','sombre'].map(k=>'<button class="'+(S.theme===k?'on':'')+'" data-act="theme:'+k+'">'+(MAC?svg(k==='auto'?'display':k==='clair'?'sun':'moon',14):'')+THEME_LABEL[k]+'</button>').join('');
+ h+='<div class="h">Réglages</div><div class="list lines">'+
+  '<div class="row"><span class="ri">'+svg('display',18)+'</span><span class="rb"><span class="rt">Apparence</span></span><span class="segc">'+th+'</span></div>'+
+  '<button class="row" data-act="editmorning"><span class="ri">'+svg('sun',18)+'</span><span class="rb"><span class="rt">Rappel du matin</span></span><span class="rv">'+esc(p.morning)+'</span>'+chev()+'</button>'+
+  '<button class="row" data-act="editfocus"><span class="ri">'+svg('clock',18)+'</span><span class="rb"><span class="rt">Durée du focus</span></span><span class="rv">'+p.focusMin+' min</span>'+chev()+'</button>'+
+  '<button class="row" data-act="notif"><span class="ri">'+svg('bell',18)+'</span><span class="rb"><span class="rt">Notifications</span></span><span class="swi'+(S.notif?' on':'')+'"></span></button>'+
+  '<button class="row" data-act="go:sync"><span class="ri">'+svg('sync',18)+'</span><span class="rb"><span class="rt">Synchronisation</span></span><span class="rv">'+esc(syShort())+'</span>'+chev()+'</button>'+
+  (MAC?'<button class="row" data-act="go:install"><span class="ri">'+svg('download',18)+'</span><span class="rb"><span class="rt">Renouveler l\'app iPhone</span></span><span class="rv">'+(me!==null?(me>0?'J-'+me:'expirée'):'')+'</span>'+chev()+'</button>'
+   :'<button class="row" data-act="go:install"><span class="ri">'+svg(isNative?'check':'share',18)+'</span><span class="rb"><span class="rt">'+(isNative?'Ton app iPhone':'Installer sur l\'iPhone')+'</span></span><span class="rv">'+(isNative&&ed!==null?(ed>0?'J-'+ed:'expire'):'')+'</span>'+chev()+'</button>')+
+ '</div><div class="foot">'+(SY&&SY.key?'Tes données restent sur tes appareils, chiffrées de bout en bout.':'Tes données restent sur cet appareil.')+'</div>';
+ document.getElementById('sc-moi').innerHTML=wrap(h);
 }
 
-function renderBiblio(){const reading=S.books.filter(b=>b.status==='reading');const resume=reading[0];
- const bks=S.books.map(b=>{const pct=Math.round(b.page/b.pages*100);const st=b.status==='done'?'Terminé':(b.status==='to_read'?'À lire':'En cours · '+pct+'%');return '<button class="bk" data-act="reader:'+b.id+'"><span class="bkc" style="background:'+b.color+'">'+esc(b.title)+'</span><span class="bkn">'+esc(b.author)+'</span><span class="bkp"><i style="width:'+pct+'%"></i></span><span class="bks">'+st+'</span></button>'}).join('');
- document.getElementById('sc-biblio').innerHTML=
- (MAC?'':'<button class="backb" data-act="go:jour"><span style="transform:scaleX(-1);display:flex">'+svg('caret',18)+'</span>Retour</button>')+
- '<div class="tt" style="margin-top:2px"><div><div class="ov">MA BIBLIOTHÈQUE</div><h1>Lecture</h1></div><span class="tpill">'+S.books.length+' livres</span></div>'+
- (resume?'<button class="resume" data-act="reader:'+resume.id+'"><span class="rc" style="background:'+resume.color+'">'+initial(resume.title)+'</span><div style="flex:1"><div style="font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--mut)">REPRENDRE</div><div style="font-size:16px;font-weight:600;margin-top:4px">'+esc(resume.title)+'</div><div style="font-size:12.5px;color:var(--mut);margin-top:4px">Page '+resume.page+' / '+resume.pages+' · '+Math.max(0,S.reading.goalMin-S.reading.todayMin)+' min pour ton objectif</div></div><span style="width:44px;height:44px;border-radius:50%;background:var(--acc);color:#160A05;display:flex;align-items:center;justify-content:center;flex:none">'+svg('playf',20)+'</span></button>':'')+
- '<div class="bgrid">'+bks+'<button class="bk" data-act="importbook"><span class="import">'+svg('add',26)+'<span style="font-size:12.5px;font-weight:600">Importer un livre</span></span></button></div>'+
- (S.concepts.length?'<div class="ov2">MON CARNET · '+S.concepts.length+'</div>'+S.concepts.slice(0,30).map(c=>'<div class="listrow" style="display:block"><div style="font-family:ui-serif,Georgia,serif;font-size:15px;line-height:1.5">'+esc(c.explanation)+'</div><div style="font-size:12px;color:var(--mut);margin-top:6px">'+esc(c.ref)+'</div></div>').join(''):'');
+function renderBiblio(){const r=S.books.find(b=>b.status==='reading');
+ let h=backTo('jour')+pageHead('biblio',plural(S.books.length,'livre')+' · '+S.reading.todayMin+' min lues aujourd\'hui');
+ if(r)h+='<button class="resume" data-act="reader:'+r.id+'"><span class="bc" style="background:'+esc(r.color)+'"></span><span class="rb"><span class="rk">Reprendre</span><span class="rn">'+esc(r.title)+'</span><span class="rm">Page '+r.page+' / '+r.pages+' · '+Math.max(0,S.reading.goalMin-S.reading.todayMin)+' min pour ton objectif</span></span><span class="btn pri sm">'+svg('book',15)+'Lire</span></button>';
+ h+='<div class="h">Bibliothèque<span class="n">'+S.books.length+'</span></div><div class="gal">'+S.books.map(b=>{const pct=b.pages?Math.round(b.page/b.pages*100):0;const st=b.status==='done'?'Terminé':(b.status==='to_read'?'À lire':'En cours · '+pct+' %');
+  return '<button class="gcard" data-act="reader:'+b.id+'"><span class="gcov" style="background:'+esc(b.color)+'">'+esc(b.title)+'</span><span class="gbd"><span class="gt">'+esc(b.title)+'</span><span class="gs">'+esc(b.author)+' · '+st+'</span><span class="gp"><i style="width:'+pct+'%"></i></span></span></button>'}).join('')+
+  '<button class="gcard add" data-act="importbook">'+svg('add',18)+'Importer un livre</button></div>';
+ if(S.concepts.length)h+='<div class="h">Carnet<span class="n">'+S.concepts.length+'</span></div>'+S.concepts.slice(0,30).map(c=>'<div class="quote serif">'+esc(c.explanation)+'<div class="qr">'+esc(c.ref)+'</div></div>').join('');
+ document.getElementById('sc-biblio').innerHTML=wrap(h);
 }
 
 /* ========== LECTEUR IMMERSIF (livres + articles) ========== */
@@ -237,7 +288,7 @@ const BOOK_SAMPLE={kicker:'CHAPITRE 4',title:'Commencer petit',blocks:[
  ['p',"Cette semaine, choisis une seule tâche que tu repousses. Écris son premier geste de deux minutes sur un post-it, colle-le là où tu commences ta journée, et fais-le avant d'ouvrir quoi que ce soit d'autre. Rien de plus. Demain, recommence."]
 ]};
 let RD=null,rdTimer=null,rdChromeT=null,rdScrollT=null,rdSaveT=null,rdLastY=0,rdSel='',rdSelClearedAt=0,rdPanelSel='';
-function rdTheme(){const t=S.read.theme;return t==='auto'?(S.theme==='clair'?'papier':'nuit'):t}
+function rdTheme(){const t=S.read.theme;return t==='auto'?(themeNow()==='clair'?'papier':'nuit'):t}
 function rdIsLight(){return rdTheme()!=='nuit'}
 function rdData(kind,id){
  if(kind==='b'){const b=S.books.find(x=>x.id===id);if(!b)return null;const own=!!(b.body&&b.body.length);
@@ -258,7 +309,7 @@ function rdUpdate(){if(!RD)return;const p=rdProgress();const bar=document.getEle
 function rdPopHTML(){const st=S.read,th=rdTheme();
  return '<div class="rp-row"><button class="rp-b" data-act="rd-size:-1" aria-label="Texte plus petit" style="font-size:14px">A</button><div class="rp-v">'+st.size+'</div><button class="rp-b" data-act="rd-size:1" aria-label="Texte plus grand" style="font-size:22px">A</button></div>'+
  '<div class="rp-row"><button class="rp-b'+(st.font==='serif'?' on':'')+'" data-act="rd-font:serif" style="font-family:ui-serif,Georgia,serif">Serif</button><button class="rp-b'+(st.font==='sans'?' on':'')+'" data-act="rd-font:sans" style="font-family:-apple-system,system-ui,sans-serif">Sans</button></div>'+
- '<div class="rp-row">'+[['nuit','Nuit','#0C0C0E','#E7E5E1'],['sepia','Sépia','#F3EAD8','#4A3A2A'],['papier','Papier','#FAF9F6','#1D1D1F']].map(t=>'<button class="rp-sw'+(th===t[0]?' on':'')+'" data-act="rd-theme:'+t[0]+'" style="background:'+t[2]+';color:'+t[3]+'">'+t[1]+'</button>').join('')+'</div>'}
+ '<div class="rp-row">'+[['nuit','Nuit','#191919','#D9D9D6'],['sepia','Sépia','#F4ECDD','#46372A'],['papier','Papier','#FFFFFF','#37352F']].map(t=>'<button class="rp-sw'+(th===t[0]?' on':'')+'" data-act="rd-theme:'+t[0]+'" style="background:'+t[2]+';color:'+t[3]+'">'+t[1]+'</button>').join('')+'</div>'}
 function rdApply(keep){const el=document.getElementById('reader');const p=keep?rdProgress():0;
  el.classList.remove('t-nuit','t-sepia','t-papier','f-serif','f-sans');el.classList.add('t-'+rdTheme(),'f-'+S.read.font);el.style.setProperty('--rfs',S.read.size+'px');
  const pop=document.getElementById('rdPop');if(pop)pop.innerHTML=rdPopHTML();
@@ -384,74 +435,61 @@ async function openArticle(id){const it=S.ideas.find(x=>x.id===id);if(!it)return
  toast(isNative||MAC?'Article non lisible ici — ouverture du lien':'Lecture intégrée dans les apps iPhone et Mac — ouverture du lien');
  setTimeout(()=>window.open(it.url,'_blank'),500)}
 function openArticleEdit(id){const it=S.ideas.find(x=>x.id===id);if(!it)return;
- promptSheet({eye:'À LIRE',title:it.title,fields:[{id:'aU',ph:'Lien de l\'article',val:it.url||''},{id:'aX',type:'textarea',ph:'Ou colle ici le texte de l\'article'}],ok:'Lire',onok:()=>{
+ promptSheet({icon:'📖',eye:'À lire',title:it.title,fields:[{id:'aU',ph:'Lien de l\'article',val:it.url||''},{id:'aX',type:'textarea',ph:'Ou colle ici le texte de l\'article'}],ok:'Lire',onok:()=>{
   const u=document.getElementById('aU').value.trim(),x=document.getElementById('aX').value.trim();it.url=u;
   if(x){it.body=textToBlocks(x);it.mins=Math.max(1,Math.round(x.split(/\s+/).length/230));it.sub=it.mins+' min'}
   save();closeSheet();if(it.body&&it.body.length)openReader('a',id);else if(u)openArticle(id);else toast('Ajoute un lien ou colle un texte')}})}
 
 function renderInstallNative(){const ed=expiryDays(),exp=S.expiry?new Date(S.expiry):null;
- document.getElementById('sc-install').innerHTML=
- '<button class="backb" data-act="go:moi"><span style="transform:scaleX(-1);display:flex">'+svg('caret',18)+'</span>Retour</button>'+
- '<div class="tt" style="margin-top:2px"><div><div class="ov">APP NATIVE · IPHONE</div><h1>Ton app</h1></div></div>'+
- '<div class="setcard"><div style="display:flex;align-items:center;gap:12px"><span class="iconbtn" style="color:var(--ok)">'+svg('check',22)+'</span><div><div style="font-weight:600">Me est installée</div><div style="font-size:13px;color:var(--mut);margin-top:3px">Vraie app iPhone : notifications, vibrations, hors-ligne.</div></div></div></div>'+
- '<div class="setcard"><div class="setlabel">SIGNATURE · APPLE ID GRATUIT</div><div style="font-size:14.5px;line-height:1.5">'+(exp?'Valable jusqu\'au <b>'+fmtDate(exp)+'</b>'+(ed!==null?' · '+(ed>0?ed+' jour'+(ed>1?'s':'')+' restant'+(ed>1?'s':''):'expire aujourd\'hui'):''):'Valable 7 jours après chaque installation.')+'</div>'+
- '<div style="font-size:13px;line-height:1.55;color:var(--mut);margin-top:8px">Pour prolonger de 7 jours : branche l\'iPhone au Mac, ouvre <b style="color:var(--ink)">Sideloadly</b>, glisse <b style="color:var(--ink)">Me.ipa</b> et clique <b style="color:var(--ink)">Start</b>. Tes données restent sur le téléphone, et Me te prévient la veille.</div></div>'+
- '<div class="setcard"><div class="setlabel">CE QUE ME PEUT FAIRE</div><div style="font-size:13.5px;line-height:1.55;color:var(--mut)"><b style="color:var(--ink)">Dans l\'app :</b> focus anti-distraction avec alerte de fin même écran verrouillé, suivi de ton temps de focus et de lecture, rappel du matin, clients, idées, lecture immersive. Tout reste sur ton téléphone.<br><br><b style="color:var(--ink)">Bloquer tes autres apps :</b> seul « Temps d\'écran » d\'Apple le fait (Réglages › Temps d\'écran › Limites d\'apps). Pour qu\'une app perso y accède, Apple exige un compte développeur payant et une autorisation spéciale.</div></div>';}
+ document.getElementById('sc-install').innerHTML=wrap(backTo('moi')+pageHead('install','Vraie app iPhone : notifications, vibrations, hors-ligne.','','Ton app iPhone')+
+ '<div class="callout k k-green"><span class="ce">✅</span><div class="cb"><div class="ct">Me est installée</div><div class="cs">'+(exp?'Signature valable jusqu\'au '+esc(fmtDate(exp))+(ed!==null?' · '+(ed>0?plural(ed,'jour')+' restant'+(ed>1?'s':''):'expire aujourd\'hui'):''):'Signature valable 7 jours après chaque installation.')+'</div></div></div>'+
+ '<div class="h">Prolonger de 7 jours</div><div class="ol">'+oli(1,'Branche l\'iPhone au Mac avec un câble.')+oli(2,'Ouvre <b>Sideloadly</b>, glisse <b>Me.ipa</b> et clique <b>Start</b>.')+oli(3,'Tes données restent sur le téléphone, et Me te prévient la veille.')+'</div>'+
+ '<div class="h">Ce que Me peut faire</div><p class="p">Focus anti-distraction avec alerte de fin même écran verrouillé, suivi de ton temps de focus et de lecture, rappel du matin, clients, idées, lecture immersive. Tout reste sur ton téléphone.</p>'+
+ '<p class="p mut">Bloquer tes autres apps : seul « Temps d\'écran » d\'Apple le fait (Réglages › Temps d\'écran › Limites d\'apps). Pour qu\'une app perso y accède, Apple exige un compte développeur payant et une autorisation spéciale.</p>');}
 
 // app Mac : l'écran sert à renouveler l'app iPhone (c'est depuis le Mac qu'on la re-signe chaque semaine)
 function renderInstallMac(){const ed=macPeerExpiry();
- document.getElementById('sc-install').innerHTML=
- '<button class="backb" data-act="go:moi"><span style="transform:scaleX(-1);display:flex">'+svg('caret',18)+'</span>Retour</button>'+
- '<div class="tt" style="margin-top:2px"><div><div class="ov">APP IPHONE · SIDELOADLY</div><h1>Ton iPhone</h1></div></div>'+
- '<div class="setcard"><div class="setlabel">SIGNATURE · 7 JOURS</div><div style="font-size:14.5px;line-height:1.5">'+(ed!==null?(ed>0?'L\'app Me de ton iPhone expire dans <b>'+ed+' jour'+(ed>1?'s':'')+'</b>.':'L\'app Me de ton iPhone a <b>expiré</b> : renouvelle-la.'):'Avec un Apple ID gratuit, l\'app iPhone reste valable 7 jours après chaque installation.')+'</div>'+
- '<div class="sy-note">'+(S.notif?'Ce Mac te le rappelle la veille.':'Active les notifications (Moi) pour un rappel la veille.')+'</div></div>'+
- '<div class="setcard"><div class="setlabel">RENOUVELER EN 2 MINUTES</div>'+
-  syStep(1,'Branche l\'iPhone à ce Mac avec un câble et déverrouille-le.')+
-  syStep(2,'Ouvre <b>Sideloadly</b>, glisse <b>Me.ipa</b> dans la fenêtre, choisis ton iPhone et clique <b>Start</b>.')+
-  syStep(3,'Tes données restent sur l\'iPhone, et sur ce Mac.')+
-  '<div class="sy-btns"><button class="sbtn acc" data-act="sy-sideloadly">Ouvrir Sideloadly</button><button class="sbtn" data-act="sy-ipa">Télécharger la dernière Me.ipa</button></div></div>';}
+ document.getElementById('sc-install').innerHTML=wrap(pageHead('install','Avec un Apple ID gratuit, l\'app iPhone reste valable 7 jours après chaque installation.','','Renouveler l\'app iPhone')+
+ (ed!==null?'<div class="callout k '+(ed>1?'k-blue':'k-red')+'"><span class="ce">'+(ed>1?'📅':'⚠️')+'</span><div class="cb"><div class="ct">'+(ed>0?'L\'app Me de ton iPhone expire dans '+plural(ed,'jour'):'L\'app Me de ton iPhone a expiré')+'</div><div class="cs">'+(S.notif?'Ce Mac te le rappelle la veille.':'Active les notifications (Moi) pour un rappel la veille.')+'</div></div></div>':'')+
+ '<div class="h">Renouveler en 2 minutes</div><div class="ol">'+oli(1,'Branche l\'iPhone à ce Mac avec un câble et déverrouille-le.')+oli(2,'Ouvre <b>Sideloadly</b>, glisse <b>Me.ipa</b> dans la fenêtre, choisis ton iPhone et clique <b>Start</b>.')+oli(3,'Tes données restent sur l\'iPhone, et sur ce Mac.')+'</div>'+
+ '<div class="btns"><button class="btn pri" data-act="sy-sideloadly">Ouvrir Sideloadly</button><button class="btn" data-act="sy-ipa">'+svg('download',15)+'Télécharger la dernière Me.ipa</button></div>');}
 function renderInstall(){if(MAC){renderInstallMac();return}if(isNative){renderInstallNative();return}const standalone=matchMedia('(display-mode:standalone)').matches||navigator.standalone;
- document.getElementById('sc-install').innerHTML=
- '<button class="backb" data-act="go:moi"><span style="transform:scaleX(-1);display:flex">'+svg('caret',18)+'</span>Retour</button>'+
- '<div class="tt" style="margin-top:2px"><div><div class="ov">PWA · SANS APP STORE</div><h1>Installer</h1></div></div>'+
- (standalone?'<div class="setcard"><div style="display:flex;align-items:center;gap:12px"><span class="iconbtn" style="color:var(--ok)">'+svg('check',22)+'</span><div><div style="font-weight:600">C\'est déjà installé</div><div style="font-size:13px;color:var(--mut);margin-top:3px">Tu utilises Me en plein écran. 👌</div></div></div></div>':
- '<div class="setcard"><div style="font-size:14px;line-height:1.5;color:var(--mut)">Sur ton iPhone, ouvre cette page dans <b style="color:var(--ink)">Safari</b>, puis :</div>'+
- ['Touche le bouton <b>Partager</b> '+svg('share',16)+' en bas de Safari.','Fais défiler et choisis <b>« Sur l\'écran d\'accueil »</b>.','Touche <b>Ajouter</b> en haut à droite.','Lance <b>Me</b> depuis ton écran d\'accueil : plein écran, comme une vraie app.'].map((t,i)=>'<div class="listrow"><span class="iconbtn" style="color:var(--acc);font-weight:600">'+(i+1)+'</span><div style="font-size:14px;line-height:1.4;display:flex;align-items:center;gap:4px;flex-wrap:wrap">'+t+'</div></div>').join('')+'</div>')+
- '<div class="setcard"><div class="setlabel">CE QUE ME PEUT FAIRE</div>'+
- '<div style="font-size:13.5px;line-height:1.55;color:var(--mut)"><b style="color:var(--ink)">Dans l\'app :</b> focus avec mode anti-distraction, suivi de ton temps de focus et de lecture, rappels, tes clients, idées et livres — tout reste sur ton téléphone.<br><br><b style="color:var(--ink)">Limite d\'iOS :</b> une app web ne peut pas bloquer tes <i>autres</i> applications ni lire le Temps d\'écran du système — seul « Temps d\'écran » d\'Apple (Réglages) le fait. Me t\'aide à te concentrer, pas à verrouiller iOS.</div></div>';
+ document.getElementById('sc-install').innerHTML=wrap(backTo('moi')+pageHead('install','Sans App Store, depuis Safari.','','Installer sur l\'iPhone')+
+ (standalone?'<div class="callout k k-green"><span class="ce">✅</span><div class="cb"><div class="ct">C\'est déjà installé</div><div class="cs">Tu utilises Me en plein écran.</div></div></div>':
+ '<p class="p">Sur ton iPhone, ouvre cette page dans <b>Safari</b>, puis :</p><div class="ol">'+oli(1,'Touche le bouton <b>Partager</b> en bas de Safari.')+oli(2,'Choisis <b>« Sur l\'écran d\'accueil »</b>.')+oli(3,'Touche <b>Ajouter</b> en haut à droite.')+oli(4,'Lance <b>Me</b> depuis ton écran d\'accueil : plein écran, comme une vraie app.')+'</div>')+
+ '<div class="h">Ce que Me peut faire</div><p class="p">Focus avec mode anti-distraction, suivi de ton temps de focus et de lecture, rappels, tes clients, idées et livres. Tout reste sur ton téléphone.</p>'+
+ '<p class="p mut">Limite d\'iOS : une app web ne peut pas bloquer tes autres applications ni lire le Temps d\'écran du système. Me t\'aide à te concentrer, pas à verrouiller iOS.</p>');
 }
 
-/* ========== SHEETS (blur) ========== */
-function barsHTML(d){return '<div class="bars rev d2"><div class="cap">'+d.cap+'</div><div class="brow">'+d.bars.map(b=>'<div class="bcol'+(b[2]?' hi':'')+'"><div class="bw"><span class="bar" style="--h:'+b[0]+'%"></span></div><span class="dl">'+b[1]+'</span></div>').join('')+'</div></div>'}
+/* ========== FICHES (feuille du bas sur iPhone, fenêtre centrée sur Mac) ========== */
 function sheetData(key){
- if(key==='jour'){const dp=dayProgress();const nh=new Date().getHours();const next=S.tasks.find(t=>!t.done);
+ if(key==='jour'){const dp=dayProgress();const nh=new Date().getHours();const next=S.tasks.filter(t=>!t.done).sort(byBlock)[0];
   const bars=[8,10,12,14,16,18].map(h=>{const ts=S.tasks.filter(t=>{const th=parseInt(t.block,10);return th>=h&&th<h+2});const d=ts.filter(t=>t.done).length;return[ts.length?Math.max(14,Math.round(d/ts.length*100)):0,(h<10?'0':'')+h+'h',nh>=h&&nh<h+2?1:0]});
-  return{type:'stat',eye:'AVANCEMENT DE TA JOURNÉE',big:''+dp.pct,u:'%',delta:dp.done+'/'+dp.total,sub:dp.done+' bloc'+(dp.done>1?'s':'')+' fait'+(dp.done>1?'s':'')+' sur '+dp.total+'.'+(next?' Le prochain : '+esc(next.title)+'.':' Journée bouclée.'),bars,cap:'TES BLOCS · AUJOURD\'HUI',foot:next?'Lance-le en focus : un geste de 2 minutes suffit pour démarrer.':'Tout est fait — prends du recul ou lis 20 min.',fic:'flag'}}
- if(key==='focus'){const w=weekMins(),ti=todayIdx();const tot=w.reduce((a,b)=>a+b,0);return{type:'stat',eye:'TEMPS DE FOCUS · AUJOURD\'HUI',big:''+(S.focus.todayMin||0),u:'min',delta:'+'+S.focus.sessions+' sess',sub:S.focus.sessions+' session'+(S.focus.sessions!==1?'s':'')+' aujourd\'hui. Lance le mode focus pour avancer sans distraction.',bars:w.map((v,i)=>[barH(v,w),'LMMJVSD'[i],i===ti?1:0]),cap:'CETTE SEMAINE · MINUTES',foot:tot?'Cette semaine : '+fmtMin(tot)+' de focus.':'Ta première session de la semaine t\'attend.',fic:'clock'}}
- if(key==='bilan'){const w=weekMins(),ti=todayIdx(),st=streakDays(),act=w.filter(v=>v>0).length;return{type:'stat',eye:'BILAN · CETTE SEMAINE',big:''+dayProgress().pct,u:'%',delta:'+'+st+' j',sub:'Série de '+st+' jour'+(st>1?'s':'')+' de focus. '+act+' jour'+(act>1?'s':'')+' actif'+(act>1?'s':'')+' sur 7 cette semaine.',bars:w.map((v,i)=>[barH(v,w),'LMMJVSD'[i],i===ti?1:0]),cap:'RÉGULARITÉ · CETTE SEMAINE',foot:'Ton cap : '+esc(S.profile.goal),fic:'flag'}}
- if(key.startsWith('client:')){const c=S.clients.find(x=>x.id===key.slice(7));if(!c)return null;return{type:'client',id:c.id,name:c.name,tag:c.tag||'CLIENT',sub:c.rules[0]||'',chips:c.rules.slice(0,3).map(r=>r.length>22?r.slice(0,20)+'…':r),checks:c.checks,foot:(c.rules[1]||''),fic:'flag'}}
+  return{type:'stat',icon:'📈',eye:'Avancement de ta journée',big:''+dp.pct,u:'%',delta:dp.done+'/'+dp.total,sub:plural(dp.done,'bloc')+' fait'+(dp.done>1?'s':'')+' sur '+dp.total+'.'+(next?' Le prochain : '+esc(next.title)+'.':' Journée bouclée.'),bars,cap:'Tes blocs · aujourd\'hui',foot:next?'Lance-le en focus : un geste de 2 minutes suffit pour démarrer.':'Tout est fait — prends du recul ou lis 20 min.',fe:next?'🎯':'✅'}}
+ if(key==='focus'){const w=weekMins(),ti=todayIdx();const tot=w.reduce((a,b)=>a+b,0);return{type:'stat',icon:'⏱️',eye:'Temps de focus · aujourd\'hui',big:''+(S.focus.todayMin||0),u:'min',delta:plural(S.focus.sessions,'session'),sub:'Lance le mode focus pour avancer sans distraction.',bars:w.map((v,i)=>[barH(v,w),'LMMJVSD'[i],i===ti?1:0]),cap:'Cette semaine · minutes',foot:tot?'Cette semaine : '+fmtMin(tot)+' de focus.':'Ta première session de la semaine t\'attend.',fe:'📅'}}
+ if(key==='bilan'){const w=weekMins(),ti=todayIdx(),st=streakDays(),act=w.filter(v=>v>0).length;return{type:'stat',icon:'🧭',eye:'Bilan · cette semaine',big:''+st,u:st>1?'jours de suite':'jour de suite',delta:act+'/7 actifs',sub:act+' jour'+(act>1?'s':'')+' de focus sur 7 cette semaine.',bars:w.map((v,i)=>[barH(v,w),'LMMJVSD'[i],i===ti?1:0]),cap:'Régularité · cette semaine',foot:'Ton cap : '+esc(S.profile.goal),fe:'🧭'}}
+ if(key.startsWith('client:')){const c=S.clients.find(x=>x.id===key.slice(7));return c?{type:'client',c}:null}
  if(key==='plan'&&curPlan)return curPlan;
  return null;
 }
-function build(d){
- let h='<div class="grip" data-act="closesheet"></div>';
- if(d.type==='stat'){h+='<div class="sh-eye rev">'+d.eye+'</div><div class="sh-row rev"><div class="sh-big"><span id="bn">'+d.big+'</span>'+(d.u?'<span class="u">'+d.u+'</span>':'')+'</div><span class="delta">'+d.delta+'</span></div><div class="sh-sub rev d1">'+d.sub+'</div>'+barsHTML(d)+'<div class="foot rev d3"><span class="k">'+svg(d.fic,26)+'</span><span>'+d.foot+'</span></div>'}
- else if(d.type==='client'){h+='<div class="sh-eye rev">'+(d.tag||'CLIENT')+'</div><div class="sh-name rev">'+esc(d.name)+'</div><div class="sh-sub rev d1">'+esc(d.sub)+'</div>';
-  if(d.chips.length)h+='<div class="schips rev d1">'+d.chips.map((c,i)=>'<span class="schip'+(i===0?' a':'')+'">'+esc(c)+'</span>').join('')+'</div>';
-  if(d.checks.length)h+='<div class="rev d2" style="margin-top:18px">'+d.checks.map((c,i)=>'<div class="chk'+(c[1]?' on':'')+'" data-act="togglecheck:'+d.id+':'+i+'"><span class="b">'+(c[1]?svg('check',15):'')+'</span><span class="t">'+esc(c[0])+'</span></div>').join('')+'</div>';
-  if(d.foot)h+='<div class="foot rev d3"><span class="k">'+svg(d.fic,26)+'</span><span>'+esc(d.foot)+'</span></div>';
-  h+='<button class="pbtn ghost rev d3" data-act="startfocus">'+svg('focus',18)+'Focus sur ce client</button>'}
- else if(d.type==='ask'){h+='<div class="sh-eye rev">DEMANDER · SUR CE PASSAGE</div><div class="rev" style="box-shadow:inset 3px 0 0 var(--acc);padding:3px 0 3px 14px;font-size:14px;line-height:1.5;color:var(--mut);margin-top:14px">'+d.quote+'</div><div class="rev d1" style="max-width:80%;background:var(--ink);color:var(--bg);border-radius:16px 16px 4px 16px;padding:11px 14px;font-size:14.5px;margin:16px 0 0 auto">'+d.q+'</div><div class="rev d2" style="font-size:15px;line-height:1.55;margin-top:14px;color:var(--ink)">'+d.a.map(x=>'<p style="margin:0 0 10px">'+x+'</p>').join('')+'</div><button class="pbtn rev d3" data-act="keepconcept">'+svg('check',18)+'Garder dans le carnet</button>'}
- else if(d.type==='plan'){h+='<div class="sh-eye rev">'+d.eye+'</div><div class="sh-name rev">'+esc(d.name)+'</div><div class="schips rev d1">'+d.meta.map(m=>'<span class="schip">'+esc(m)+'</span>').join('')+'</div>';
-  h+='<div class="rev d1" style="margin-top:14px;background:var(--card2);border-radius:16px;padding:13px 15px;font-size:13.5px;line-height:1.4;color:var(--mut);box-shadow:inset 0 0 0 1px var(--hair)">'+esc(d.first)+'</div>';
-  h+='<div class="rev d2" style="margin-top:14px">'+d.steps.map((s,i)=>'<div class="step'+(s.done?' done':(i===d.cur?' cur':''))+'" data-act="planstep:'+i+'"><div class="bd">'+(s.done?svg('check',15):(i+1))+'</div><div class="c"><div class="st"><span class="sn">'+esc(s.t)+'</span><span class="sd">'+esc(s.d)+'</span></div><div class="stx">'+esc(s.why)+'</div>'+(s.tag?'<span class="tg">'+esc(s.tag)+'</span>':'')+'</div></div>').join('')+'</div>';
-  h+='<div style="display:flex;gap:10px"><button class="pbtn ghost rev d3" data-act="planblocked" style="flex:1">Je suis bloqué</button><button class="pbtn acc rev d3" data-act="planfocus" style="flex:1">'+svg('playf',18)+'Démarrer</button></div>'}
+function build(d){let h=xb();
+ if(d.type==='stat'){h+='<div class="sh-ic">'+d.icon+'</div><div class="sh-k">'+esc(d.eye)+'</div><div class="big"><b>'+esc(d.big)+'</b>'+(d.u?'<span class="u">'+esc(d.u)+'</span>':'')+(d.delta?tag(d.delta,'green'):'')+'</div><div class="sh-d">'+d.sub+'</div>'+barsHTML(d)+
+  (d.foot?'<div class="callout"><span class="ce">'+d.fe+'</span><div class="cb"><div class="cp">'+d.foot+'</div></div></div>':'')}
+ else if(d.type==='client'){const c=d.c,dn=c.checks.filter(x=>x[1]).length,tt=c.checks.length;
+  h+='<div class="sh-ic">'+cIcon(c,'xl')+'</div><h2 class="sh-t">'+esc(c.name)+'</h2>'+
+  '<div class="props">'+prop('tag','Type',tag(c.kind||'Client',ncol(c.color)))+prop('flag','Priorité',c.priority?tag('Priorité','red'):'<span class="mut">Normale</span>','togglepri:'+c.id)+prop('chart','Avancement',pbar(tt?dn/tt*100:0)+'<span class="mut">'+dn+'/'+tt+'</span>')+'</div>';
+  if(c.rules.length)h+='<div class="h">Règles</div><ul class="ul">'+c.rules.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>';
+  if(tt)h+='<div class="h">Tâches<span class="n">'+dn+'/'+tt+'</span></div><div class="list">'+c.checks.map((k,i)=>'<button class="todo'+(k[1]?' on':'')+'" data-act="togglecheck:'+c.id+':'+i+'"><span class="cbx">'+(k[1]?svg('check',13):'')+'</span><span class="tt">'+esc(k[0])+'</span></button>').join('')+'</div>';
+  h+='<button class="btn pri full" data-act="startfocus">'+svg('playf',15)+'Focus sur ce client</button>'}
+ else if(d.type==='plan'){h+='<div class="sh-ic">🗺️</div><div class="sh-k">'+esc(d.eye)+'</div><h2 class="sh-t">'+esc(d.name)+'</h2><div class="tags">'+d.meta.map(m=>tag(m)).join('')+'</div>'+
+  '<div class="callout k k-blue"><span class="ce">💡</span><div class="cb"><div class="cp">'+esc(d.first)+'</div></div></div>'+
+  '<div class="list" style="margin-top:8px">'+d.steps.map((s,i)=>'<div class="step'+(s.done?' done':(i===d.cur?' cur':''))+'" data-act="planstep:'+i+'"><span class="cbx'+(s.done?' on':'')+'">'+(s.done?svg('check',13):'')+'</span><div class="sbd"><div class="sn">'+esc(s.t)+'</div><div class="sx">'+esc(s.why)+'</div>'+(s.tag&&!s.done?tag(s.tag,'blue'):'')+'</div><span class="sd">'+esc(s.d)+'</span></div>').join('')+'</div>'+
+  '<div class="btns grow"><button class="btn" data-act="planblocked">Je suis bloqué</button><button class="btn pri" data-act="planfocus">'+svg('playf',15)+'Démarrer</button></div>'}
  return h;
 }
 let curSheetKey=null,curPlan=null,open=false;
 const sheet=document.getElementById('sheet');
-function cup(el,t,suf){if(reduce){el.textContent=t+suf;return}const dur=720,s=performance.now();function f(x){const p=Math.min(1,(x-s)/dur),e=1-Math.pow(1-p,3);el.textContent=Math.round(t*e)+suf;if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)}
-function openSheet(key){const d=sheetData(key);if(!d)return;curSheetKey=key;sheet.scrollTop=0;sheet.innerHTML=build(d);document.body.classList.add('open');open=true;const bn=document.getElementById('bn');if(bn&&/^[0-9]+$/.test(d.big)){const tv=parseInt(d.big,10);bn.textContent='0';setTimeout(()=>cup(bn,tv,''),120)}}
+function openSheet(key){const d=sheetData(key);if(!d)return;curSheetKey=key;sheet.scrollTop=0;sheet.innerHTML=build(d);document.body.classList.add('open');open=true}
 function refreshSheet(){if(open&&curSheetKey){const d=sheetData(curSheetKey);if(d){sheet.innerHTML=build(d);}}}
 function closeSheet(){document.body.classList.remove('open');open=false;curSheetKey=null;}
 
@@ -484,22 +522,18 @@ function makePlan(txt,client,time,energy){const low=(txt||'').toLowerCase();let 
  let steps=tpl.steps.map((s,i)=>({t:s[0],why:s[1],d:s[2]+' min',min:s[2],tag:i===0?(s[3]||'Commence ici'):'',first:s[3]||'',done:false}));
  if(energy==='bas')steps=steps.slice(0,Math.max(3,Math.ceil(steps.length/2)));
  const total=steps.reduce((a,s)=>a+s.min,0);const h=Math.floor(total/60),m=total%60;
- return{type:'plan',eye:'PLAN PROPOSÉ · AJUSTABLE',name:txt||tpl.title,cur:0,
+ return{type:'plan',eye:'Plan proposé · ajustable',name:txt||tpl.title,cur:0,
   meta:[client||tpl.title,'≈ '+(h?h+' h ':'')+(m?m+' min':''),steps.length+' étapes'],
-  first:'Commence tout petit : '+(steps[0].first||'fais le plus petit geste possible')+'. 2 minutes, et tu es lancé.',
+  first:'Commence tout petit : '+lc1(steps[0].first||'fais le plus petit geste possible')+'. 2 minutes, et tu es lancé.',
   steps}}
 function openDecompose(){curSheetKey='decomp-form';sheet.scrollTop=0;
- sheet.innerHTML='<div class="grip" data-act="closesheet"></div>'+
- '<div class="sh-eye rev">DÉCOMPOSE UNE TÂCHE</div>'+
- '<div class="sh-name rev" style="font-size:26px">Par où commencer ?</div>'+
- '<input class="field rev d1" id="dcTask" placeholder="Ex. Monter la vidéo Fabrimetal" autocomplete="off">'+
- '<div class="rev d1" style="font-size:12px;color:var(--mut);margin:16px 2px 0;letter-spacing:.08em;font-weight:600">CLIENT (optionnel)</div>'+
- '<div class="seg rev d2" id="dcClient">'+['Aucun'].concat(S.clients.map(c=>c.name)).map((n,i)=>'<span class="segb'+(i===0?' on':'')+'" data-seg="'+esc(n)+'">'+esc(n)+'</span>').join('')+'</div>'+
- '<div class="rev d2" style="font-size:12px;color:var(--mut);margin:16px 2px 0;letter-spacing:.08em;font-weight:600">TON ÉNERGIE</div>'+
- '<div class="seg rev d2" id="dcEnergy">'+['Haut','Moyen','Bas'].map((n,i)=>'<span class="segb'+(i===1?' on':'')+'" data-seg="'+n.toLowerCase()+'">'+n+'</span>').join('')+'</div>'+
- '<button class="pbtn acc rev d3" data-act="dogenerate">'+svg('magic',18)+'Proposer un plan</button>';
+ sheet.innerHTML=xb()+'<div class="sh-ic">🪄</div><h2 class="sh-t">Décomposer une tâche</h2><div class="sh-d">Écris ce que tu repousses : Me propose des étapes courtes, et la première tient en 2 minutes.</div>'+
+ '<label class="fl" for="dcTask">Tâche</label><input class="field" id="dcTask" placeholder="Ex. Monter la vidéo Fabrimetal" autocomplete="off">'+
+ '<div class="fl">Client</div><div class="seg" id="dcClient">'+['Aucun'].concat(S.clients.map(c=>c.name)).map((n,i)=>'<span class="segb'+(i===0?' on':'')+'" data-seg="'+esc(n)+'">'+esc(n)+'</span>').join('')+'</div>'+
+ '<div class="fl">Ton énergie</div><div class="seg" id="dcEnergy">'+[['haut','Haute'],['moyen','Moyenne'],['bas','Basse']].map((n,i)=>'<span class="segb'+(i===1?' on':'')+'" data-seg="'+n[0]+'">'+n[1]+'</span>').join('')+'</div>'+
+ '<button class="btn pri full" data-act="dogenerate">'+svg('magic',16)+'Proposer un plan</button>';
  document.body.classList.add('open');open=true;
- setupSeg('dcClient');setupSeg('dcEnergy');setTimeout(()=>{const f=document.getElementById('dcTask');if(f)f.focus()},400);
+ setupSeg('dcClient');setupSeg('dcEnergy');setTimeout(()=>{const f=document.getElementById('dcTask');if(f)f.focus()},MAC?60:350);
 }
 function setupSeg(id){const box=document.getElementById(id);if(!box)return;box.addEventListener('click',e=>{const b=e.target.closest('.segb');if(!b)return;box.querySelectorAll('.segb').forEach(x=>x.classList.remove('on'));b.classList.add('on')})}
 function segVal(id){const b=document.querySelector('#'+id+' .segb.on');return b?b.dataset.seg:''}
@@ -510,16 +544,14 @@ let focusState={running:false,remain:0,total:0,label:'',timer:null,endAt:0};
 function persistFocus(){S.activeFocus=focusState.total?{label:focusState.label,total:focusState.total,remain:focusState.remain,running:focusState.running,endAt:focusState.endAt}:null;save();macFocus();}
 function openFocus(label){const mins=S.profile.focusMin;focusState={running:false,remain:mins*60,total:mins*60,label:label||'Session de focus',timer:null,endAt:0};renderLock();document.body.classList.add('lockon');startFocus();}
 function remainNow(){return focusState.running?Math.max(0,Math.ceil((focusState.endAt-Date.now())/1000)):focusState.remain}
-function renderLock(){const r=52,c=2*Math.PI*r;const pct=focusState.total?focusState.remain/focusState.total:0;const dash=pct*c;
+function renderLock(){const pct=focusState.total?100-focusState.remain/focusState.total*100:0;
  const mm=Math.floor(focusState.remain/60),ss=focusState.remain%60;const time=mm+':'+String(ss).padStart(2,'0');
  document.getElementById('lock').innerHTML=
- '<div class="le">MODE FOCUS</div><div class="lname">'+esc(focusState.label)+'</div>'+
- '<div class="ring"><svg width="260" height="260" viewBox="0 0 118 118" fill="none"><circle cx="59" cy="59" r="52" stroke="var(--track)" stroke-width="7"/><circle cx="59" cy="59" r="52" stroke="var(--acc)" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+dash.toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 59 59)"/></svg><div class="time">'+time+'</div></div>'+
- '<div class="lockbtns">'+
-  (focusState.running?'<button class="lb-ghost" data-act="focus-pause">'+svg('pause',20)+'Pause</button>':'<button class="lb-main" data-act="focus-start">'+svg('playf',20)+'Reprendre</button>')+
-  '<button class="lb-ghost" data-act="focus-end">'+svg('check',20)+'Terminer</button></div>'+
- '<button class="parkbtn" data-act="park">'+svg('bolt',18)+'Une distraction ? Note-la</button>'+
- '<div class="hint">'+(MAC?'Le compte à rebours reste dans la barre des menus, et Me te prévient à la fin même si tu changes d\'app.':isNative?'Pose le téléphone : Me te prévient à la fin, même écran verrouillé. Pour bloquer d\'autres apps : Réglages › Temps d\'écran.':'Reste ici jusqu\'à la fin. iOS ne laisse pas une app web bloquer tes autres apps — mais toi, tu peux rester sur l\'essentiel.')+'</div>';
+ '<div class="lk-k">🎯 Mode focus</div><div class="lk-t">'+esc(focusState.label.replace(/^Focus · /,''))+'</div><div class="lk-time">'+time+'</div><div class="lk-bar"><i style="width:'+pct.toFixed(1)+'%"></i></div>'+
+ '<div class="lk-btns">'+(focusState.running?'<button class="btn" data-act="focus-pause">'+svg('pause',15)+'Pause</button>':'<button class="btn pri" data-act="focus-start">'+svg('playf',15)+'Reprendre</button>')+
+  '<button class="btn" data-act="focus-end">'+svg('check',15)+'Terminer</button></div>'+
+ '<button class="lk-park" data-act="park">'+svg('bolt',16)+'Une distraction ? Note-la</button>'+
+ '<div class="lk-hint">'+(MAC?'Le compte à rebours reste dans la barre des menus, et Me te prévient à la fin même si tu changes d\'app.':isNative?'Pose le téléphone : Me te prévient à la fin, même écran verrouillé. Pour bloquer d\'autres apps : Réglages › Temps d\'écran.':'Reste ici jusqu\'à la fin. iOS ne laisse pas une app web bloquer tes autres apps — mais toi, tu peux rester sur l\'essentiel.')+'</div>';
 }
 function tick(){if(!focusState.running)return;focusState.remain=remainNow();if(focusState.remain<=0){focusState.remain=0;completeFocus();return}renderLock();}
 function startFocus(){if(focusState.running||!focusState.total)return;focusState.running=true;focusState.endAt=Date.now()+focusState.remain*1000;clearInterval(focusState.timer);focusState.timer=setInterval(tick,1000);persistFocus();scheduleFocusEnd();renderLock();hap('medium');}
@@ -576,10 +608,10 @@ function go(s){
 
 /* ========== PROMPT SHEET (generic input) ========== */
 function promptSheet(opts){curSheetKey='prompt';sheet.scrollTop=0;
- const fields=opts.fields.map(f=>f.type==='textarea'?'<textarea class="field rev d1" id="'+f.id+'" placeholder="'+esc(f.ph)+'">'+esc(f.val||'')+'</textarea>':'<input class="field rev d1" id="'+f.id+'" placeholder="'+esc(f.ph)+'" value="'+esc(f.val||'')+'" '+(f.input||'')+' autocomplete="off">').join('');
- let segs='';if(opts.seg){segs='<div class="rev d2" style="font-size:12px;color:var(--mut);margin:16px 2px 0;letter-spacing:.08em;font-weight:600">'+opts.seg.label+'</div><div class="seg rev d2" id="pseg">'+opts.seg.options.map((o,i)=>'<span class="segb'+(i===0?' on':'')+'" data-seg="'+esc(o)+'">'+esc(o)+'</span>').join('')+'</div>'}
- sheet.innerHTML='<div class="grip" data-act="closesheet"></div><div class="sh-eye rev">'+opts.eye+'</div><div class="sh-name rev" style="font-size:26px">'+esc(opts.title)+'</div>'+fields+segs+'<button class="pbtn acc rev d3" data-act="promptok">'+(opts.ok||'Enregistrer')+'</button>';
- document.body.classList.add('open');open=true;promptSheet._cb=opts.onok;if(opts.seg)setupSeg('pseg');setTimeout(()=>{const f=document.getElementById(opts.fields[0].id);if(f)f.focus()},400);
+ const fields=opts.fields.map(f=>(f.label?'<label class="fl" for="'+f.id+'">'+esc(f.label)+'</label>':'')+(f.type==='textarea'?'<textarea class="field" id="'+f.id+'" placeholder="'+esc(f.ph)+'">'+esc(f.val||'')+'</textarea>':'<input class="field" id="'+f.id+'" placeholder="'+esc(f.ph)+'" value="'+esc(f.val||'')+'" '+(f.input||'')+' autocomplete="off">')).join('');
+ let segs='';if(opts.seg){segs='<div class="fl">'+esc(opts.seg.label)+'</div><div class="seg" id="pseg">'+opts.seg.options.map((o,i)=>'<span class="segb'+(i===0?' on':'')+'" data-seg="'+esc(o)+'">'+esc(o)+'</span>').join('')+'</div>'}
+ sheet.innerHTML=xb()+(opts.icon?'<div class="sh-ic">'+opts.icon+'</div>':'')+(opts.eye?'<div class="sh-k">'+esc(opts.eye)+'</div>':'')+'<h2 class="sh-t">'+esc(opts.title)+'</h2>'+(opts.desc?'<div class="sh-d">'+opts.desc+'</div>':'')+'<div style="height:8px"></div>'+fields+segs+'<button class="btn pri full" data-act="promptok">'+esc(opts.ok||'Enregistrer')+'</button>';
+ document.body.classList.add('open');open=true;promptSheet._cb=opts.onok;if(opts.seg)setupSeg('pseg');setTimeout(()=>{const f=document.getElementById(opts.fields[0].id);if(f)f.focus()},MAC?60:350);
 }
 
 /* ========== CLICK DELEGATION ========== */
@@ -592,7 +624,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'ideafilter':ideaFilter=arg;renderIdees();break;
   case 'togglecheck':{const[cid,idx]=arg.split(':');const c=S.clients.find(x=>x.id===cid);if(c){c.checks[+idx][1]=!c.checks[+idx][1];hap(c.checks[+idx][1]?'success':'light');save();refreshSheet();render();}break;}
   case 'toggletask':{const t=S.tasks.find(x=>x.id===arg);if(t){t.done=!t.done;hap(t.done?'success':'light');save();render();refreshSheet();}break;}
-  case 'startfocus':{const key=curSheetKey;let label='Session de focus';if(key&&key.startsWith('client:')){const c=S.clients.find(x=>x.id===key.slice(7));if(c)label='Focus · '+c.name;}closeSheet();openFocus(label);break;}
+  case 'startfocus':{const key=curSheetKey;let label='Session de focus';const tk=arg&&S.tasks.find(x=>x.id===arg);if(tk)label='Focus · '+tk.title;else if(key&&key.startsWith('client:')){const c=S.clients.find(x=>x.id===key.slice(7));if(c)label='Focus · '+c.name;}closeSheet();openFocus(label);break;}
   case 'focus-start':startFocus();break;
   case 'focus-pause':pauseFocus();break;
   case 'focus-end':endFocus(false);break;
@@ -602,7 +634,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'planstep':{if(!curPlan)break;const i=+arg;if(curPlan.steps[i]){curPlan.steps[i].done=!curPlan.steps[i].done;const nd=curPlan.steps.findIndex(s=>!s.done);curPlan.cur=nd<0?curPlan.steps.length:nd;sheet.innerHTML=build(curPlan);}break;}
   case 'planblocked':{if(!curPlan)break;const i=curPlan.cur;const s=curPlan.steps[i];if(s){const micro=[{t:s.t+' — geste 1',why:'Le plus petit début possible.',d:'2 min',min:2,tag:'Commence ici',done:false},{t:s.t+' — geste 2',why:'Continue sur ta lancée.',d:'5 min',min:5,tag:'',done:false},{t:s.t+' — finir',why:'Termine l’étape.',d:(Math.max(3,s.min-7))+' min',min:Math.max(3,s.min-7),tag:'',done:false}];curPlan.steps.splice(i,1,...micro);sheet.innerHTML=build(curPlan);toast('Étape re-découpée en micro-gestes');}break;}
   case 'planfocus':{const label=curPlan?('Focus · '+(curPlan.steps[curPlan.cur]||curPlan.steps[0]).t):'Focus';closeSheet();openFocus(label);break;}
-  case 'ideafilterx':break;
+  case 'togglepri':{const c=S.clients.find(x=>x.id===arg);if(c){c.priority=!c.priority;hap('light');save();render();refreshSheet();}break;}
+  case 'addtask':openAddTask();break;
   case 'idea-add':openIdeaAdd();break;
   case 'addclient':openAddClient();break;
   case 'reader':openReader('b',arg);break;
@@ -611,8 +644,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'importbook':toast('Import de tes livres (EPUB) : prochaine étape.');break;
   case 'notif':toggleNotif();break;
   case 'editprofile':openEditProfile();break;
-  case 'editmorning':promptSheet({eye:'RÉGLAGE',title:'Rappel du matin',fields:[{id:'pm',ph:'08:00',val:S.profile.morning,input:'type="time"'}],ok:'Enregistrer',onok:()=>{const v=document.getElementById('pm').value;if(v){S.profile.morning=v;save();scheduleMorning();}closeSheet();render();toast('Rappel réglé');}});break;
-  case 'editfocus':promptSheet({eye:'RÉGLAGE',title:'Durée du focus',fields:[{id:'pf',ph:'25',val:S.profile.focusMin,input:'type="number" min="5" max="90"'}],ok:'Enregistrer',onok:()=>{const v=parseInt(document.getElementById('pf').value,10);if(v>=5&&v<=90){S.profile.focusMin=v;save();}closeSheet();render();toast('Durée réglée');}});break;
+  case 'editmorning':promptSheet({icon:'☀️',eye:'Réglage',title:'Rappel du matin',fields:[{id:'pm',ph:'08:00',val:S.profile.morning,input:'type="time"'}],ok:'Enregistrer',onok:()=>{const v=document.getElementById('pm').value;if(v){S.profile.morning=v;save();scheduleMorning();}closeSheet();render();toast('Rappel réglé');}});break;
+  case 'editfocus':promptSheet({icon:'⏱️',eye:'Réglage',title:'Durée du focus',fields:[{id:'pf',ph:'25',val:S.profile.focusMin,input:'type="number" min="5" max="90"'}],ok:'Enregistrer',onok:()=>{const v=parseInt(document.getElementById('pf').value,10);if(v>=5&&v<=90){S.profile.focusMin=v;save();}closeSheet();render();toast('Durée réglée');}});break;
   case 'promptok':{if(promptSheet._cb)promptSheet._cb();break;}
   default:if(cmd.startsWith('rd-'))rdAct(cmd,arg);else if(cmd.startsWith('sy-'))syAct(cmd,arg);
  }
@@ -626,16 +659,21 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.body.cl
 let sy=null;sheet.addEventListener('touchstart',e=>sy=e.touches[0].clientY,{passive:true});sheet.addEventListener('touchmove',e=>{if(sy!=null&&e.touches[0].clientY-sy>70){closeSheet();sy=null}},{passive:true});
 
 function openPark(){curSheetKey='park';sheet.scrollTop=0;
- const list=S.parking.length?S.parking.map(p=>'<div class="chk'+(p.done?' on':'')+'" data-act="parktoggle:'+p.id+'"><span class="b">'+(p.done?svg('check',15):'')+'</span><span class="t">'+esc(p.text)+'</span></div>').join(''):'<div class="empty" style="padding:14px 0">Rien de parké. Note ici ce qui t\'interrompt.</div>';
- sheet.innerHTML='<div class="grip" data-act="closesheet"></div><div class="sh-eye rev">PARKING À DISTRACTIONS</div><div class="sh-name rev" style="font-size:26px">Note, puis reviens-y</div><input class="field rev d1" id="parkIn" placeholder="Ex. répondre à Mme Coulibaly" autocomplete="off"><button class="pbtn ghost rev d1" data-act="parkadd">'+svg('add',18)+'Ajouter au parking</button><div class="rev d2" style="margin-top:16px">'+list+'</div>';
- document.body.classList.add('open');open=true;setTimeout(()=>{const f=document.getElementById('parkIn');if(f)f.focus()},400);
+ const list=S.parking.length?'<div class="list" style="margin-top:12px">'+S.parking.map(p=>'<button class="todo'+(p.done?' on':'')+'" data-act="parktoggle:'+p.id+'"><span class="cbx">'+(p.done?svg('check',13):'')+'</span><span class="tt">'+esc(p.text)+'</span></button>').join('')+'</div>':'<div class="empty">Rien de parké pour l\'instant.</div>';
+ sheet.innerHTML=xb()+'<div class="sh-ic">🅿️</div><h2 class="sh-t">Parking à distractions</h2><div class="sh-d">Note ce qui t\'interrompt, puis reviens à ta tâche : tu t\'en occuperas après.</div>'+
+ '<div class="addrow"><input class="field" id="parkIn" placeholder="Ex. répondre à Mme Coulibaly" autocomplete="off"><button class="btn pri" data-act="parkadd">Ajouter</button></div>'+list;
+ document.body.classList.add('open');open=true;setTimeout(()=>{const f=document.getElementById('parkIn');if(f)f.focus()},MAC?60:350);
+}
+function openAddTask(){promptSheet({icon:'☑️',eye:'Aujourd\'hui',title:'Nouveau bloc',fields:[{id:'tT',ph:'Ex. Monter la vidéo promo'},{id:'tH',ph:'09:00',val:'',input:'type="time"',label:'Heure (optionnel)'}],seg:{label:'Client',options:['Perso'].concat(S.clients.map(c=>c.name))},ok:'Ajouter',onok:()=>{
+ const t=document.getElementById('tT').value.trim();if(!t){toast('Écris un titre');return}const b=document.getElementById('tH').value;const cl=segVal('pseg');
+ S.tasks.push({id:uid(),client:cl&&cl!=='Perso'?cl:null,title:t,block:b||'',done:false});save();closeSheet();render();hap('light');toast('Bloc ajouté');}});
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;
  if(a==='parkadd'){const v=document.getElementById('parkIn').value.trim();if(v){S.parking.unshift({id:uid(),text:v,done:false});save();openPark();render();toast('Parké — reviens-y après');}}
  else if(a.startsWith('parktoggle:')){const id=a.slice(11);const p=S.parking.find(x=>x.id===id);if(p){p.done=!p.done;save();openPark();render();}}
 });
 
-function openIdeaAdd(){promptSheet({eye:'NOUVELLE IDÉE',title:'Colle un lien ou écris',fields:[{id:'iT',ph:'Titre ou idée'},{id:'iU',ph:'Lien (optionnel)',input:'type="url" inputmode="url"'},{id:'iX',type:'textarea',ph:'Texte d\'un article à lire (optionnel)'}],seg:{label:'TYPE',options:['Reel','Note','Plan','À lire']},ok:'Ajouter',onok:()=>{
+function openIdeaAdd(){promptSheet({icon:'💡',eye:'Nouvelle idée',title:'Colle un lien ou écris',fields:[{id:'iT',ph:'Titre ou idée'},{id:'iU',ph:'Lien (optionnel)',input:'type="url" inputmode="url"'},{id:'iX',type:'textarea',ph:'Texte d\'un article à lire (optionnel)'}],seg:{label:'Type',options:['Reel','Note','Plan','À lire']},ok:'Ajouter',onok:()=>{
  const u=document.getElementById('iU').value.trim(),x=document.getElementById('iX').value.trim();let t=document.getElementById('iT').value.trim();
  if(!t&&!u&&!x){toast('Écris au moins un titre');return}
  const map={'Reel':'reel','Note':'note','Plan':'plan','À lire':'read'};const kind=x?'read':(map[segVal('pseg')]||'note');
@@ -645,20 +683,22 @@ function openIdeaAdd(){promptSheet({eye:'NOUVELLE IDÉE',title:'Colle un lien ou
  S.ideas.unshift(it);save();closeSheet();ideaFilter='tout';renderIdees();go('idees');toast('Idée ajoutée');hap('light');
  if(kind==='read'&&u&&!x&&(isNative||MAC))prepArticle(it).then(ok=>{if(ok)toast('Article prêt à lire, même hors-ligne')});}});
 }
-function openAddClient(){promptSheet({eye:'NOUVEAU CLIENT',title:'Ajouter un client',fields:[{id:'cN',ph:'Nom'},{id:'cK',ph:'Type (ex. Salon · coiffure)'},{id:'cR',ph:'Première règle / tâche'}],ok:'Ajouter',onok:()=>{const n=document.getElementById('cN').value.trim();if(!n){toast('Donne un nom');return}const k=document.getElementById('cK').value.trim()||'Client';const r=document.getElementById('cR').value.trim();const colors=['#C9A24B','#D86A8E','#4E8DCB','#9B6DD8','#5BB97E','#E0975C','#6D9BFF','#4ECB86'];S.clients.push({id:uid(),name:n,kind:k,color:colors[S.clients.length%colors.length],priority:false,tag:k.toUpperCase(),rules:r?[r]:[],checks:r?[[r,false]]:[]});save();closeSheet();render();go('clients');toast('Client ajouté');}});
+function openAddClient(){promptSheet({icon:'👥',eye:'Nouveau client',title:'Ajouter un client',fields:[{id:'cN',ph:'Nom'},{id:'cK',ph:'Type (ex. Salon · coiffure)'},{id:'cR',ph:'Première règle / tâche'}],ok:'Ajouter',onok:()=>{const n=document.getElementById('cN').value.trim();if(!n){toast('Donne un nom');return}const k=document.getElementById('cK').value.trim()||'Client';const r=document.getElementById('cR').value.trim();const colors=['#C9A24B','#D86A8E','#4E8DCB','#9B6DD8','#5BB97E','#E0975C','#6D9BFF','#4ECB86'];S.clients.push({id:uid(),name:n,kind:k,color:colors[S.clients.length%colors.length],priority:false,tag:k.toUpperCase(),rules:r?[r]:[],checks:r?[[r,false]]:[]});save();closeSheet();render();go('clients');toast('Client ajouté');}});
 }
-function openEditProfile(){promptSheet({eye:'PROFIL',title:'Modifier',fields:[{id:'pN',ph:'Nom',val:S.profile.name},{id:'pC',ph:'Ville',val:S.profile.city},{id:'pR',ph:'Métier',val:S.profile.role},{id:'pG',type:'textarea',ph:'Ce que je veux changer',val:S.profile.goal}],ok:'Enregistrer',onok:()=>{S.profile.name=document.getElementById('pN').value.trim()||S.profile.name;S.profile.city=document.getElementById('pC').value.trim();S.profile.role=document.getElementById('pR').value.trim();S.profile.goal=document.getElementById('pG').value.trim()||S.profile.goal;save();closeSheet();render();toast('Profil mis à jour');}});
+function openEditProfile(){promptSheet({icon:'👤',eye:'Profil',title:'Modifier ton profil',fields:[{id:'pN',ph:'Nom',val:S.profile.name},{id:'pC',ph:'Ville',val:S.profile.city},{id:'pR',ph:'Métier',val:S.profile.role},{id:'pG',type:'textarea',ph:'Ce que je veux changer',val:S.profile.goal}],ok:'Enregistrer',onok:()=>{S.profile.name=document.getElementById('pN').value.trim()||S.profile.name;S.profile.city=document.getElementById('pC').value.trim();S.profile.role=document.getElementById('pR').value.trim();S.profile.goal=document.getElementById('pG').value.trim()||S.profile.goal;save();closeSheet();render();toast('Profil mis à jour');}});
 }
 
-/* ========== THEME ========== */
-function setTheme(n){const t=THEMES[n];if(!t)return;S.theme=n;const r=document.documentElement.style;for(const k in t)r.setProperty('--'+k,t[k]);r.colorScheme=n==='clair'?'light':'dark';const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',t.bg);save();render();if(!RD)statusBarFor(false);macChrome();}
+/* ========== THÈME ========== */
+function setTheme(n){S.theme=themeNorm(n);const t=themeNow();document.documentElement.dataset.theme=t==='sombre'?'dark':'light';
+ const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',THEMES[t].bg);save();render();if(!RD)statusBarFor(false);macChrome();}
 // barre d'état iOS : texte clair sur fond sombre, foncé sur fond clair
-function statusBarFor(reading){if(!isNative)return;const light=reading?rdIsLight():S.theme==='clair';nat('StatusBar','setStyle',{style:light?'LIGHT':'DARK'});}
+function statusBarFor(reading){if(!isNative)return;const light=reading?rdIsLight():themeNow()==='clair';nat('StatusBar','setStyle',{style:light?'LIGHT':'DARK'});}
 
 /* ========== BOOT ========== */
 function boot(){load();syInit(FRESH);
  if(MAC)document.body.classList.add('mac','standalone');
  setTheme(S.theme);render();clock();setInterval(clock,20000);
+ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.theme==='auto'&&!RD)setTheme('auto')})}catch(e){}
  if(isNative||matchMedia('(display-mode:standalone)').matches||navigator.standalone)document.body.classList.add('standalone');
  if(isNative)document.body.classList.add('native');
  setTimeout(()=>document.body.classList.add('settled'),1400); // après l'entrée : plus d'animation à chaque mise à jour
@@ -691,4 +731,4 @@ async function macAppBoot(){
  else if(S.notif&&!(await nativePerm(false))){S.notif=false;save();render();}
  if(S.notif){scheduleMorning();macExpiryRemind()}
 }
-function onResume(){clock();const changed=rollDay();if(focusState.running)tick();if(changed)render();syncNow('resume');}
+function onResume(){clock();const changed=rollDay();if(focusState.running)tick();if(changed||isEve()!==eveState)render();syncNow('resume');}

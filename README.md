@@ -50,6 +50,9 @@ Le script compile l'app (Intel + Apple Silicon), l'installe dans **Applications*
 ouverte, elle se ferme proprement avant : **tes données sont gardées**. macOS 13 ou plus récent.
 
 ### Ce qu'elle ajoute
+- **Fenêtre façon Notion** : barre latérale jusqu'en haut avec les boutons de fenêtre intégrés, fil d'Ariane
+  et état de la synchro en haut, fiches en fenêtres centrées. La bande du haut déplace la fenêtre (double-clic :
+  ton réglage macOS). Fenêtre étroite : la barre latérale se réduit aux icônes.
 - **Barre des menus** : l'icône de Me affiche le compte à rebours du focus (même fenêtre fermée), l'état de la
   synchro et « Synchroniser maintenant ». Me reste active quand tu fermes la fenêtre (⌘Q pour quitter).
 - **Raccourcis** : ⌘1 à ⌘7 (Jour, Clients, Focus, Idées, Lecture, Moi, Synchro), ⌘N nouvelle idée,
@@ -82,13 +85,14 @@ Mac puis, sur l'iPhone, **Moi › Synchronisation › Coller un lien de jumelage
 - **Fusion sans perte** : chaque client, tâche, idée, livre ou réglage garde sa date de modification ; la plus
   récente l'emporte, élément par élément. Les minutes de focus et de lecture de chaque appareil s'additionnent.
 - Un Mac tout neuf (listes d'exemple sans ajout ni suppression) **reprend les listes de l'iPhone** au premier
-  jumelage, sans doublons. La **couleur du fond** reste propre à chaque appareil.
+  jumelage, sans doublons. Le **thème** (Clair, Sombre ou Système) reste propre à chaque appareil.
 
 ---
 
 ## Ce que fait l'app
-- **Jour** : blocs de la journée, priorité, progression ; fiches « verre dépoli » avec chiffres qui comptent.
-- **Clients** : tâches cochables et règles par client.
+- **Aujourd'hui** : blocs de la journée (« Nouveau bloc » pour en ajouter), progression, série, et le prochain bloc
+  à lancer en focus d'un clic.
+- **Clients** : tâches cochables, règles et priorité (un clic sur la propriété) ; vue en tableau sur le Mac.
 - **Focus** : minuteur plein écran anti-distraction, parking à distractions, « Décompose une tâche ».
   Le minuteur reste juste même si l'iPhone se verrouille ; une notification annonce la fin.
   Le temps de focus est réellement suivi (par jour, semaine, série).
@@ -99,7 +103,9 @@ Mac puis, sur l'iPhone, **Moi › Synchronisation › Coller un lien de jumelage
 - **Articles** : dans Idées, ajoute un lien de type « À lire » (ou colle le texte). Dans l'app iPhone, Me récupère
   l'article, le nettoie et le garde pour le lire hors-ligne.
 - **Notifications** : rappel du matin (heure réglable), fin de focus, expiration de la signature.
-- **5 thèmes** de fond, vibrations, barre d'état assortie.
+- **Design façon Notion**, épuré pour mettre de l'ordre dans ses idées : pages avec icône emoji, propriétés,
+  listes et encadrés sobres, étiquettes aux couleurs Notion, icônes au trait, police du système.
+- Thèmes **Clair**, **Sombre** ou **Système** (suit l'iPhone ou le Mac), vibrations, barre d'état assortie.
 
 ## Limites réelles d'iOS
 - **Bloquer tes autres apps / lire le Temps d'écran du système** : réservé aux apps qui ont l'autorisation
@@ -119,7 +125,8 @@ Aperçu déjà publié : https://claude.ai/artifact/1XM4m5CPE6qp3V6LpUZM3R
 - `python3 build.py` produit `index.html` (web), `www/index.html` (app iPhone, avec le runtime Capacitor intégré)
   et `mac/web/index.html` (app Mac).
 - `node tests/sync_test.js` : tests du moteur de synchro (fusion, conflits, chiffrement, Wi-Fi local, cloud).
-- `mac/` : app Mac (Swift : fenêtre WebKit, serveur Wi-Fi local, barre des menus, notifications) ; `./mac/build.sh`.
+- `mac/` : app Mac (Swift : fenêtre WebKit plein cadre façon Notion — `Chrome.swift` —, serveur Wi-Fi local,
+  barre des menus, notifications) ; `./mac/build.sh`.
 - `supabase/me_sync.sql` : table et fonctions du cloud (copiées par le bouton « Copier le script » de l'app).
 - `python3 gen_icons.py .` régénère les icônes web, l'icône iOS 1024 et l'écran de lancement ;
   `python3 gen_icons.py --mac` régénère l'icône de l'app Mac.

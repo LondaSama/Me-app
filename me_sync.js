@@ -327,7 +327,7 @@ function syCopy(text,msg){if(MAC)mac('copy',{text});else if(navigator.clipboard)
 function syAct(cmd,arg){switch(cmd){
  case 'sy-now':toast('Synchronisation…');syncNow('manual').then(()=>{const e=(SY.mac&&SY.mac.err)||(SY.cloud&&SY.cerr);toast(e?e:'Synchronisé ✓')});break;
  case 'sy-copylink':syPairLink().then(l=>syCopy(l,'Lien copié : colle-le dans Me sur l\'iPhone (Synchro)'));break;
- case 'sy-paste':promptSheet({icon:'🔗',eye:'Jumelage',title:'Colle le lien du Mac',fields:[{id:'syL',type:'textarea',ph:'meapp://pair?d=…'}],ok:'Jumeler',onok:()=>{const v=document.getElementById('syL').value.trim();closeSheet();if(!syHandleUrl(v))toast('Ce n\'est pas un lien de jumelage')}});break;
+ case 'sy-paste':promptSheet({icon:'link',eye:'Jumelage',title:'Colle le lien du Mac',fields:[{id:'syL',type:'textarea',ph:'meapp://pair?d=…'}],ok:'Jumeler',onok:()=>{const v=document.getElementById('syL').value.trim();closeSheet();if(!syHandleUrl(v))toast('Ce n\'est pas un lien de jumelage')}});break;
  case 'sy-unpair':if(Date.now()-syUnpairArm>4000){syUnpairArm=Date.now();renderSync();setTimeout(renderSync,4100);break}
   syUnpairArm=0;SY.key=null;_syCKraw='';SY.mac=null;if(SY.cloud&&SY.cloud.peer)SY.cloud=null;SY.crev=0;SY.cdig='';sySave();render();toast('Appareil dissocié (tes données restent ici)');break;
  case 'sy-cloudon':syCloudOn();break;

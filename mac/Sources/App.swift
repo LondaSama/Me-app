@@ -97,12 +97,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
 
     private func restoreChrome() {
         let s = UserDefaults.standard.dictionary(forKey: "MeChrome") ?? [:]
-        applyChrome(bg: s["bg"] as? String ?? "#FFFFFF", light: s["light"] as? Bool ?? true, auto: s["auto"] as? Bool ?? true)
+        applyChrome(bg: s["bg"] as? String ?? "#F2F0EB", light: s["light"] as? Bool ?? true, auto: s["auto"] as? Bool ?? true)
     }
 
     /// fond blanc ou gris très sombre selon l'apparence de macOS (thème « Système »)
     static let systemBackground = NSColor(name: nil) { a in
-        a.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? NSColor(hex: "#191919") : NSColor(hex: "#FFFFFF")
+        a.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? NSColor(hex: "#121211") : NSColor(hex: "#F2F0EB")
     }
 
     /// Hauteur de la barre du haut de la page, centrée sur les boutons de fenêtre (2 × leur milieu),
@@ -225,7 +225,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
             item("Quitter Me", #selector(NSApplication.terminate(_:)), "q"),
         ]))
         main.addItem(submenu("Fichier", [
-            act("Nouvelle idée", "idea-add", "n"),
+            act("Rechercher…", "search", "k"),
+            .separator(),
+            act("Nouveau…", "addmenu", "n"),
+            act("Nouveau bloc", "addtask", "t"),
+            act("Nouvelle idée", "idea-add", "n", [.command, .option]),
             act("Nouveau client", "addclient", "n", [.command, .shift]),
             act("Démarrer un focus", "startfocus", "f", [.command, .shift]),
             .separator(),
@@ -240,8 +244,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
             item("Coller", #selector(NSText.paste(_:)), "v"),
             item("Tout sélectionner", #selector(NSText.selectAll(_:)), "a"),
         ]))
-        let tabs: [(String, String)] = [("Jour", "jour"), ("Clients", "clients"), ("Focus", "focus"), ("Idées", "idees"),
-                                        ("Lecture", "biblio"), ("Moi", "moi"), ("Synchro", "sync")]
+        let tabs: [(String, String)] = [("Accueil", "home"), ("Planning", "jour"), ("Focus", "focus"), ("Idées", "idees"),
+                                        ("Clients", "clients"), ("Lecture", "biblio"), ("Moi", "moi"), ("Synchro", "sync")]
         main.addItem(submenu("Aller", tabs.enumerated().map { i, t in
             let it = item(t.0, #selector(goTab(_:)), "\(i + 1)", target: self)
             it.representedObject = t.1

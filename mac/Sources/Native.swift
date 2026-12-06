@@ -26,7 +26,7 @@ final class Native {
         case "focus": app?.status.setFocus(b); reply(true)
         case "syncLine": app?.status.setSync(b["text"] as? String ?? ""); reply(true)
         case "theme":
-            app?.setChrome(bg: b["bg"] as? String ?? "#FFFFFF", light: b["light"] as? Bool ?? true, auto: b["auto"] as? Bool ?? false)
+            app?.setChrome(bg: b["bg"] as? String ?? "#F2F0EB", light: b["light"] as? Bool ?? true, auto: b["auto"] as? Bool ?? false)
             reply(true)
         case "open":
             if let s = b["url"] as? String, let u = URL(string: s), ["http", "https", "mailto"].contains(u.scheme?.lowercased() ?? "") {

@@ -108,6 +108,17 @@ function seed(){return{
 }}
 function dayKey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function todayKey(){return dayKey(new Date())}
+// dates des blocs : clé « a-m-j » (comme l'historique de focus)
+function kd(k){const p=String(k||'').split('-');return p.length===3?new Date(+p[0],+p[1]-1,+p[2]):new Date()}
+function dnum(k){const p=String(k||'').split('-');return p.length===3?(+p[0])*10000+(+p[1])*100+(+p[2]):0}
+function addDays(k,n){const d=kd(k);d.setDate(d.getDate()+n);return dayKey(d)}
+function isoOf(k){const d=kd(k);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function keyOfIso(v){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?(+m[1])+'-'+(+m[2])+'-'+(+m[3]):todayKey()}
+function tDate(t){return t&&t.date||todayKey()}
+function tasksOn(k){return S.tasks.filter(t=>tDate(t)===k)}
+function todayTasks(){return tasksOn(todayKey())}
+function relDay(k){const tk=todayKey();if(k===tk)return'Aujourd\'hui';if(k===addDays(tk,1))return'Demain';if(k===addDays(tk,-1))return'Hier';return cap1(kd(k).toLocaleDateString('fr-FR',{weekday:'long'}))}
+function shortDay(k){const tk=todayKey();if(k===tk)return'aujourd\'hui';if(k===addDays(tk,1))return'demain';if(k===addDays(tk,-1))return'hier';return kd(k).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}
 let S,DEV='',FRESH=false;
 function load(){FRESH=false;try{const r=localStorage.getItem('me-state');if(r){S=JSON.parse(r);if(!S||S.v!==1){S=seed();FRESH=true}}else{S=seed();FRESH=true}}catch(e){S=seed();FRESH=true}
  DEV=devId();
@@ -117,6 +128,7 @@ function load(){FRESH=false;try{const r=localStorage.getItem('me-state');if(r){S
  S.concepts.forEach(c=>{if(!c.id)c.id=uid()});S.theme=themeNorm(S.theme);
  // compteurs par appareil (synchro) : l'historique existant devient celui de cet appareil
  if(!S.stats){const me={f:Object.assign({},S.focus.log),s:{},r:{}};if(S.lastDay===todayKey()){me.s[todayKey()]=S.focus.sessions||0;me.r[todayKey()]=S.reading.todayMin||0}S.stats={};S.stats[DEV]=me}
+ S.tasks=Array.isArray(S.tasks)?S.tasks:[];S.tasks.forEach(t=>{if(t&&!t.date)t.date=S.lastDay||todayKey()});
  recomputeStats();rollDay();}
 // minutes de focus / sessions / lecture : chaque appareil tient ses compteurs, l'app affiche la somme
 function statSum(kind,day){let t=0;for(const d in S.stats){const x=S.stats[d]&&S.stats[d][kind];if(x&&x[day])t+=x[day]}return t}
@@ -124,7 +136,10 @@ function recomputeStats(){const log={};for(const d in S.stats){const f=(S.stats[
  const k=todayKey();S.focus.log=log;S.focus.todayMin=log[k]||0;S.focus.sessions=statSum('s',k);S.reading.todayMin=statSum('r',k)}
 function addStat(kind,n){const k=todayKey();const me=S.stats[DEV]=S.stats[DEV]||{f:{},s:{},r:{}};me[kind]=me[kind]||{};me[kind][k]=(me[kind][k]||0)+n;recomputeStats()}
 // changement de jour (au lancement ET au retour dans l'app) : les compteurs « aujourd'hui » repartent de zéro
-function rollDay(){if(S.lastDay!==todayKey()){S.lastDay=todayKey();recomputeStats();save();return true}return false}
+function rollDay(){if(S.lastDay!==todayKey()){S.lastDay=todayKey();carryTasks();recomputeStats();save();return true}return false}
+function carryTasks(){const tk=todayKey(),tn=dnum(tk),lim=dnum(addDays(tk,-60));
+ S.tasks=S.tasks.filter(t=>!(t.done&&dnum(tDate(t))<lim));
+ S.tasks.forEach(t=>{if(!t.done&&dnum(tDate(t))<tn){t.date=tk;t.late=1}})}
 function save(){try{localStorage.setItem('me-state',JSON.stringify(S))}catch(e){}syOnSave();macPersistSoon()}
 
 /* ---------- helpers ---------- */
@@ -137,7 +152,7 @@ function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t
 function dateLine(){const d=new Date();const D=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'][d.getDay()];const M=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][d.getMonth()];const s=D+' '+d.getDate()+' '+M;return s.charAt(0).toUpperCase()+s.slice(1)}
 
 /* ---------- derived ---------- */
-function dayProgress(){const t=S.tasks,done=t.filter(x=>x.done).length;const pct=t.length?Math.round(done/t.length*100):0;return{done,total:t.length,pct}}
+function dayProgress(){const t=todayTasks(),done=t.filter(x=>x.done).length;const pct=t.length?Math.round(done/t.length*100):0;return{done,total:t.length,pct}}
 function focusHM(){const m=S.focus.todayMin;if(m<60)return{v:m,u:' min'};const h=Math.floor(m/60),mm=m%60;return{v:h+(mm?':'+String(mm).padStart(2,'0'):' h'),u:''}}
 // vrai suivi : minutes de focus par jour (S.focus.log), semaine du lundi au dimanche
 function weekMins(){const log=S.focus.log||{},t=new Date(),off=(t.getDay()+6)%7;return Array.from({length:7},(_,i)=>log[dayKey(new Date(t.getFullYear(),t.getMonth(),t.getDate()-off+i))]||0)}
@@ -230,7 +245,7 @@ function syncTabs(){const cur=curScreen;let active=cur;if(MAC){if(cur==='install
 
 let homeFilter='todo';
 function renderHome(){const p=S.profile,dp=dayProgress(),st=streakDays(),eve=isEve(),ed=expiryDays();eveState=eve;
- const tasks=S.tasks.slice().sort(byBlock),next=tasks.find(t=>!t.done),rbook=S.books.find(b=>b.status==='reading');
+ const tasks=todayTasks().sort(byBlock),next=tasks.find(t=>!t.done),rbook=S.books.find(b=>b.status==='reading');
  const w=weekMins(),ti=todayIdx(),wtot=w.reduce((a,b)=>a+b,0),synced=SY&&SY.key&&syLastOk()&&Date.now()-syLastOk()<864e5;
  let h='<div class="hello"><div class="hl"><span class="kick">'+esc(dateLine())+'</span></div>'+
   (MAC?'':'<button class="circ" data-act="go:sync" aria-label="Synchro">'+svg('sync',19)+(SY&&SY.key?'<i class="sdot'+(synced?' ok':'')+'"></i>':'')+'</button><button class="av" data-act="go:moi" aria-label="Moi">'+esc(initial(p.name))+'</button>')+'</div>';
@@ -257,43 +272,58 @@ function renderHome(){const p=S.profile,dp=dayProgress(),st=streakDays(),eve=isE
 }
 
 // Planning : la semaine en pastilles, la journée en frise (le bloc en cours en carte sombre)
-let planDay=null,planFilter='all';
+let planDate=null,planFilter='all',calYM=null;
 const PERIODS=['Matin','Après-midi','Soir','Sans horaire'];
 function periodOf(b){const m=minsOf(b);return m==null?3:m<720?0:m<1080?1:2}
 function weekDates(){const t=new Date(),off=(t.getDay()+6)%7;return Array.from({length:7},(_,i)=>new Date(t.getFullYear(),t.getMonth(),t.getDate()-off+i))}
 function dayLine(d){return cap1(d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))}
-function tlItem(t,cur){const rel=t.done?'':relTime(t.block);
+function tlItem(t,cur){const rel=t.done||tDate(t)!==todayKey()?'':relTime(t.block),lt=t.late&&!t.done?'<span class="late">reporté</span>':'';
  const node='<button class="node'+(t.done?' on':'')+(justToggled===t.id?' pop':'')+'" data-act="toggletask:'+t.id+'" aria-label="'+(t.done?'Remettre à faire':'Marquer comme fait')+'">'+(t.done?svg('check',12):'')+'</button>';
  const c=cur?'<div class="tcur dark" data-act="sheet:task:'+t.id+'" role="button">'+waves()+'<span class="tct">'+esc(t.title)+'</span><span class="tcs">'+(t.client?esc(t.client):'Perso')+(rel?' · '+rel:'')+'</span>'+
    '<span class="tcf"><button class="btn light sm" data-act="startfocus:'+t.id+'">'+svg('playf',12)+'Lancer le focus</button><button class="sq" data-act="toggletask:'+t.id+'" aria-label="Marquer comme fait">'+svg('check',17)+'</button></span></div>'
-  :'<button class="tlc" data-act="sheet:task:'+t.id+'"><span class="tlt2">'+esc(t.title)+'</span><span class="tls">'+(t.client?clientDot(t.client)+esc(t.client):'Perso')+(rel?'<span class="sep">·</span>'+rel:'')+'</span></button>';
+  :'<button class="tlc" data-act="sheet:task:'+t.id+'"><span class="tlt2">'+esc(t.title)+'</span><span class="tls">'+(t.client?clientDot(t.client)+esc(t.client):'Perso')+(rel?'<span class="sep">·</span>'+rel:'')+lt+'</span></button>';
  return '<div class="tli'+(t.done?' done':'')+(cur?' cur':'')+'"><span class="tlh">'+esc(t.block||'')+'</span><span class="tlr">'+node+'</span>'+c+'</div>'}
-function planSide(){const dp=dayProgress(),next=S.tasks.filter(t=>!t.done).sort(byBlock)[0],pk=S.parking.filter(p=>!p.done).length;
- return '<div class="card sum"><span class="ck">Avancement</span><div class="sumr">'+ring(dp.total?dp.done/dp.total:0,88,8,'<b>'+dp.pct+'<small>%</small></b>','hot big')+'<div><b class="sumv">'+dp.done+' sur '+dp.total+'</b><span class="sums">blocs bouclés</span></div></div>'+
-  (next?'<div class="sumn"><span class="ck">Prochain</span><b>'+esc(next.title)+'</b><span>'+(next.block?esc(next.block)+' · ':'')+(next.client?esc(next.client):'Perso')+'</span></div>':'')+'</div>'+
- '<div class="card fmini"><span class="ck">Focus aujourd\'hui</span><b class="sumv">'+esc(fmtMin(S.focus.todayMin))+'</b><span class="sums">'+plural(S.focus.sessions,'session')+' · série de '+plural(streakDays(),'jour')+'</span>'+
-  '<button class="btn pri sm full" data-act="startfocus'+(next?':'+next.id:'')+'">'+svg('playf',13)+'Lancer le focus</button></div>'+
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function weekOf(k){const d=kd(k),off=(d.getDay()+6)%7;return Array.from({length:7},(_,i)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()-off+i))}
+function dayHas(k){return S.tasks.some(t=>tDate(t)===k)||(dnum(k)<=dnum(todayKey())&&((S.focus.log||{})[k]||0)>0)}
+function kcolOf(t){const c=t.client&&clientOf(t.client);return c?ncol(c.color):'ink'}
+// points sous les jours du calendrier : une couleur par client (3 max), atténués si tout est fait
+function calDots(k){const ts=tasksOn(k).sort(byBlock);if(!ts.length)return'';const cols=[];ts.forEach(t=>{const c=kcolOf(t);if(cols.length<3&&!cols.includes(c))cols.push(c)});
+ return '<i class="cdts'+(ts.every(t=>t.done)?' done':'')+'">'+cols.map(c=>'<i class="k-'+c+'"></i>').join('')+'</i>'}
+function calHTML(sel){const tk=todayKey(),sd=kd(sel),ym=calYM||[sd.getFullYear(),sd.getMonth()],y=ym[0],m=ym[1];
+ const off=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate(),cells=Math.ceil((off+dim)/7)*7;
+ let g='';for(let i=0;i<cells;i++){const d=new Date(y,m,1-off+i),k=dayKey(d),out=d.getMonth()!==m;
+  g+='<button class="cd'+(out?' out':'')+(k===sel?' on':'')+(k===tk?' today':'')+(dnum(k)<dnum(tk)?' past':'')+'" data-act="calday:'+k+'" aria-label="'+esc(dayLine(d))+'"><span>'+d.getDate()+'</span>'+(out?'':calDots(k))+'</button>'}
+ const n=S.tasks.filter(t=>{if(t.done)return false;const d=kd(tDate(t));return d.getFullYear()===y&&d.getMonth()===m}).length;
+ return '<div class="card cal"><div class="calh"><div class="calt"><b>'+cap1(MOIS[m])+' '+y+'</b><span>'+(n?plural(n,'bloc')+' à faire':'Rien de prévu')+'</span></div>'+
+  '<span class="caln"><button class="circ" data-act="calm:-1" aria-label="Mois précédent">'+svg('back',17)+'</button><button class="circ" data-act="calm:1" aria-label="Mois suivant">'+svg('caret',17)+'</button></span></div>'+
+  '<div class="calw">'+['L','M','M','J','V','S','D'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="calg">'+g+'</div></div>'}
+// les prochains jours qui ont des blocs, groupés par date
+function upcomingHTML(){const tk=todayKey(),tn=dnum(tk),by={};
+ S.tasks.forEach(t=>{const k=tDate(t);if(!t.done&&dnum(k)>tn)(by[k]=by[k]||[]).push(t)});
+ const keys=Object.keys(by).sort((a,b)=>dnum(a)-dnum(b)).slice(0,5);
+ if(!keys.length)return '<div class="emptyc">Rien de prévu les prochains jours. Touche une date du calendrier pour y poser un bloc.</div>';
+ return '<div class="agd">'+keys.map(k=>'<div class="agg"><button class="agh" data-act="calday:'+k+'"><b>'+esc(k===addDays(tk,1)?'Demain':dayLine(kd(k)))+'</b><span>'+plural(by[k].length,'bloc')+'</span></button>'+
+  by[k].sort(byBlock).map(t=>'<button class="agi" data-act="sheet:task:'+t.id+'"><span class="agn k-'+kcolOf(t)+'"></span><span class="agc"><span class="agt">'+esc(t.title)+'</span><span class="ags">'+(t.block?esc(t.block):'Sans horaire')+'<span class="sep">·</span>'+(t.client?esc(t.client):'Perso')+'</span></span>'+chev()+'</button>').join('')+'</div>').join('')+'</div>'}
+function planSide(sel){const pk=S.parking.filter(p=>!p.done).length;
+ return calHTML(sel)+sec('À venir')+upcomingHTML()+
  '<button class="card tool" data-act="park"><span class="kic k-orange">'+svg('bolt',18)+'</span><span class="tb"><b>Parking à distractions</b><span>'+(pk?plural(pk,'note')+' en attente':'Note ce qui t\'interrompt')+'</span></span>'+svg('caret',16)+'</button>'}
-function renderJour(){const dp=dayProgress(),ti=todayIdx(),days=weekDates(),w=weekMins();const sel=planDay==null?ti:planDay;
- const DW=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
- const ttl=sel===ti?'Aujourd\'hui':sel===ti-1?'Hier':sel===ti+1?'Demain':cap1(days[sel].toLocaleDateString('fr-FR',{weekday:'long'}));
- let h='<div class="phead"><div class="phb"><span class="kick">'+esc(dayLine(days[sel]))+'</span><h1 class="ptitle">'+esc(ttl)+'</h1></div>'+(MAC||sel!==ti?'':ring(dp.total?dp.done/dp.total:0,54,5,'<b>'+dp.done+'</b><small>sur '+dp.total+'</small>'))+'</div>';
- const wk='<div class="week">'+days.map((d,i)=>'<button class="day'+(i===sel?' on':'')+(i===ti?' today':'')+'" data-act="planday:'+i+'" aria-label="'+esc(dayLine(d))+'"><span class="dw">'+DW[i]+'</span><span class="dn">'+d.getDate()+'</span><i'+((i===ti?dp.total:w[i])?' class="has"':'')+'></i></button>').join('')+'</div>';
- if(!MAC)h+=wk;
+function renderJour(){const tk=todayKey(),sel=planDate||tk,isT=sel===tk,past=dnum(sel)<dnum(tk);
+ const all=tasksOn(sel).sort(byBlock),nd=all.filter(t=>!t.done).length,dp=dayProgress(),DW=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+ let h='<div class="phead"><div class="phb"><span class="kick">'+esc(dayLine(kd(sel)))+'</span><h1 class="ptitle">'+esc(relDay(sel))+'</h1></div>'+
+  (isT?ring(dp.total?dp.done/dp.total:0,54,5,'<b>'+dp.done+'</b><small>sur '+dp.total+'</small>'):'<button class="btn light sm tday" data-act="planday:'+tk+'">'+svg('undo',14)+'Aujourd\'hui</button>')+'</div>';
+ const wk='<div class="week">'+weekOf(sel).map(d=>{const k=dayKey(d);return '<button class="day'+(k===sel?' on':'')+(k===tk?' today':'')+'" data-act="planday:'+k+'" aria-label="'+esc(dayLine(d))+'"><span class="dw">'+DW[(d.getDay()+6)%7]+'</span><span class="dn">'+d.getDate()+'</span><i'+(dayHas(k)?' class="has"':'')+'></i></button>'}).join('')+'</div>';
+ const frise=list=>{const cur=isT?all.find(t=>!t.done):null;let lastP=-1,r='<div class="tl">';list.forEach(t=>{const p=periodOf(t.block);if(p!==lastP){r+='<div class="tlp"><span></span><span class="tlr"></span><span class="tlpl">'+PERIODS[p]+'</span></div>';lastP=p}r+=tlItem(t,!!cur&&t.id===cur.id)});return r+'</div>'};
  let m='';
- if(sel!==ti){
-  if(sel<ti){const k=dayKey(days[sel]),ses=statSum('s',k),rd=statSum('r',k);
-   m+='<div class="card"><span class="ck">Ce jour-là</span><div class="tiles">'+tile('clock',fmtMin(w[sel]),'de focus')+tile('check',''+ses,ses>1?'sessions':'session')+tile('book',rd+' min','de lecture')+'</div><p class="pnote">Me garde tes blocs pour la journée en cours ; tes minutes de focus et de lecture restent dans l\'historique.</p></div>'}
-  else m+='<div class="emptyc">Les blocs se posent le jour même : ton rappel du matin t\'invitera à préparer ta journée.</div>';
-  m+='<button class="btn light full" data-act="planday:'+ti+'">Revenir à aujourd\'hui</button>';
- }else{const all=S.tasks.slice().sort(byBlock),nd=all.filter(t=>!t.done).length;
-  const list=planFilter==='todo'?all.filter(t=>!t.done):planFilter==='done'?all.filter(t=>t.done):all,cur=all.find(t=>!t.done);
-  m+=chips([['all','Tout',all.length],['todo','À faire',nd],['done','Faits',all.length-nd]],planFilter,'planfilter');
-  if(!list.length)m+='<div class="emptyc">'+(planFilter==='done'?'Aucun bloc coché pour l\'instant.':planFilter==='todo'?'Tout est fait pour aujourd\'hui.':'Aucun bloc prévu aujourd\'hui.')+'</div>';
-  else{let lastP=-1;m+='<div class="tl">';list.forEach(t=>{const p=periodOf(t.block);if(p!==lastP){m+='<div class="tlp"><span></span><span class="tlr"></span><span class="tlpl">'+PERIODS[p]+'</span></div>';lastP=p}m+=tlItem(t,!!cur&&t.id===cur.id)});m+='</div>'}
-  m+=addLine('addtask','Ajouter un bloc');
+ if(past){const ses=statSum('s',sel),rd=statSum('r',sel),fm=(S.focus.log||{})[sel]||0;
+  m+='<div class="card"><span class="ck">Ce jour-là</span><div class="tiles">'+tile('clock',fmtMin(fm),'de focus')+tile('check',''+ses,ses>1?'sessions':'session')+tile('book',rd+' min','de lecture')+'</div></div>';
+  m+=sec('Blocs de la journée',null,null,all.length||null)+(all.length?frise(all):'<div class="emptyc">Aucun bloc noté ce jour-là.</div>');
+ }else{const list=isT?(planFilter==='todo'?all.filter(t=>!t.done):planFilter==='done'?all.filter(t=>t.done):all):all;
+  if(isT)m+=chips([['all','Tout',all.length],['todo','À faire',nd],['done','Faits',all.length-nd]],planFilter,'planfilter');
+  m+=list.length?frise(list):'<div class="emptyc">'+(isT?(planFilter==='done'?'Aucun bloc coché pour l\'instant.':planFilter==='todo'?'Tout est fait pour aujourd\'hui.':'Aucun bloc prévu aujourd\'hui.'):'Rien de prévu '+esc(shortDay(sel))+' pour l\'instant.')+'</div>';
+  m+=addLine('addtask:'+sel,isT?'Ajouter un bloc':'Ajouter un bloc '+(sel===addDays(tk,1)?'demain':'le '+kd(sel).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})));
  }
- h+=MAC?'<div class="pgrid"><div class="pmain">'+wk+m+'</div><aside class="pside">'+planSide()+'</aside></div>':m;
+ h+=MAC?'<div class="pgrid"><div class="pmain">'+wk+m+'</div><aside class="pside">'+planSide(sel)+'</aside></div>':wk+m+sec('Calendrier')+calHTML(sel)+sec('À venir')+upcomingHTML();
  document.getElementById('sc-jour').innerHTML=wrap(h);
 }
 
@@ -307,7 +337,7 @@ function renderClients(){const cl=S.clients,open=cl.reduce((a,c)=>a+c.checks.fil
  document.getElementById('sc-clients').innerHTML=wrap(h);
 }
 
-function renderFocus(){const w=weekMins(),ti=todayIdx(),tot=w.reduce((a,b)=>a+b,0),pk=S.parking.filter(p=>!p.done).length,next=S.tasks.filter(t=>!t.done).sort(byBlock)[0];
+function renderFocus(){const w=weekMins(),ti=todayIdx(),tot=w.reduce((a,b)=>a+b,0),pk=S.parking.filter(p=>!p.done).length,next=todayTasks().filter(t=>!t.done).sort(byBlock)[0];
  let h=pageHead('focus','Une tâche à la fois. Le minuteur continue même écran verrouillé.');
  h+='<div class="fhero dark">'+waves()+'<div class="fl2"><span class="hk">Session de focus</span><span class="ftime">'+S.profile.focusMin+':00</span><span class="hs">'+(next?'Prochain bloc : '+esc(next.title):'Choisis une tâche, et lance-toi.')+'</span></div>'+
   '<span class="hf"><button class="btn hot" data-act="startfocus'+(next?':'+next.id:'')+'">'+svg('playf',14)+'Démarrer</button><button class="btn glassb" data-act="editfocus">'+svg('clock',16)+'Durée</button></span></div>';
@@ -550,8 +580,8 @@ function renderInstall(){if(MAC){renderInstallMac();return}if(isNative){renderIn
 
 /* ========== FICHES (feuille du bas sur iPhone, fenêtre centrée sur Mac) ========== */
 function sheetData(key){
- if(key==='jour'){const dp=dayProgress();const nh=new Date().getHours();const next=S.tasks.filter(t=>!t.done).sort(byBlock)[0];
-  const bars=[8,10,12,14,16,18].map(h=>{const ts=S.tasks.filter(t=>{const th=parseInt(t.block,10);return th>=h&&th<h+2});const d=ts.filter(t=>t.done).length;return[ts.length?Math.max(14,Math.round(d/ts.length*100)):0,(h<10?'0':'')+h+'h',nh>=h&&nh<h+2?1:0]});
+ if(key==='jour'){const dp=dayProgress();const nh=new Date().getHours();const next=todayTasks().filter(t=>!t.done).sort(byBlock)[0];
+  const bars=[8,10,12,14,16,18].map(h=>{const ts=todayTasks().filter(t=>{const th=parseInt(t.block,10);return th>=h&&th<h+2});const d=ts.filter(t=>t.done).length;return[ts.length?Math.max(14,Math.round(d/ts.length*100)):0,(h<10?'0':'')+h+'h',nh>=h&&nh<h+2?1:0]});
   return{type:'stat',icon:'chart',eye:'Avancement de ta journée',big:''+dp.pct,u:'%',delta:dp.done+'/'+dp.total,sub:plural(dp.done,'bloc')+' fait'+(dp.done>1?'s':'')+' sur '+dp.total+'.'+(next?' Le prochain : '+esc(next.title)+'.':' Journée bouclée.'),bars,cap:'Tes blocs · aujourd\'hui',foot:next?'Lance-le en focus : un geste de 2 minutes suffit pour démarrer.':'Tout est fait — prends du recul ou lis 20 min.',fe:next?'focus':'check'}}
  if(key==='focus'){const w=weekMins(),ti=todayIdx();const tot=w.reduce((a,b)=>a+b,0);return{type:'stat',icon:'clock',eye:'Temps de focus · aujourd\'hui',big:''+(S.focus.todayMin||0),u:'min',delta:plural(S.focus.sessions,'session'),sub:'Lance le mode focus pour avancer sans distraction.',bars:w.map((v,i)=>[barH(v,w),'LMMJVSD'[i],i===ti?1:0]),cap:'Cette semaine · minutes',foot:tot?'Cette semaine : '+fmtMin(tot)+' de focus.':'Ta première session de la semaine t\'attend.',fe:'cal'}}
  if(key==='bilan'){const w=weekMins(),ti=todayIdx(),st=streakDays(),act=w.filter(v=>v>0).length;return{type:'stat',icon:'fire',eye:'Bilan · cette semaine',big:''+st,u:st>1?'jours de suite':'jour de suite',delta:act+'/7 actifs',sub:act+' jour'+(act>1?'s':'')+' de focus sur 7 cette semaine.',bars:w.map((v,i)=>[barH(v,w),'LMMJVSD'[i],i===ti?1:0]),cap:'Régularité · cette semaine',foot:'Ton cap : '+esc(S.profile.goal),fe:'flag'}}
@@ -573,9 +603,9 @@ function build(d){let h=xb();
   if(c.rules.length)h+='<div class="h">Règles</div><ul class="ul">'+c.rules.map(r=>'<li>'+frnb(esc(r))+'</li>').join('')+'</ul>';
   if(tt)h+='<div class="h">Tâches<span class="n">'+dn+'/'+tt+'</span></div><div class="list">'+c.checks.map((k,i)=>todoRow(k[0],k[1],'togglecheck:'+c.id+':'+i,justToggled==='c'+c.id+':'+i)).join('')+'</div>';
   h+='<button class="btn pri full" data-act="startfocus">'+svg('playf',15)+'Focus sur ce client</button>'}
- else if(d.type==='task'){const t=d.t,rel=t.done?'':relTime(t.block);const armed=delArmId===t.id&&Date.now()-delArm<4000;
-  h+=shHead('check',(t.block?'Bloc · '+t.block:'Bloc · sans horaire')+(rel?' · '+rel:''),t.title)+
-  '<div class="props">'+prop('clock','Heure',t.block?esc(t.block):'<span class="mut">Sans horaire</span>')+prop('clients','Client',t.client?clientTag(t.client):'<span class="mut">Perso</span>')+prop('check','Statut',t.done?tag('Fait','green'):tag('À faire','orange'))+'</div>'+
+ else if(d.type==='task'){const t=d.t,rel=t.done||tDate(t)!==todayKey()?'':relTime(t.block);const armed=delArmId===t.id&&Date.now()-delArm<4000;
+  h+=shHead('check','Bloc · '+shortDay(tDate(t))+(t.block?' · '+t.block:'')+(rel?' · '+rel:''),t.title)+
+  '<div class="props">'+prop('cal','Date',esc(cap1(shortDay(tDate(t)))))+prop('clock','Heure',t.block?esc(t.block):'<span class="mut">Sans horaire</span>')+prop('clients','Client',t.client?clientTag(t.client):'<span class="mut">Perso</span>')+prop('check','Statut',t.done?tag('Fait','green'):tag(t.late?'Reporté':'À faire','orange'))+'</div>'+
   (t.done?'':'<button class="btn pri full" data-act="startfocus:'+t.id+'">'+svg('playf',15)+'Lancer le focus</button>')+
   '<button class="btn light full'+(t.done?'':' tight')+'" data-act="toggletask:'+t.id+'">'+svg(t.done?'undo':'check',17)+(t.done?'Remettre à faire':'Marquer comme fait')+'</button>'+
   '<div class="btns grow"><button class="btn light" data-act="taskedit:'+t.id+'">'+svg('edit',16)+'Modifier</button><button class="btn light red" data-act="taskdel:'+t.id+'">'+svg('trash',16)+(armed?'Confirmer':'Supprimer')+'</button></div>'}
@@ -607,7 +637,7 @@ function norm(s){return(''+(s||'')).toLowerCase().normalize('NFD').replace(/[̀-
 function sRow(ic,t,s,act,col){return '<button class="row" data-act="'+act+'"><span class="ri'+(col?' k-'+col:'')+'">'+svg(ic,17)+'</span><span class="rb"><span class="rt">'+esc(t)+'</span>'+(s?'<span class="rs">'+esc(s)+'</span>':'')+'</span>'+chev()+'</button>'}
 function searchHTML(q){q=norm(q.trim());const m=s=>!q||norm(s).includes(q),G=[];
  const grp=(name,rows,lim)=>{if(rows.length)G.push('<div class="sgrp">'+name+'</div><div class="list">'+rows.slice(0,q?30:lim).join('')+'</div>')};
- grp('Blocs du jour',S.tasks.slice().sort(byBlock).filter(t=>m(t.title)||m(t.client)).map(t=>sRow(t.done?'check':'cal',t.title,(t.block||'Sans horaire')+' · '+(t.client||'Perso')+(t.done?' · fait':''),'sheet:task:'+t.id)),5);
+ grp('Blocs',S.tasks.filter(t=>(m(t.title)||m(t.client))&&(!t.done||tDate(t)===todayKey())).sort((a,b)=>dnum(tDate(a))-dnum(tDate(b))||byBlock(a,b)).map(t=>sRow(t.done?'check':'cal',t.title,cap1(shortDay(tDate(t)))+' · '+(t.block||'sans horaire')+' · '+(t.client||'Perso')+(t.done?' · fait':''),'sheet:task:'+t.id)),5);
  grp('Idées',S.ideas.filter(i=>m(i.title)||m(i.sub)).map(i=>{const k=IDEA_KIND[i.kind]||IDEA_KIND.note;return sRow(k[0],i.title,i.sub||k[1],i.kind==='read'?'readidea:'+i.id:(i.url?'openurl:'+i.id:'go:idees'),k[2])}),4);
  grp('Clients',S.clients.filter(c=>m(c.name)||m(c.kind)).map(clientRow),4);
  grp('Lecture',S.books.filter(b=>m(b.title)||m(b.author)).map(b=>sRow('book',b.title,b.author,'reader:'+b.id,'brown')),3);
@@ -786,7 +816,9 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'ideafilter':ideaFilter=arg;renderIdees();break;
   case 'homefilter':homeFilter=arg;renderHome();break;
   case 'planfilter':planFilter=arg;renderJour();break;
-  case 'planday':{const i=+arg;planDay=i===todayIdx()?null:i;planFilter='all';renderJour();hap('light');break;}
+  case 'planday':{planDate=arg&&arg!==todayKey()?arg:null;calYM=null;planFilter='all';renderJour();hap('light');break;}
+  case 'calm':{const d=kd(planDate||todayKey());let y=(calYM||[d.getFullYear(),d.getMonth()])[0],mo=(calYM||[d.getFullYear(),d.getMonth()])[1]+(+arg||0);if(mo<0){mo=11;y--}if(mo>11){mo=0;y++}calYM=[y,mo];renderJour();hap('light');break;}
+  case 'calday':{planDate=arg&&arg!==todayKey()?arg:null;calYM=null;planFilter='all';renderJour();hap('light');if(!MAC){const sc=document.getElementById('sc-jour');if(sc)sc.scrollTo({top:0,behavior:reduce?'auto':'smooth'})}break;}
   case 'togglecheck':{const[cid,idx]=arg.split(':');const c=S.clients.find(x=>x.id===cid);if(c){c.checks[+idx][1]=!c.checks[+idx][1];hap(c.checks[+idx][1]?'success':'light');save();justToggled='c'+cid+':'+idx;refreshSheet();render();justToggled=null}break;}
   case 'toggletask':toggleTask(arg);break;
   case 'taskedit':openTaskEdit(arg);break;
@@ -803,7 +835,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'planblocked':{if(!curPlan)break;const i=curPlan.cur;const s=curPlan.steps[i];if(s){const micro=[{t:s.t+' — geste 1',why:'Le plus petit début possible.',d:'2 min',min:2,tag:'Commence ici',done:false},{t:s.t+' — geste 2',why:'Continue sur ta lancée.',d:'5 min',min:5,tag:'',done:false},{t:s.t+' — finir',why:'Termine l’étape.',d:(Math.max(3,s.min-7))+' min',min:Math.max(3,s.min-7),tag:'',done:false}];curPlan.steps.splice(i,1,...micro);refreshSheet();toast('Étape re-découpée en micro-gestes');}break;}
   case 'planfocus':{const label=curPlan?('Focus · '+(curPlan.steps[curPlan.cur]||curPlan.steps[0]).t):'Focus';closeSheet();openFocus(label);break;}
   case 'togglepri':{const c=S.clients.find(x=>x.id===arg);if(c){c.priority=!c.priority;hap('light');save();render();refreshSheet();}break;}
-  case 'addtask':openAddTask();break;
+  case 'addtask':openAddTask(arg||null);break;
   case 'idea-add':openIdeaAdd();break;
   case 'addclient':openAddClient();break;
   case 'reader':if(open)closeSheet();openReader('b',arg);break;
@@ -833,13 +865,15 @@ function openPark(){const list=S.parking.length?'<div class="list" style="margin
  '<div class="addrow"><input class="field" id="parkIn" placeholder="Ex. répondre à Mme Coulibaly" autocomplete="off"><button class="btn pri" data-act="parkadd">Ajouter</button></div>'+list,'park');
  setTimeout(()=>{const f=document.getElementById('parkIn');if(f)f.focus()},MAC?60:350);
 }
-function openAddTask(){promptSheet({icon:'check',eye:'Aujourd\'hui',title:'Nouveau bloc',fields:[{id:'tT',ph:'Ex. Monter la vidéo promo'},{id:'tH',ph:'09:00',val:'',input:'type="time"',label:'Heure (optionnel)'}],seg:{label:'Client',options:['Perso'].concat(S.clients.map(c=>c.name))},ok:'Ajouter',onok:()=>{
+function openAddTask(k){const dk=k||(curScreen==='jour'&&planDate)||todayKey();
+ promptSheet({icon:'check',eye:cap1(shortDay(dk)),title:'Nouveau bloc',fields:[{id:'tT',ph:'Ex. Monter la vidéo promo'},{id:'tD',ph:'',val:isoOf(dk),input:'type="date"',label:'Date'},{id:'tH',ph:'09:00',val:'',input:'type="time"',label:'Heure (optionnel)'}],seg:{label:'Client',options:['Perso'].concat(S.clients.map(c=>c.name))},ok:'Ajouter',onok:()=>{
  const t=document.getElementById('tT').value.trim();if(!t){toast('Écris un titre');return}const b=document.getElementById('tH').value;const cl=segVal('pseg');
- S.tasks.push({id:uid(),client:cl&&cl!=='Perso'?cl:null,title:t,block:b||'',done:false});save();closeSheet();render();hap('light');toast('Bloc ajouté');}});
+ const dd=keyOfIso(document.getElementById('tD').value);
+ S.tasks.push({id:uid(),client:cl&&cl!=='Perso'?cl:null,title:t,block:b||'',done:false,date:dd});save();closeSheet();render();hap('light');toast(dd===todayKey()?'Bloc ajouté':'Bloc ajouté · '+shortDay(dd));}});
 }
 function openTaskEdit(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;
- promptSheet({icon:'edit',eye:'Modifier le bloc',title:t.title,fields:[{id:'tT',ph:'Titre',val:t.title},{id:'tH',ph:'09:00',val:t.block||'',input:'type="time"',label:'Heure (optionnel)'}],seg:{label:'Client',options:['Perso'].concat(S.clients.map(c=>c.name)),sel:t.client&&clientOf(t.client)?t.client:'Perso'},ok:'Enregistrer',onok:()=>{
-  const v=document.getElementById('tT').value.trim();if(!v){toast('Écris un titre');return}t.title=v;t.block=document.getElementById('tH').value||'';const cl=segVal('pseg');t.client=cl&&cl!=='Perso'?cl:null;
+ promptSheet({icon:'edit',eye:'Modifier le bloc',title:t.title,fields:[{id:'tT',ph:'Titre',val:t.title},{id:'tD',ph:'',val:isoOf(tDate(t)),input:'type="date"',label:'Date'},{id:'tH',ph:'09:00',val:t.block||'',input:'type="time"',label:'Heure (optionnel)'}],seg:{label:'Client',options:['Perso'].concat(S.clients.map(c=>c.name)),sel:t.client&&clientOf(t.client)?t.client:'Perso'},ok:'Enregistrer',onok:()=>{
+  const v=document.getElementById('tT').value.trim();if(!v){toast('Écris un titre');return}t.title=v;t.block=document.getElementById('tH').value||'';t.date=keyOfIso(document.getElementById('tD').value);delete t.late;const cl=segVal('pseg');t.client=cl&&cl!=='Perso'?cl:null;
   save();render();openSheet('task:'+t.id);hap('light');toast('Bloc modifié')}})}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;
  if(a==='parkadd'){const v=document.getElementById('parkIn').value.trim();if(v){S.parking.unshift({id:uid(),text:v,done:false});save();openPark();render();toast('Parké — reviens-y après');}}

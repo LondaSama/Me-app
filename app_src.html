@@ -276,6 +276,47 @@ button.card:active,.card[data-act]:active,button.tile:active,.tile[data-act]:act
 .day.on .dn{color:var(--on-acc)}
 .day.on i.has{background:var(--hot)}
 .day:active{transform:scale(.92)}
+/* ---- calendrier du mois (Planning) ---- */
+.cal{padding:16px 14px 12px;border-radius:28px}
+.calh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px 12px}
+.calt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.calt b{font-size:18px;font-weight:700;letter-spacing:-.02em}
+.calt span{font-size:13px;color:var(--mut)}
+.caln{display:flex;gap:8px}
+.caln .circ{width:38px;height:38px;background:var(--card2);box-shadow:none}
+.calw,.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.calw span{padding:2px 0 8px;text-align:center;font-size:11.5px;font-weight:700;letter-spacing:.06em;color:var(--mut2)}
+.cd{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;height:48px;padding-top:7px;margin:1px 2px;border-radius:14px;font-family:var(--round);font-size:16px;font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums;transition:transform .14s var(--ease),background-color .2s}
+.cd>span{line-height:1.25}
+.cd.past{color:var(--mut)}
+.cd.out{color:var(--mut2);opacity:.55}
+.cd.today{color:var(--hot);font-weight:750}
+.cd.today::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px var(--hot-bg)}
+.cd.on{background:var(--acc);color:var(--on-acc);box-shadow:0 10px 20px -10px rgba(28,27,25,.55)}
+.cd.on::after{display:none}
+.cd:active{transform:scale(.9)}
+.cdts{display:flex;gap:3px;height:5px}
+.cdts i{width:5px;height:5px;border-radius:50%;background:var(--k-fg,var(--ink))}
+.cdts.done i{opacity:.35}
+.cd.on .cdts i{box-shadow:0 0 0 1.5px var(--acc)}
+.cd.on .cdts i.k-ink{background:var(--on-acc)}
+/* ---- à venir ---- */
+.agd{display:flex;flex-direction:column;gap:18px}
+.agh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%;padding:0 2px 8px;text-align:left}
+.agh b{font-size:15.5px;font-weight:700;letter-spacing:-.01em}
+.agh span{font-size:13px;color:var(--mut)}
+.agi{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 14px 10px 36px;margin-top:8px;border-radius:20px;background:var(--card);box-shadow:var(--sh1);text-align:left;transition:transform .14s var(--ease)}
+.agi:first-of-type{margin-top:0}
+.agi:active{transform:scale(.985)}
+.agn{position:absolute;left:14px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;box-shadow:inset 0 0 0 2.5px var(--k-fg,var(--ink))}
+.agc{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.agt{font-size:15.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ags{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.agi>svg{flex:none;color:var(--mut2)}
+.late{margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:650;color:var(--hot-t);background:var(--hot-bg)}
+.field[type=date],.field[type=time]{-webkit-appearance:none;appearance:none;display:flex;align-items:center;text-align:left;line-height:54px}
+.field::-webkit-date-and-time-value{text-align:left}
+
 .tl{position:relative;margin-top:2px}
 .tli,.tlp{display:grid;grid-template-columns:44px 30px minmax(0,1fr);column-gap:8px}
 .tlh{padding-top:14px;font-size:13px;font-weight:650;color:var(--mut);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
@@ -684,9 +725,17 @@ body.mac .pside{position:sticky;top:8px;display:flex;flex-direction:column;gap:1
 body.mac .pside .tool{flex-direction:row;align-items:center;gap:14px}
 body.mac .pside .tool .tb{flex:1}
 body.mac .week{justify-content:flex-start;gap:10px;margin:16px 0 22px}
-.mac .pmain>.week{margin-top:0}
+.mac .pmain>.week{margin-top:0;justify-content:space-between;gap:2px}
 .mac .phead>.btn{align-self:flex-start;margin-top:7px}
 .sheet.srch .sh-x{display:none}
+.mac .phead>.btn.tday{align-self:flex-end;margin:0 0 6px}
+.mac .pside{position:static}
+.mac .pside .cal{margin-bottom:4px}
+.mac .pside .sec{margin:22px 0 10px}
+.mac .pside .sec h2{font-size:17px}
+.mac .cd{height:42px;padding-top:5px;font-size:14.5px;border-radius:12px}
+.mac .agi{min-height:54px}
+
 body.mac .day{flex:none;width:66px;max-width:none}
 body.mac .chips{margin:0 0 14px;padding:2px 0 4px}
 body.mac .igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}

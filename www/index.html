@@ -1844,40 +1844,15 @@ function uid(){return Math.random().toString(36).slice(2,9)}
 function seed(){return{
  v:1,
  profile:{name:'Theo',city:'Dakar',role:'freelance motion',focusMin:25,morning:'08:00',goal:'Être régulier, finir ce que je commence.'},
- theme:'auto', notif:false, streak:4, lastDay:todayKey(),
- clients:[
-  {id:uid(),name:'Hoballahome',kind:'Mobilier · luxe',color:'#C9A24B',priority:true,tag:'MOBILIER · LUXE',rules:['Ton haut de gamme, rien de « bas de gamme »','Nom écrit collé, en un seul mot','Captions du jour + 3 stories/jour'],checks:[['Caption produit du jour',true],['Story 1 — ambiance',true],['Story 2 — détail',false],['Story 3 — prix',false]]},
-  {id:uid(),name:'Halima Beauty',kind:'Salon · coiffure',color:'#D86A8E',priority:false,tag:'SALON · COIFFURE',rules:['Story du jour','Calendrier de la semaine'],checks:[['Story coiffure',false],['Caler le calendrier semaine',false]]},
-  {id:uid(),name:'SOCAS',kind:'Conserves',color:'#4E8DCB',priority:false,tag:'CONSERVES',rules:['Contenu vidéo promo'],checks:[['Dérusher',false],['Montage image',false],['Export',false]]},
-  {id:uid(),name:'Perfect Lady',kind:'Salon beauté',color:'#9B6DD8',priority:false,tag:'BEAUTÉ',rules:['Contenu TikTok','Booster la vidéo de présentation'],checks:[['Monter 1 TikTok',false],['Programmer le boost',false]]},
-  {id:uid(),name:'Fabrimetal',kind:'Recyclage ferraille',color:'#5BB97E',priority:false,tag:'RECYCLAGE FERRAILLE',rules:['Vidéo interviews livreurs','Angle impact écologique'],checks:[['Dérusher interviews',false],['Structure',false],['Montage + sous-titres',false]]},
-  {id:uid(),name:'Le Toit des Anges',kind:'École · Mamelles',color:'#E0975C',priority:false,tag:'ÉCOLE · MAMELLES',rules:['Caler les tournages avec Mme Coulibaly'],checks:[['Fixer la date avec Mme Coulibaly',false],['Préparer le plan de tournage',false]]}
- ],
- tasks:[
-  {id:uid(),client:'Hoballahome',title:'Captions + 3 stories',block:'08:30',done:true},
-  {id:uid(),client:'Hoballahome',title:'Story détail produit',block:'10:00',done:true},
-  {id:uid(),client:'Halima Beauty',title:'Calendrier de la semaine',block:'11:00',done:true},
-  {id:uid(),client:'SOCAS',title:'Montage vidéo promo',block:'15:00',done:false},
-  {id:uid(),client:null,title:'Lecture 20 min',block:'13:00',done:false}
- ],
+ theme:'auto', notif:false, streak:0, lastDay:todayKey(),
+ clients:[],
+ tasks:[],
  focus:{todayMin:0,sessions:0,log:{}},stats:{},
  reading:{todayMin:0,goalMin:20},
  read:{size:19,font:'serif',theme:'auto'},readPos:{},
- ideas:[
-  {id:uid(),kind:'reel',title:'Transition produit au poignet',sub:'Perfect Lady · à reproduire',url:''},
-  {id:uid(),kind:'note',title:'Hook interviews ferraille',sub:'Fabrimetal',url:''},
-  {id:uid(),kind:'plan',title:'Plan tournage rentrée',sub:'Le Toit des Anges',url:''},
-  {id:uid(),kind:'reel',title:'3 formats de story luxe',sub:'Hoballahome',url:''},
-  {id:uid(),kind:'read',title:'Tendance montage 2026',sub:'6 min',url:''}
- ],
- books:[
-  {id:uid(),title:'Atomic Habits',author:'James Clear',color:'#C94B3A',pages:320,page:112,status:'reading'},
-  {id:uid(),title:'Deep Work',author:'Cal Newport',color:'#3E6B8C',pages:300,page:36,status:'reading'},
-  {id:uid(),title:"L'Art de la guerre",author:'Sun Tzu',color:'#5B7A52',pages:180,page:180,status:'done'}
- ],
- concepts:[
-  {id:uid(),title:'Commencer petit',explanation:'Réduire la première étape jusqu’à deux minutes.',ref:'Atomic Habits · p. 108'}
- ],
+ ideas:[],
+ books:[],
+ concepts:[],
  parking:[],
  textSize:17
 }}
@@ -2634,7 +2609,7 @@ function renderBiblio(){const r=S.books.find(b=>b.status==='reading');
  if(r)h+='<div style="margin-top:14px">'+bookCard(r)+'</div>';
  h+=sec('Bibliothèque',null,null,S.books.length)+'<div class="gal">'+S.books.map(b=>{const pct=b.pages?Math.round(b.page/b.pages*100):0;const st=b.status==='done'?'Terminé':(b.status==='to_read'?'À lire':pct+' %');
   return '<button class="gcard" data-act="reader:'+b.id+'"><span class="gcov" style="--bc:'+esc(b.color)+'">'+esc(b.title)+'</span><span class="gbd"><span class="gt">'+esc(b.title)+'</span><span class="gs">'+esc(b.author)+' · '+st+'</span>'+pbar(pct)+'</span></button>'}).join('')+
-  '<button class="gcard add" data-act="importbook">'+svg('add',20)+'<span>Importer un livre</span></button></div>';
+  '</div>';
  if(S.concepts.length)h+=sec('Carnet',null,null,S.concepts.length)+'<div class="notes">'+S.concepts.slice(0,30).map(c=>'<div class="quote serif">'+esc(c.explanation)+'<div class="qr">'+esc(c.ref)+'</div></div>').join('')+'</div>';
  document.getElementById('sc-biblio').innerHTML=wrap(h);
 }
@@ -2667,7 +2642,7 @@ function rdBlocksHTML(blocks){return blocks.map(b=>{const t=typoFR(esc(b[1]));re
 function rdEndHTML(){if(RD.kind==='b'){const b=RD.book;
   return '<div class="rd-end"><div class="rde-k">'+(RD.sample?'FIN DE L\'EXTRAIT':'FIN DU CHAPITRE')+'</div><div class="rde-t">Où en es-tu dans « '+esc(b.title)+' » ?</div>'+
   '<div class="rde-pg"><button class="rp-b" data-act="rd-page:-10">−10</button><button class="rp-b" data-act="rd-page:-1">−1</button><div class="rde-n" id="rdPage">p. '+b.page+' / '+b.pages+'</div><button class="rp-b" data-act="rd-page:1">+1</button><button class="rp-b" data-act="rd-page:10">+10</button></div>'+
-  (RD.sample?'<div class="rde-note">Texte d\'exemple. L\'import de tes propres livres arrive à la prochaine étape.</div>':'')+'</div>'}
+  '</div>'}
  const it=RD.item;return '<div class="rd-end"><div class="rde-k">FIN DE L\'ARTICLE</div><div class="rde-row"><button class="rp-b acc" data-act="rd-done">'+svg('check',18)+(it.done?'Lu':'Marquer comme lu')+'</button>'+(it.url?'<button class="rp-b" data-act="rd-source">Source</button>':'')+'</div></div>'}
 function rdProgress(){const sc=document.getElementById('rdScroll');if(!sc)return 0;const max=sc.scrollHeight-sc.clientHeight;return max>0?Math.min(1,Math.max(0,sc.scrollTop/max)):1}
 function rdLeftText(p){const left=Math.max(0,Math.ceil(RD.mins*(1-p)));return Math.round(p*100)+' % · '+(left?left+' min restante'+(left>1?'s':''):'terminé')}
@@ -3094,8 +3069,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'reader':if(open)closeSheet();openReader('b',arg);break;
   case 'readidea':if(open)closeSheet();openArticle(arg);break;
   case 'openurl':{const it=S.ideas.find(x=>x.id===arg);if(it&&it.url)window.open(it.url,'_blank');break;}
-  case 'importbook':toast('Import de tes livres (EPUB) : prochaine étape.');break;
-  case 'notif':toggleNotif();break;
+    case 'notif':toggleNotif();break;
   case 'editprofile':openEditProfile();break;
   case 'editmorning':promptSheet({icon:'sun',eye:'Réglage',title:'Rappel du matin',fields:[{id:'pm',ph:'08:00',val:S.profile.morning,input:'type="time"'}],ok:'Enregistrer',onok:()=>{const v=document.getElementById('pm').value;if(v){S.profile.morning=v;save();scheduleMorning();}closeSheet();render();toast('Rappel réglé');}});break;
   case 'editfocus':promptSheet({icon:'clock',eye:'Réglage',title:'Durée du focus',fields:[{id:'pf',ph:'25',val:S.profile.focusMin,input:'type="number" min="5" max="90" inputmode="numeric"'}],ok:'Enregistrer',onok:()=>{const v=parseInt(document.getElementById('pf').value,10);if(v>=5&&v<=90){S.profile.focusMin=v;save();}closeSheet();render();toast('Durée réglée');}});break;

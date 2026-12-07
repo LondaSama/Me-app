@@ -2202,7 +2202,8 @@ function build(d){let h=xb();
   '<div class="props">'+prop('chart','Avancement',pbar(tt?dn/tt*100:0)+'<span class="mut">'+dn+'/'+tt+'</span>')+prop('flag','Priorité','<span class="swi'+(c.priority?' on':'')+'"></span>','togglepri:'+c.id)+'</div>';
   if(c.rules.length)h+='<div class="h">Règles</div><ul class="ul">'+c.rules.map(r=>'<li>'+frnb(esc(r))+'</li>').join('')+'</ul>';
   if(tt)h+='<div class="h">Tâches<span class="n">'+dn+'/'+tt+'</span></div><div class="list">'+c.checks.map((k,i)=>todoRow(k[0],k[1],'togglecheck:'+c.id+':'+i,justToggled==='c'+c.id+':'+i)).join('')+'</div>';
-  h+='<button class="btn pri full" data-act="startfocus">'+svg('playf',15)+'Focus sur ce client</button>'}
+  h+='<button class="btn pri full" data-act="startfocus">'+svg('playf',15)+'Focus sur ce client</button>'+
+  '<button class="btn light full tight" data-act="clientdel:'+c.id+'" style="color:var(--red)">'+svg('trash',16)+(delArmId===c.id&&Date.now()-delArm<4000?'Confirmer la suppression':'Supprimer ce client')+'</button>'}
  else if(d.type==='task'){const t=d.t,rel=t.done||tDate(t)!==todayKey()?'':relTime(t.block);const armed=delArmId===t.id&&Date.now()-delArm<4000,sho=t.shoot&&shootOf(t.shoot);
   h+=shHead('check','Bloc · '+shortDay(tDate(t))+(t.block?' · '+t.block:'')+(rel?' · '+rel:''),t.title)+
   '<div class="props">'+prop('cal','Date',esc(cap1(shortDay(tDate(t)))))+prop('clock','Heure',t.block?esc(t.block):'<span class="mut">Sans horaire</span>')+prop('clients','Client',t.client?clientTag(t.client):'<span class="mut">Perso</span>')+prop('check','Statut',t.done?tag('Fait','green'):tag(t.late?'Reporté':'À faire','orange'))+'</div>'+
@@ -2426,6 +2427,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'togglecheck':{const[cid,idx]=arg.split(':');const c=S.clients.find(x=>x.id===cid);if(c){c.checks[+idx][1]=!c.checks[+idx][1];hap(c.checks[+idx][1]?'success':'light');save();justToggled='c'+cid+':'+idx;refreshSheet();render();justToggled=null}break;}
   case 'toggletask':toggleTask(arg);break;
   case 'taskedit':openTaskEdit(arg);break;
+  case 'clientdel':{if(delArmId!==arg||Date.now()-delArm>4000){delArm=Date.now();delArmId=arg;refreshSheet();hap('warning');setTimeout(()=>{if(delArmId===arg&&Date.now()-delArm>=4000){delArmId=null;refreshSheet()}},4100);break}
+   delArmId=null;const c=S.clients.find(x=>x.id===arg);if(c){S.clients=S.clients.filter(x=>x!==c);S.tasks.forEach(t=>{if(t.client===c.name)t.client=null});save();closeSheet();render();hap('success');toast('Client supprimé')}break;}
   case 'taskdel':{if(delArmId!==arg||Date.now()-delArm>4000){delArm=Date.now();delArmId=arg;refreshSheet();hap('warning');setTimeout(()=>{if(delArmId===arg&&Date.now()-delArm>=4000){delArmId=null;refreshSheet()}},4100);break}
    delArmId=null;const i=S.tasks.findIndex(x=>x.id===arg);if(i>=0){S.tasks.splice(i,1);save();closeSheet();render();hap('success');toast('Bloc supprimé')}break;}
   case 'startfocus':{const key=curSheetKey;let label='Session de focus';const tk=arg&&S.tasks.find(x=>x.id===arg);if(tk)label='Focus · '+tk.title;else if(key&&key.startsWith('client:')){const c=S.clients.find(x=>x.id===key.slice(7));if(c)label='Focus · '+c.name;}closeSheet();openFocus(label);break;}

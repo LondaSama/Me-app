@@ -10,3 +10,4 @@ xcuserdata/
 # app Mac : fichiers produits par mac/build.sh
 mac/build/
 mac/web/
+node_modules

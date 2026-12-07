@@ -61,3 +61,11 @@ os.makedirs(macweb, exist_ok=True)
 macout = no_web(out)
 open(os.path.join(macweb, 'index.html'), 'w', encoding='utf-8').write(macout)
 print('mac/web/index.html written:', len(macout), 'chars')
+
+# ---- pdf.js (import de livres) : copié dans les deux bundles natifs ; le web lit vendor/ à la racine ----
+for _dst in [os.path.join(www, 'vendor'), os.path.join(macweb, 'vendor')]:
+    os.makedirs(_dst, exist_ok=True)
+    for _f in ['pdf.min.js', 'pdf.worker.min.js']:
+        shutil.copy(os.path.join(HERE, 'vendor', _f), os.path.join(_dst, _f))
+print('pdf.js copié dans www/vendor et mac/web/vendor')
+

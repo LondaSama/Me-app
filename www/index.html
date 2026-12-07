@@ -494,6 +494,11 @@ textarea.field{height:auto;min-height:112px;padding:14px 16px;line-height:1.5;re
 .gt{font-size:15px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gs{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gbd .pbar{flex:none;margin-top:10px;height:5px}
+.gwrap{position:relative}
+.gdel{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.42);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:.85;transition:opacity .18s,background .18s}
+.gdel:active{transform:scale(.9)}
+.gdel.arm{background:var(--red);opacity:1}
+@media (hover:hover){.gdel{opacity:0}.gwrap:hover .gdel{opacity:1}}
 .gcard.add{align-items:center;justify-content:center;gap:8px;min-height:236px;background:transparent;box-shadow:none;border:1.5px dashed var(--line);color:var(--mut);font-size:14px;font-weight:600}
 /* ---- barre d'onglets flottante + bouton Créer (iPhone) ---- */
 .tabs{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;gap:12px;padding:0 18px calc(env(safe-area-inset-bottom) + 6px);pointer-events:none}
@@ -2607,12 +2612,59 @@ function renderMoi(){const p=S.profile,ed=expiryDays(),me=MAC?macPeerExpiry():nu
 function renderBiblio(){const r=S.books.find(b=>b.status==='reading');
  let h=backTo('home')+pageHead('biblio',plural(S.books.length,'livre')+' · '+S.reading.todayMin+' min lues aujourd\'hui');
  if(r)h+='<div style="margin-top:14px">'+bookCard(r)+'</div>';
- h+=sec('Bibliothèque',null,null,S.books.length)+'<div class="gal">'+S.books.map(b=>{const pct=b.pages?Math.round(b.page/b.pages*100):0;const st=b.status==='done'?'Terminé':(b.status==='to_read'?'À lire':pct+' %');
-  return '<button class="gcard" data-act="reader:'+b.id+'"><span class="gcov" style="--bc:'+esc(b.color)+'">'+esc(b.title)+'</span><span class="gbd"><span class="gt">'+esc(b.title)+'</span><span class="gs">'+esc(b.author)+' · '+st+'</span>'+pbar(pct)+'</span></button>'}).join('')+
-  '</div>';
+ h+=sec('Bibliothèque',null,null,S.books.length)+'<div class="gal">'+S.books.map(b=>{const pct=b.pages?Math.round(b.page/b.pages*100):0;const st=b.status==='done'?'Terminé':(b.status==='to_read'?'À lire':pct+' %');const armed=delArmId===b.id&&Date.now()-delArm<4000;
+  return '<div class="gwrap"><button class="gcard" data-act="reader:'+b.id+'"><span class="gcov" style="--bc:'+esc(b.color)+'">'+esc(b.title)+'</span><span class="gbd"><span class="gt">'+esc(b.title)+'</span><span class="gs">'+esc(b.author)+' · '+st+'</span>'+pbar(pct)+'</span></button>'+'<button class="gdel'+(armed?' arm':'')+'" data-act="bookdel:'+b.id+'" aria-label="Supprimer le livre">'+svg(armed?'check':'trash',15)+'</button></div>'}).join('')+
+  '<button class="gcard add" data-act="bookimport">'+svg('add',20)+'<span>Importer un PDF</span></button></div>';
  if(S.concepts.length)h+=sec('Carnet',null,null,S.concepts.length)+'<div class="notes">'+S.concepts.slice(0,30).map(c=>'<div class="quote serif">'+esc(c.explanation)+'<div class="qr">'+esc(c.ref)+'</div></div>').join('')+'</div>';
  document.getElementById('sc-biblio').innerHTML=wrap(h);
 }
+
+/* ========== IMPORT DE LIVRES PDF ========== */
+// pdf.js chargé à la demande (fichiers dans vendor/) ; le worker tourne via un blob pour marcher hors ligne (web, iPhone, Mac)
+let PDFW=null,bookBusy=false;
+function loadScript(src){return new Promise((res,rej)=>{const el=document.createElement('script');el.src=src;el.onload=()=>res();el.onerror=()=>rej(new Error('chargement'));document.head.appendChild(el)})}
+async function ensurePdf(){
+ if(!window.pdfjsLib)await loadScript('vendor/pdf.min.js');
+ if(!window.pdfjsLib)throw new Error('pdf.js introuvable');
+ if(!PDFW){const r=await fetch('vendor/pdf.worker.min.js');const t=await r.text();PDFW=URL.createObjectURL(new Blob([t],{type:'text/javascript'}))}
+ pdfjsLib.GlobalWorkerOptions.workerSrc=PDFW;
+}
+// lignes extraites -> paragraphes : on recolle les retours à la ligne « doux » (fin de ligne sans ponctuation, suite en minuscule)
+function joinParagraphs(text){const lines=text.split('\n').map(l=>l.replace(/\s+/g,' ').trim());const paras=[];let cur='';
+ for(const ln of lines){if(!ln){if(cur){paras.push(cur);cur=''}continue}
+  if(!cur){cur=ln;continue}
+  const soft=!/[.!?…»:)"]$/.test(cur)&&/^[a-zà-ÿ(«"']/.test(ln);
+  if(soft)cur+=' '+ln;else{paras.push(cur);cur=ln}}
+ if(cur)paras.push(cur);return paras}
+function bookImport(){if(bookBusy){toast('Import déjà en cours…');return}
+ const inp=document.createElement('input');inp.type='file';inp.accept='application/pdf,.pdf';inp.style.display='none';
+ document.body.appendChild(inp);
+ inp.addEventListener('change',()=>{const f=inp.files&&inp.files[0];inp.remove();if(f)pdfToBook(f)});
+ inp.click()}
+async function pdfToBook(file){bookBusy=true;
+ try{toast('Lecture du PDF…');await ensurePdf();
+  const buf=new Uint8Array(await file.arrayBuffer());
+  const pdf=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise;
+  const n=pdf.numPages;let lines='';
+  for(let i=1;i<=n;i++){const page=await pdf.getPage(i);const tc=await page.getTextContent();let lb='';
+   for(const it of tc.items){lb+=it.str;if(it.hasEOL){lines+=lb.trim()+'\n';lb=''}else lb+=' '}
+   if(lb.trim())lines+=lb.trim()+'\n';lines+='\n';
+   if(i%10===0||i===n)toast('Lecture du PDF… '+i+'/'+n);
+   if(i%5===0)await new Promise(r=>setTimeout(r,0));}
+  const paras=joinParagraphs(lines);
+  if(!paras.length){toast('Aucun texte trouvé (PDF sans doute scanné)');bookBusy=false;return}
+  let title=(file.name||'Livre').replace(/\.pdf$/i,'').replace(/[_]+/g,' ').trim()||'Livre',author='';
+  try{const md=await pdf.getMetadata();if(md&&md.info){if(md.info.Title&&md.info.Title.trim())title=md.info.Title.trim();if(md.info.Author&&md.info.Author.trim())author=md.info.Author.trim()}}catch(e){}
+  const colors=['#C94B3A','#3E6B8C','#5B7A52','#8C5A3E','#6D5B8C','#B06A2E'];
+  const chars=paras.reduce((a,x)=>a+x.length,0);
+  const b={id:uid(),title,author,color:colors[S.books.length%colors.length],pages:n,page:0,status:'reading',body:paras.map(x=>['p',x])};
+  S.books.unshift(b);save();render();hap('success');
+  toast(chars>600000?'Livre importé (volumineux : la synchro peut être lente)':'Livre importé');
+  openReader('b',b.id);
+ }catch(e){toast('Import impossible : '+((e&&e.message)||'PDF illisible'))}
+ bookBusy=false}
+function bookDel(id){if(delArmId!==id||Date.now()-delArm>4000){delArm=Date.now();delArmId=id;render();hap('warning');setTimeout(()=>{if(delArmId===id&&Date.now()-delArm>=4000){delArmId=null;render()}},4100);return}
+ delArmId=null;const b=S.books.find(x=>x.id===id);if(b){S.books=S.books.filter(x=>x!==b);delete S.readPos['b:'+id];save();render();hap('success');toast('Livre supprimé')}}
 
 /* ========== LECTEUR IMMERSIF (livres + articles) ========== */
 // Texte d'exemple rédigé pour Me, affiché tant que l'import de livres n'est pas branché
@@ -3070,6 +3122,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'idea-add':openIdeaAdd();break;
   case 'addclient':openAddClient();break;
   case 'reader':if(open)closeSheet();openReader('b',arg);break;
+  case 'bookimport':bookImport();break;
+  case 'bookdel':bookDel(arg);break;
   case 'readidea':if(open)closeSheet();openArticle(arg);break;
   case 'openurl':{const it=S.ideas.find(x=>x.id===arg);if(it&&it.url)window.open(it.url,'_blank');break;}
     case 'notif':toggleNotif();break;

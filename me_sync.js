@@ -360,7 +360,7 @@ async function macBoot(){
 // appelé par l'app Mac (menus, barre des menus, réveil, minuterie)
 window.meNative={
  go(s){if(document.body.classList.contains('lockon'))return;if(RD)closeReader();closeSheet();go(s)},
- act(a){if(document.body.classList.contains('lockon'))return;if(RD)closeReader();const b=document.createElement('button');b.dataset.act=a;b.style.display='none';document.body.appendChild(b);b.click();b.remove()},
+ act(a){if(document.body.classList.contains('lockon'))return;if(RD)closeReader();if(MG)closeMag(true);const b=document.createElement('button');b.dataset.act=a;b.style.display='none';document.body.appendChild(b);b.click();b.remove()},
  sync(){toast('Synchronisation…');syncNow('menu').then(()=>toast(syShort()==='à l\'instant'?'Synchronisé ✓':'Synchro : '+syShort()))},
  resume(){onResume()},
  async tick(){MACSRV=(await mac('server'))||MACSRV;MACINFO=(await mac('info'))||MACINFO;if((rollDay()||isEve()!==eveState)&&!RD&&!open)render();syncNow('tick');syStatusChanged()},

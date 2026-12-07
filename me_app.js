@@ -187,7 +187,7 @@ function clientTag(name){const c=clientOf(name);return tag(name,c?ncol(c.color):
 function clientDot(name){const c=clientOf(name);return '<i class="cdot k-'+(c?ncol(c.color):'gray')+'"></i>'}
 let eveState=null;function isEve(){const h=new Date().getHours();return h>=18||h<5}
 function hello(){const h=new Date().getHours();return h>=18||h<5?'Bonsoir':h>=12?'Bon après-midi':'Bonjour'}
-const PAGE={home:['home','Accueil'],jour:['cal','Planning'],clients:['clients','Clients'],focus:['focus','Focus'],idees:['idees','Idées'],shoots:['clap','Tournages'],shoot:['clap','Tournage'],biblio:['book','Lecture'],moi:['moi','Moi'],install:['download','App iPhone'],sync:['sync','Synchro']};
+const PAGE={home:['home','Accueil'],jour:['cal','Planning'],clients:['clients','Clients'],focus:['focus','Focus'],idees:['idees','Idées'],shoots:['clap','Tournages'],shoot:['clap','Tournage'],news:['news','News'],biblio:['book','Lecture'],moi:['moi','Moi'],install:['download','App iPhone'],sync:['sync','Synchro']};
 function pageHead(key,desc,right,title){return '<div class="phead"><div class="phb"><h1 class="ptitle">'+esc(title||PAGE[key][1])+'</h1>'+(desc?'<p class="pdesc">'+desc+'</p>':'')+'</div>'+(right||'')+'</div>'}
 // iPhone : bouton retour rond (sur Mac, la barre latérale suffit)
 function backTo(to,right){return MAC?'':'<div class="navrow"><button class="circ" data-act="back:'+to+'" aria-label="Retour">'+svg('back',20)+'</button>'+(right||'')+'</div>'}
@@ -228,24 +228,24 @@ let justToggled=null;
 function taskCard(t){return '<div class="tcard'+(t.done?' done':'')+'"><button class="tc-b" data-act="sheet:task:'+t.id+'"><span class="tc-t">'+esc(t.title)+'</span><span class="tc-s">'+(t.client?clientDot(t.client)+esc(t.client):'Perso')+(t.block?'<span class="sep">·</span>'+esc(t.block):'')+'</span></button>'+
  '<button class="chk'+(t.done?' on':'')+(justToggled===t.id?' pop':'')+'" data-act="toggletask:'+t.id+'" aria-label="'+(t.done?'Remettre à faire':'Marquer comme fait')+'">'+svg('check',15)+'</button></div>'}
 function clientCard(c,dark){const d=c.checks.filter(x=>x[1]).length,t=c.checks.length;
- return '<button class="ccard'+(dark?' dark':'')+'" data-act="sheet:client:'+c.id+'">'+(dark?waves():'')+'<span class="cct">'+cIcon(c,'lg')+(c.priority?'<span class="pri">Priorité</span>':'')+'</span><span class="ccn">'+esc(c.name)+'</span><span class="cck">'+esc(c.kind||'Client')+'</span><span class="ccp">'+pbar(t?d/t*100:0)+'<span>'+d+'/'+t+'</span></span><span class="cca">'+svg('caret',16)+'</span></button>'}
+ return '<button class="ccard'+(dark?' dark':'')+'" data-act="sheet:client:'+c.id+'">'+(dark?waves():'')+'<span class="cct">'+cIcon(c,'lg')+(c.priority?'<span class="prio">Priorité</span>':'')+'</span><span class="ccn">'+esc(c.name)+'</span><span class="cck">'+esc(c.kind||'Client')+'</span><span class="ccp">'+pbar(t?d/t*100:0)+'<span>'+d+'/'+t+'</span></span><span class="cca">'+svg('caret',16)+'</span></button>'}
 function clientRow(c){const o=c.checks.filter(x=>!x[1]).length;return '<button class="row" data-act="sheet:client:'+c.id+'"><span class="ri ri-c">'+cIcon(c)+'</span><span class="rb"><span class="rt">'+esc(c.name)+'</span><span class="rs">'+esc(c.kind||'Client')+'</span></span><span class="rv">'+(o?plural(o,'tâche'):'À jour')+'</span>'+chev()+'</button>'}
 function bookCard(b){const pct=b.pages?Math.round(b.page/b.pages*100):0;
  return '<button class="bk" data-act="reader:'+b.id+'"><span class="bkc" style="--bc:'+esc(b.color)+'">'+esc(b.title)+'</span><span class="bkb"><span class="ck">Reprendre la lecture</span><span class="bkt">'+esc(b.title)+'</span><span class="bks">'+esc(b.author)+' · page '+b.page+' sur '+b.pages+'</span><span class="bkp">'+pbar(pct)+'<span>'+pct+' %</span></span></span></button>'}
 
 /* ========== ÉCRANS ========== */
-function render(){renderHome();renderJour();renderClients();renderFocus();renderIdees();renderShoots();if(!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.shoot))renderShoot();renderMoi();renderBiblio();renderInstall();renderSync();renderTabs();}
+function render(){renderHome();renderJour();renderClients();renderFocus();renderIdees();renderShoots();if(!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.shoot))renderShoot();renderNews();renderMoi();renderBiblio();renderInstall();renderSync();renderTabs();}
 
 function renderTabs(){const el=document.getElementById('tabs');
  if(MAC){const p=S.profile,dp=dayProgress();// app Mac : barre latérale (profil, recherche, créer, espaces, synchro)
   el.innerHTML='<button class="sws" data-act="go:moi" data-tab="moi" title="Moi"><span class="av">'+esc(initial(p.name))+'</span><span class="tl"><b>'+esc(p.name)+'</b><small>'+esc(p.role||'Mon espace')+'</small></span></button>'+
    '<button class="sbs" data-act="search" title="Rechercher (⌘K)">'+svg('search',16)+'<span>Rechercher</span><kbd>⌘K</kbd></button>'+
    '<button class="sbn" data-act="addmenu" title="Créer">'+svg('add',16)+'Nouveau</button>'+
-   '<div class="ssec">Espace</div>'+['home','jour','focus','shoots','idees','clients','biblio'].map(k=>'<button class="tab" data-act="go:'+k+'" data-tab="'+k+'" title="'+esc(PAGE[k][1])+'"><span class="ib">'+svg(PAGE[k][0],18)+'</span><span class="tl">'+esc(PAGE[k][1])+'</span>'+
+   '<div class="ssec">Espace</div>'+['home','jour','focus','shoots','idees','news','clients','biblio'].map(k=>'<button class="tab" data-act="go:'+k+'" data-tab="'+k+'" title="'+esc(PAGE[k][1])+'"><span class="ib">'+svg(PAGE[k][0],18)+'</span><span class="tl">'+esc(PAGE[k][1])+'</span>'+
     (k==='jour'&&dp.total?'<span class="cnt">'+dp.done+'/'+dp.total+'</span>':k==='idees'?'<span class="cnt">'+S.ideas.length+'</span>':k==='shoots'&&upShoots().length?'<span class="cnt">'+upShoots().length+'</span>':'')+'</button>').join('')+
    '<div class="sgap"></div><button class="tab" data-act="go:sync" data-tab="sync" title="Synchro"><span class="ib">'+svg('sync',18)+'</span><span class="tl">Synchro</span><span class="cnt">'+esc(syShort())+'</span></button>';
   syncTabs();return}
- const tabs=[['home','home','Accueil'],['jour','cal','Planning'],['focus','focus','Focus'],['studio','clap','Studio']];
+ const tabs=[['home','home','Accueil'],['jour','cal','Planning'],['focus','focus','Focus'],['studio','clap','Studio'],['news','news','News']];
  el.innerHTML='<div class="tbar">'+tabs.map(t=>'<button class="tab" data-act="tab:'+t[0]+'" data-tab="'+t[0]+'" aria-label="'+t[2]+'">'+svg(t[1],24)+'</button>').join('')+'</div>'+
   '<button class="fab" data-act="addmenu" aria-label="Créer">'+svg('add',26)+'</button>';
  syncTabs();}
@@ -345,7 +345,7 @@ function renderClients(){const cl=S.clients,open=cl.reduce((a,c)=>a+c.checks.fil
  const nb='<button class="btn pri sm" data-act="addclient">'+svg('add',15)+'Nouveau</button>';
  let h=backTo('home',nb)+pageHead('clients',plural(cl.length,'client')+' · '+plural(open,'tâche')+' à faire',MAC?nb:'');
  h+='<div class="cgrid">'+cl.map(c=>{const d=c.checks.filter(x=>x[1]).length,t=c.checks.length,nx=c.checks.find(x=>!x[1]);
-  return '<button class="clc" data-act="sheet:client:'+c.id+'"><span class="clh">'+cIcon(c,'lg')+'<span class="clb"><span class="cln">'+esc(c.name)+'</span><span class="clk">'+esc(c.kind||'Client')+'</span></span>'+(c.priority?'<span class="pri">Priorité</span>':'')+'</span>'+
+  return '<button class="clc" data-act="sheet:client:'+c.id+'"><span class="clh">'+cIcon(c,'lg')+'<span class="clb"><span class="cln">'+esc(c.name)+'</span><span class="clk">'+esc(c.kind||'Client')+'</span></span>'+(c.priority?'<span class="prio">Priorité</span>':'')+'</span>'+
    '<span class="clp">'+pbar(t?d/t*100:0)+'<span>'+d+'/'+t+'</span></span>'+(nx?'<span class="cnx">'+svg('caret',14)+esc(nx[0])+'</span>':'<span class="cnx ok">'+svg('check',14)+'À jour</span>')+'</button>'}).join('')+
   '</div>'+addLine('addclient','Nouveau client');
  document.getElementById('sc-clients').innerHTML=wrap(h);
@@ -540,6 +540,313 @@ function prAct(cmd,arg){if(cmd==='prompter'){openPrompter(arg);return true}if(!P
 document.addEventListener('keydown',e=>{if(!PR)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closePrompter()}
  else if(e.key===' '){e.preventDefault();prPlay()}else if(e.key==='ArrowUp'||e.key==='ArrowRight'){e.preventDefault();prAct('prspeed','1')}else if(e.key==='ArrowDown'||e.key==='ArrowLeft'){e.preventDefault();prAct('prspeed','-1')}},true);
 
+
+/* ========== NEWS : tes sites, mis en page comme un magazine ========== */
+// Les sources (adresses) sont rangées dans le profil et se synchronisent ; les articles restent en cache sur l'appareil.
+// Tout le contenu venu des sites est reconstruit en texte échappé (aucun HTML externe n'est injecté tel quel).
+function feeds(){const p=S.profile;if(!Array.isArray(p.feeds))p.feeds=[];return p.feeds}
+function feedOf(id){return feeds().find(f=>f&&f.id===id)}
+function fhost(f){try{return new URL(f.site||f.url).hostname.replace(/^www\./,'')}catch(e){return ''}}
+function fname(f){return f?(f.title||fhost(f)||'Source'):'Source'}
+function fcol(f){const c=['orange','blue','green','purple','pink','red','brown','yellow'];let h=7;const s=f?f.id:'';for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return c[Math.abs(h)%c.length]}
+function frsp(t){return t?t.replace(/ ([?!:;»%])/g,'\u00a0$1').replace(/« /g,'«\u00a0'):t}
+function nid(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return 'n'+(h>>>0).toString(36)}
+let NS=null,NART=null,newsSrc='all',newsBusy=0,newsSig='',newsAdding=false,MG=null;
+const NCONTENT=new Map();
+function nsLoad(){if(NS)return NS;try{NS=JSON.parse(localStorage.getItem('me-news')||'null')}catch(e){NS=null}
+ if(!NS||!Array.isArray(NS.items))NS={items:[],at:{},err:{}};NS.at=NS.at||{};NS.err=NS.err||{};return NS}
+function nsSave(){try{localStorage.setItem('me-news',JSON.stringify({items:NS.items.slice(0,240),at:NS.at,err:NS.err}))}catch(e){}}
+function artLoad(){if(!NART){try{NART=JSON.parse(localStorage.getItem('me-news-art')||'{}')||{}}catch(e){NART={}}}return NART}
+function artSave(id,a){artLoad();NART[id]={blocks:a.blocks,img:a.img||'',au:a.au||'',mins:a.mins||1,at:Date.now()};
+ const keep=n=>Object.keys(NART).sort((x,y)=>NART[y].at-NART[x].at).slice(n).forEach(k=>delete NART[k]);keep(24);
+ try{localStorage.setItem('me-news-art',JSON.stringify(NART))}catch(e){keep(6);try{localStorage.setItem('me-news-art',JSON.stringify(NART))}catch(_){}}}
+function openExt(u){if(!u)return;if(MAC)mac('open',{url:u});else window.open(u,'_blank')}
+async function nGet(url,accept){const r=await netReq({url,headers:{'Accept':accept||'application/rss+xml,application/atom+xml,application/feed+json,application/xml;q=0.9,text/xml;q=0.9,text/html;q=0.8,*/*;q=0.5','Accept-Language':'fr-FR,fr;q=0.9,en;q=0.7','User-Agent':navigator.userAgent},timeout:15000});
+ if(!r||!r.status||r.status>=400)throw new Error(r&&r.status?'Le site répond '+r.status:'Site injoignable');return r.data||''}
+async function pool(arr,n,fn){let i=0;const run=async()=>{while(i<arr.length){const x=arr[i++];try{await fn(x)}catch(e){}}};await Promise.all(Array.from({length:Math.min(n,arr.length)},run))}
+
+/* ---- lecture des flux : RSS 2.0, Atom, RDF, JSON Feed ---- */
+function absUrl(u,base){if(!u)return '';try{const x=new URL(String(u).trim().replace(/&amp;/g,'&'),base||undefined);return /^https?:$/.test(x.protocol)?x.href:''}catch(e){return ''}}
+function nTxt(el){return el?(el.textContent||'').replace(/\s+/g,' ').trim():''}
+function nKid(el,names){if(!el)return null;for(const c of el.children)if(names.includes(c.nodeName.toLowerCase()))return c;return null}
+function nKids(el,names){return el?[...el.children].filter(c=>names.includes(c.nodeName.toLowerCase())):[]}
+function stripHtml(h){if(!h)return '';if(!/[<&]/.test(h))return h.replace(/\s+/g,' ').trim();
+ try{const d=new DOMParser().parseFromString('<!doctype html><body>'+h,'text/html');d.querySelectorAll('script,style').forEach(e=>e.remove());return(d.body.textContent||'').replace(/\s+/g,' ').trim()}catch(e){return h.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim()}}
+function cleanEx(t){return t.replace(/\s*(The post|L[’']article|Cet article)\s.+?\s(appeared first on|est apparu en premier sur)\s.+$/i,'').replace(/\s*(\[…\]|\[\.\.\.\]|\[&hellip;\]|Lire la suite|Read more|Continue reading)\s*\S{0,40}$/i,'').trim()}
+function isFeedText(t){const s=(t||'').replace(/^\uFEFF/,'').trimStart();if(s[0]==='{')return /jsonfeed\.org\/version/i.test(s.slice(0,600));
+ return /<(rss|feed|rdf:RDF)[\s>]/i.test(s.slice(0,6000))&&!/<html[\s>]/i.test(s.slice(0,1500))}
+function firstImg(html,base){if(!html)return '';const re=/<img\b[^>]*>/gi;let m;
+ while((m=re.exec(html))){const tag=m[0],g=a=>{const r=new RegExp('\\s'+a+'\\s*=\\s*["\']([^"\']+)["\']','i').exec(tag);return r?r[1]:''};
+  const w=+g('width')||0,h=+g('height')||0;if((w&&w<120)||(h&&h<80))continue;const s=g('data-src')||g('data-lazy-src')||g('src');
+  if(!s||/^data:|pixel|feedburner|doubleclick|gravatar|\/emoji\/|wp-includes\/images/i.test(s))continue;const u=absUrl(s,base);if(u)return u}return ''}
+function mediaImg(e,base){let best='',bw=-1;
+ for(const x of e.getElementsByTagName('*')){const n=x.nodeName.toLowerCase();if(n!=='media:content'&&n!=='media:thumbnail'&&n!=='itunes:image')continue;
+  const u=x.getAttribute('url')||x.getAttribute('href')||'';if(!u)continue;
+  if(n==='media:content'){const t=x.getAttribute('type')||'',md=x.getAttribute('medium')||'';if(!(md==='image'||/^image/i.test(t)||(!t&&!md&&/\.(jpe?g|png|webp|gif|avif)(\?|$)/i.test(u))))continue}
+  const w=(+x.getAttribute('width')||0)+(n==='media:content'?1:0);if(w>bw){bw=w;best=u}}
+ return best?absUrl(best,base):''}
+function mdesc(e){for(const x of e.getElementsByTagName('*'))if(x.nodeName.toLowerCase()==='media:description')return x.textContent||'';return ''}
+function nItem(o){let ex=cleanEx(stripHtml(o.ex||''));if(ex.length>320)ex=ex.slice(0,320).replace(/\s+\S*$/,'')+'…';
+ let d=Date.parse(o.date||'');if(isNaN(d)||d>Date.now()+864e5)d=0;const title=stripHtml(o.title||'')||ex.slice(0,90);
+ const au=stripHtml(o.au||'').replace(/^\S+@\S+\s*/,'').replace(/^\((.*)\)$/,'$1').trim();
+ return{title:title.slice(0,240),link:o.link||'',date:d,img:o.img||'',ex,au:au.slice(0,60),content:o.content||'',guid:String(o.guid||o.link||title)}}
+function parseFeed(text,url){text=(text||'').replace(/^\uFEFF/,'').trim();
+ if(text[0]==='{'){let j;try{j=JSON.parse(text)}catch(e){return null}if(!j||!Array.isArray(j.items))return null;
+  return{title:j.title||'',site:absUrl(j.home_page_url||'',url),items:j.items.map(it=>{const link=absUrl(it.url||it.external_url||'',url),html=it.content_html||'';
+   return nItem({title:it.title,link,date:it.date_published||it.date_modified,img:absUrl(it.image||it.banner_image||'',link||url)||firstImg(html,link||url),ex:it.summary||it.content_text||html,au:(it.authors&&it.authors[0]&&it.authors[0].name)||(it.author&&it.author.name)||'',content:html,guid:it.id})})}}
+ const tryX=t=>{try{const d=new DOMParser().parseFromString(t,'application/xml');return d.getElementsByTagName('parsererror').length?null:d}catch(e){return null}};
+ const doc=tryX(text)||tryX(text.replace(/&(?!(?:[a-zA-Z][a-zA-Z0-9]*|#\d+|#x[0-9a-fA-F]+);)/g,'&amp;'));if(!doc)return null;
+ const root=doc.documentElement,rn=root.nodeName.toLowerCase();
+ if(rn==='feed'){const alt=el=>{const ls=nKids(el,['link']);const a=ls.find(x=>(x.getAttribute('rel')||'alternate')==='alternate'&&!/xml|json/i.test(x.getAttribute('type')||''))||ls.find(x=>!x.getAttribute('rel'));return a?a.getAttribute('href')||'':''};
+  return{title:nTxt(nKid(root,['title'])),site:absUrl(alt(root),url),items:nKids(root,['entry']).map(e=>{const link=absUrl(alt(e),url),c=nKid(e,['content']),s=nKid(e,['summary']);
+   const html=c?(c.getAttribute('type')==='xhtml'?c.innerHTML:c.textContent):'',sum=s?(s.getAttribute('type')==='xhtml'?s.innerHTML:s.textContent):'';
+   const encl=nKids(e,['link']).find(x=>x.getAttribute('rel')==='enclosure'&&/^image/i.test(x.getAttribute('type')||''));
+   return nItem({title:(nKid(e,['title'])||{}).textContent||'',link,date:nTxt(nKid(e,['published']))||nTxt(nKid(e,['updated'])),img:mediaImg(e,link||url)||(encl?absUrl(encl.getAttribute('href'),link||url):'')||firstImg(html||sum,link||url),
+    ex:sum||html||mdesc(e),au:nTxt(nKid(nKid(e,['author']),['name'])),content:html,guid:nTxt(nKid(e,['id']))})})}}
+ const chan=nKid(root,['channel']),items=rn==='rss'?nKids(chan,['item']):nKids(root,['item']);if(!chan&&!items.length)return null;
+ return{title:nTxt(nKid(chan,['title'])),site:absUrl(nTxt(nKid(chan,['link'])),url),items:items.map(e=>{const g=nTxt(nKid(e,['guid'])),link=absUrl(nTxt(nKid(e,['link']))||(/^https?:\/\//.test(g)?g:''),url);
+  const html=(nKid(e,['content:encoded'])||{}).textContent||'',desc=(nKid(e,['description'])||{}).textContent||'';
+  const encl=nKids(e,['enclosure']).find(x=>/^image/i.test(x.getAttribute('type')||'')||/\.(jpe?g|png|webp|gif|avif)(\?|$)/i.test(x.getAttribute('url')||''));
+  return nItem({title:(nKid(e,['title'])||{}).textContent||'',link,date:nTxt(nKid(e,['pubdate','dc:date','a10:updated'])),img:mediaImg(e,link||url)||(encl?absUrl(encl.getAttribute('url'),link||url):'')||firstImg(html||desc,link||url),
+   ex:desc||html||mdesc(e),au:nTxt(nKid(e,['dc:creator','author'])),content:html||(desc.length>1500?desc:''),guid:g||link})})}}
+// pas de flux : on lit les titres d'articles de la page elle-même
+function pickSrc(im,base){let s=im.getAttribute('data-src')||im.getAttribute('data-lazy-src')||im.getAttribute('data-original')||'';
+ if(!s){const ss=im.getAttribute('srcset')||im.getAttribute('data-srcset')||'';if(ss){const c=ss.split(',').map(x=>x.trim().split(/\s+/)).filter(x=>x[0]).map(x=>[x[0],parseInt(x[1])||0]).sort((a,b)=>a[1]-b[1]);const g=c.find(x=>x[1]>=900)||c[c.length-1];s=g?g[0]:''}}
+ if(!s)s=im.getAttribute('src')||'';if(!s||/^data:/i.test(s))return '';const w=+im.getAttribute('width')||0,h=+im.getAttribute('height')||0;if((w&&w<120)||(h&&h<80))return '';return absUrl(s,base)}
+function scrapeDoc(doc,base){let host='';try{host=new URL(base).hostname.replace(/^www\./,'')}catch(e){return null}
+ const meta=n=>{const x=doc.querySelector('meta[property="'+n+'"],meta[name="'+n+'"]');return x?(x.getAttribute('content')||'').trim():''};
+ const title=meta('og:site_name')||(doc.title||'').split(/\s[|–—-]\s/)[0].trim()||host;
+ doc.querySelectorAll('script,style,noscript,nav,footer,form').forEach(e=>e.remove());const seen=new Set(),items=[];
+ for(const a of doc.querySelectorAll('a[href]')){const h=absUrl(a.getAttribute('href'),base);if(!h)continue;let u;try{u=new URL(h)}catch(e){continue}
+  if(u.hostname.replace(/^www\./,'')!==host||u.pathname.length<8||/\/(tag|tags|category|categorie|author|auteur|page|search|recherche|login|compte|account)\//i.test(u.pathname))continue;
+  const key=u.origin+u.pathname;if(seen.has(key))continue;const hd=a.querySelector('h1,h2,h3,h4')||a.closest('h1,h2,h3,h4');
+  const t=(hd?hd.textContent:a.textContent).replace(/\s+/g,' ').trim();if(t.length<28||t.length>220||(!hd&&!a.closest('article')))continue;seen.add(key);
+  const box=a.closest('article,li')||a.parentElement,im=box&&box.querySelector('img');
+  const p=box?[...box.querySelectorAll('p')].map(x=>x.textContent.replace(/\s+/g,' ').trim()).find(x=>x.length>60&&x!==t)||'':'';
+  items.push(nItem({title:t,link:u.href,date:0,img:im?pickSrc(im,base):'',ex:p,guid:key}));if(items.length>=24)break}
+ return{title,site:base,items}}
+// un lien de site → son flux (balise <link rel=alternate>, adresses habituelles, sinon la page elle-même)
+async function discoverFeed(input){let u=(input||'').trim();if(!u)throw new Error('Colle l\'adresse d\'un site');if(!/^https?:\/\//i.test(u))u='https://'+u.replace(/^\/+/,'');
+ let base;try{base=new URL(u)}catch(e){throw new Error('Adresse invalide')}if(!/\./.test(base.hostname))throw new Error('Adresse invalide');
+ let t='';try{t=await nGet(base.href)}catch(e){throw new Error(isNative||MAC?'Site injoignable\u00a0: vérifie l\'adresse':'Le navigateur bloque ce site\u00a0: ajoute-le depuis l\'app iPhone ou Mac')}
+ const ok=(txt,url)=>{if(!isFeedText(txt))return null;const p=parseFeed(txt,url);return p&&p.items.length?{url,kind:'feed',p}:null};
+ let r=ok(t,base.href);if(r)return r;let doc=null;try{doc=new DOMParser().parseFromString(t,'text/html')}catch(e){}
+ const cands=[];if(doc)doc.querySelectorAll('link[rel~="alternate"][href]').forEach(l=>{const ty=(l.getAttribute('type')||'').toLowerCase(),ti=(l.getAttribute('title')||'').toLowerCase();
+  if(/rss|atom|feed\+json/.test(ty)&&!/comment/.test(ti)){const h=absUrl(l.getAttribute('href'),base.href);if(h&&!cands.includes(h))cands.push(h)}});
+ for(const c of cands.slice(0,3)){try{r=ok(await nGet(c),c);if(r)return r}catch(e){}}
+ const o=base.origin,pth=base.pathname.replace(/\/+$/,''),guess=[];
+ [pth?o+pth+'/feed':'',pth?o+pth+'/rss':'',o+'/feed',o+'/rss',o+'/feed.xml',o+'/rss.xml',o+'/atom.xml',o+'/index.xml',o+'/?feed=rss2',o+'/feeds/posts/default',o+'/blog/feed',o+'/index.rss'].forEach(h=>{if(h&&!cands.includes(h)&&!guess.includes(h))guess.push(h)});
+ const res=await Promise.all(guess.map(g=>nGet(g).then(x=>ok(x,g)).catch(()=>null)));r=res.find(Boolean);if(r)return r;
+ if(doc){const p=scrapeDoc(doc,base.href);if(p&&p.items.length>=3)return{url:base.href,kind:'page',p}}
+ throw new Error('Aucun flux trouvé sur ce site')}
+
+/* ---- mise à jour ---- */
+function ingest(f,p){nsLoad();const by=new Map(NS.items.map(x=>[x.id,x])),now=Date.now();
+ (p.items||[]).slice(0,40).forEach((it,i)=>{const id=nid(f.id+'|'+it.guid),o=by.get(id);if(it.content)NCONTENT.set(id,it.content);
+  by.set(id,{id,src:f.id,title:frsp(it.title),link:it.link,date:it.date||(o&&o.date)||now-i*60000,img:it.img||(o&&o.img)||'',ex:frsp(it.ex),au:it.au,noimg:o&&o.noimg?1:undefined})});
+ NS.at[f.id]=now;NS.err[f.id]='';const ids=new Set(feeds().map(x=>x.id));
+ NS.items=[...by.values()].filter(x=>ids.has(x.src)).sort((a,b)=>b.date-a.date).slice(0,240)}
+async function refreshNews(force){const fs=feeds();if(newsBusy||!fs.length)return;nsLoad();const now=Date.now();
+ const due=fs.filter(f=>force||!NS.at[f.id]||now-NS.at[f.id]>20*60000);if(!due.length)return;newsBusy=due.length;newsSig='';renderNews();
+ await pool(due,4,async f=>{try{const t=await nGet(f.url);let p=null;
+   if(f.kind==='page'){let d=null;try{d=new DOMParser().parseFromString(t,'text/html')}catch(e){}p=d&&scrapeDoc(d,f.url)}else p=parseFeed(t,f.url);
+   if(!p)throw new Error('Flux illisible');if(!f.title&&p.title){f.title=stripHtml(p.title).slice(0,60);save()}ingest(f,p)}
+  catch(e){NS.err[f.id]=(e&&e.message)||'Erreur';NS.at[f.id]=Date.now()-15*60000}finally{newsBusy=Math.max(0,newsBusy-1)}});
+ nsSave();newsBusy=0;newsSig='';renderNews();enrichImages()}
+// articles sans image : on va chercher l'image de partage de la page (et on garde l'article pour une lecture immédiate)
+async function enrichImages(){if(!(isNative||MAC))return;nsLoad();const todo=NS.items.slice(0,24).filter(x=>!x.img&&!x.noimg&&x.link&&!isVid(x.link)).slice(0,6);if(!todo.length)return;
+ await pool(todo,3,async x=>{try{const a=await fetchArticle(x);if(a&&a.img)x.img=a.img;else x.noimg=1}catch(e){x.noimg=1}});nsSave();newsSig='';renderNews()}
+
+/* ---- l'article complet ---- */
+function imgKey(u){return(u||'').replace(/^https?:/,'').split('?')[0].replace(/-\d+x\d+(?=\.\w+$)/,'')}
+function walkBlocks(root,base,hero){const out=[],seen=new Set(),hk=imgKey(hero);let ni=0;
+ root.querySelectorAll('h2,h3,h4,p,li,blockquote,pre,img').forEach(el=>{const tag=el.tagName;
+  if(tag==='IMG'){if(ni>=14)return;const s=pickSrc(el,base);if(!s)return;const k=imgKey(s);if((hk&&k===hk)||seen.has(k))return;seen.add(k);
+   const fig=el.closest('figure'),fc=fig&&fig.querySelector('figcaption'),cap=fc?fc.textContent.replace(/\s+/g,' ').trim().slice(0,260):'';if(cap)seen.add(cap);out.push(['img',s,frsp(cap)]);ni++;return}
+  if(el.closest('figcaption'))return;if(tag!=='BLOCKQUOTE'&&el.parentElement&&el.parentElement.closest('blockquote'))return;
+  if(tag==='LI'&&el.querySelector('p'))return;if(tag==='P'&&el.closest('li'))return;
+  const t=el.textContent.replace(/\s+/g,' ').trim();if(!t||seen.has(t))return;seen.add(t);
+  if(tag==='P'||tag==='PRE'){if(t.length<25&&!/[.!?…:»"”)]$/.test(t))return;out.push(['p',frsp(t)])}
+  else if(tag==='LI'){if(t.length>2)out.push(['li',frsp(t)])}else if(tag==='BLOCKQUOTE')out.push(['q',frsp(t)]);else if(t.length<160)out.push(['h2',frsp(t)])});
+ while(out.length&&out[out.length-1][0]==='h2')out.pop();return out.slice(0,240)}
+function htmlBlocks(html,base,hero){let d;try{d=new DOMParser().parseFromString('<!doctype html><body>'+html,'text/html')}catch(e){return []}d.querySelectorAll('script,style,iframe,form,button,svg').forEach(e=>e.remove());return walkBlocks(d.body,base,hero)}
+function newsExtract(html,url){let doc;try{doc=new DOMParser().parseFromString(html,'text/html')}catch(e){return null}
+ const meta=n=>{const m=doc.querySelector('meta[property="'+n+'"],meta[name="'+n+'"]');return m?(m.getAttribute('content')||'').trim():''};
+ const img=absUrl(meta('og:image')||meta('og:image:url')||meta('twitter:image')||meta('twitter:image:src'),url);let au=meta('author')||meta('article:author')||'';if(/^https?:/.test(au))au='';
+ doc.querySelectorAll('script,style,noscript,template,iframe,svg,form,nav,header,footer,aside,button,input,select,textarea,video,audio,[role=navigation],[role=banner],[role=contentinfo],[role=complementary],[aria-hidden=true],[hidden]').forEach(e=>e.remove());
+ const score=new Map();doc.querySelectorAll('p').forEach(p=>{const t=p.textContent.replace(/\s+/g,' ').trim();if(t.length<60)return;let ln=0;p.querySelectorAll('a').forEach(a=>ln+=a.textContent.length);if(ln/t.length>.5)return;
+  const s=Math.min(t.length,600)+t.split(',').length*10,par=p.parentElement;if(par)score.set(par,(score.get(par)||0)+s);const gp=par&&par.parentElement;if(gp)score.set(gp,(score.get(gp)||0)+s/2)});
+ let best=null,bs=0;score.forEach((s,el)=>{if(s>bs){bs=s;best=el}});return{img,au:stripHtml(au).slice(0,60),blocks:best?walkBlocks(best,url,img):[]}}
+function textLen(b){return(b||[]).reduce((a,x)=>a+(x[0]==='img'?0:x[1].length),0)}
+function readMins(b){const w=(b||[]).reduce((a,x)=>a+(x[0]==='img'?0:x[1].split(/\s+/).length),0);return Math.max(1,Math.round(w/230))}
+function isVid(u){return /^https?:\/\/(www\.|m\.)?(youtube\.com|youtu\.be|vimeo\.com)\//i.test(u||'')}
+async function fetchArticle(x){const html=await nGet(x.link,'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5');const ex=newsExtract(html,x.link);if(!ex)return null;
+ const a={blocks:ex.blocks,img:x.img||ex.img,au:x.au||ex.au,mins:readMins(ex.blocks)};if(textLen(a.blocks)>400)artSave(x.id,a);return a}
+function ago(t){if(!t)return '';const m=Math.round((Date.now()-t)/60000);if(m<1)return 'à l\'instant';if(m<60)return 'il y a '+m+' min';const h=Math.round(m/60);if(h<24)return 'il y a '+h+' h';if(h<48)return 'hier';
+ return new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}).replace('.','')}
+function dlong(t){const d=new Date(t),s=d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:d.getFullYear()!==new Date().getFullYear()?'numeric':undefined});return Date.now()-t<20*36e5?cap1(ago(t)):s}
+
+/* ---- le magazine : couverture, pages et blocs ---- */
+function nkick(x,dk){const f=feedOf(x.src);return '<span class="nk'+(dk?' dk':'')+'"><i class="nsq k-'+fcol(f)+'">'+esc(initial(fname(f)))+'</i><b>'+esc(fname(f))+'</b>'+(x.date?'<span>'+esc(ago(x.date))+'</span>':'')+'</span>'}
+function nimg(x,cls,lazy){return x.img?'<span class="ni '+cls+'"><img src="'+esc(x.img)+'" alt=""'+(lazy?' loading="lazy"':'')+' decoding="async" referrerpolicy="no-referrer" draggable="false" onerror="this.parentNode.classList.add(\'off\')"></span>':''}
+const NB={
+ cover:x=>'<button class="nb ncov'+(x.img?'':' dark')+'" data-act="newsopen:'+x.id+'">'+(x.img?'<img class="ncimg" src="'+esc(x.img)+'" alt="" decoding="async" referrerpolicy="no-referrer" draggable="false" onerror="this.remove()"><span class="ncg"></span>':waves())+
+  '<span class="ncl">À la une</span><span class="ncb">'+nkick(x,true)+'<span class="nt nt-xl">'+esc(x.title)+'</span>'+(x.ex?'<span class="nx">'+esc(x.ex)+'</span>':'')+'</span></button>',
+ feat:x=>'<button class="nb nfeat'+(x.img?'':' noimg')+'" data-act="newsopen:'+x.id+'">'+nimg(x,'nfi')+'<span class="nbb">'+nkick(x)+'<span class="nt '+(x.img?'nt-l':'nt-xl')+'">'+esc(x.title)+'</span>'+(x.ex?'<span class="nx">'+esc(x.ex)+'</span>':'')+'</span></button>',
+ text:x=>'<button class="nb ntext" data-act="newsopen:'+x.id+'">'+nkick(x)+'<span class="nt nt-m">'+esc(x.title)+'</span>'+(x.ex?'<span class="nx">'+esc(x.ex)+'</span>':'')+'</button>',
+ half:x=>'<button class="nb nhalf'+(x.img?'':' noimg')+'" data-act="newsopen:'+x.id+'">'+nimg(x,'nhi')+'<span class="nhb">'+nkick(x)+'<span class="nt nt-s">'+esc(x.title)+'</span>'+(!x.img&&x.ex?'<span class="nx">'+esc(x.ex)+'</span>':'')+'</span></button>',
+ row:x=>'<button class="nb nrow" data-act="newsopen:'+x.id+'"><span class="nrb">'+nkick(x)+'<span class="nt nt-s">'+esc(x.title)+'</span></span>'+nimg(x,'nri')+'</button>'};
+// pages : une couverture, puis des pages à 2, 3 ou 4 articles (les images vont dans les grands emplacements)
+function buildPages(items){const L=items.slice(0,48),pages=[];
+ const take=img=>{if(!L.length)return null;if(img){const k=L.slice(0,4).findIndex(x=>x.img);if(k>0)return L.splice(k,1)[0]}return L.shift()};
+ const c=take(true);if(c)pages.push({t:'cover',a:[c]});let n=0;
+ while(L.length){const t='ABC'[n++%3];const a=t==='A'?[take(true),take(false)]:t==='B'?[take(true),take(true),take(true)]:[take(false),take(false),take(false),take(false)];pages.push({t,a:a.filter(Boolean)})}
+ if(pages.length)pages.push({t:'end',a:[]});return pages}
+function pageHTML(p){const a=p.a;
+ if(p.t==='cover')return '<div class="np">'+NB.cover(a[0])+'</div>';
+ if(p.t==='A')return '<div class="np np-a">'+NB.feat(a[0])+(a[1]?NB.text(a[1]):'')+'</div>';
+ if(p.t==='B')return '<div class="np np-b">'+NB.feat(a[0])+(a.length>1?'<div class="np2">'+a.slice(1).map(NB.half).join('')+'</div>':'')+'</div>';
+ if(p.t==='C')return '<div class="np np-c"><div class="nsec">'+svg('news',15)+'En bref</div>'+a.map(NB.row).join('')+'</div>';
+ return '<div class="np np-end"><div class="nend"><span class="nei">'+svg('check',22)+'</span><b>Tu es à jour</b><span>'+plural(NF.items.length,'article')+' · '+plural(feeds().length,'source')+'</span><button class="btn light sm" data-act="newsrefresh">'+svg('sync',15)+'Actualiser</button></div></div>'}
+
+/* ---- feuilleter (iPhone) : la page se plie en son milieu et suit le doigt ---- */
+const NF={i:0,pages:[],items:[],src:'all',drag:null,anim:0,fin:null,L:null,justMoved:false};
+function nfPage(i){const p=NF.pages[i];return p?pageHTML(p):'<div class="np"></div>'}
+function nfMount(){const st=document.getElementById('nstage');if(!st)return;NF.L=null;st.innerHTML='<div class="npage">'+nfPage(NF.i)+'</div>';
+ const n=document.getElementById('npn');if(n)n.textContent=(NF.i+1)+' / '+NF.pages.length;if(!st._nf){st._nf=1;nfBind(st)}}
+function nfLayers(st,dir){const cur=nfPage(NF.i),nx=nfPage(NF.i+dir),F=dir>0;
+ st.innerHTML='<div class="nf-base nf-top">'+(F?cur:nx)+'<i class="nf-sh"></i></div><div class="nf-base nf-bot">'+(F?nx:cur)+'<i class="nf-sh"></i></div>'+
+  '<div class="nf-leaf"><div class="nf-face '+(F?'bot':'top')+'">'+cur+'<i class="nf-sh"></i></div><div class="nf-face nf-back '+(F?'top':'bot')+'">'+nx+'<i class="nf-sh"></i></div></div>';
+ NF.L={leaf:st.querySelector('.nf-leaf'),ff:st.querySelector('.nf-leaf>.nf-face:not(.nf-back)'),bf:st.querySelector('.nf-back'),fs:st.querySelector('.nf-face:not(.nf-back)>.nf-sh'),bs:st.querySelector('.nf-back>.nf-sh'),un:st.querySelector((F?'.nf-bot':'.nf-top')+'>.nf-sh'),ov:st.querySelector((F?'.nf-top':'.nf-bot')+'>.nf-sh')}}
+function nfAngle(dir,th){const L=NF.L;if(!L)return;L.leaf.style.transform='rotateX('+(dir>0?th:-th).toFixed(2)+'deg)';L.ff.style.visibility=th<90?'':'hidden';L.bf.style.visibility=th<90?'hidden':'';
+ L.fs.style.opacity=(th<90?th/90*.26:0).toFixed(3);L.bs.style.opacity=(th>90?(180-th)/90*.26:0).toFixed(3);L.un.style.opacity=((1-th/180)*.3).toFixed(3);L.ov.style.opacity=(th>90?(th-90)/90*.12:0).toFixed(3)}
+function nfSettle(dir,from,to,done){cancelAnimationFrame(NF.anim);const dur=reduce?0:Math.max(160,Math.min(420,Math.abs(to-from)/180*460)),t0=performance.now();NF.fin=done;
+ const step=t=>{const p=dur?Math.min(1,(t-t0)/dur):1,k=1-Math.pow(1-p,3);nfAngle(dir,from+(to-from)*k);if(p<1)NF.anim=requestAnimationFrame(step);else{NF.anim=0;const f=NF.fin;NF.fin=null;if(f)f()}};
+ NF.anim=requestAnimationFrame(step)}
+function nfFinishNow(){if(!NF.anim&&!NF.fin)return;cancelAnimationFrame(NF.anim);NF.anim=0;const f=NF.fin;NF.fin=null;if(f)f()}
+function rubber(x,m){return m*(1-1/(x/m*.6+1))}
+function nfBind(st){
+ st.addEventListener('pointerdown',e=>{if((e.button||0)>0||NF.drag)return;if(NF.anim)nfFinishNow();NF.drag={x0:e.clientX,y0:e.clientY,id:e.pointerId,dir:0,th:0,h:Math.max(200,st.clientHeight),hist:[[e.timeStamp,e.clientY]]}});
+ st.addEventListener('pointermove',e=>{const d=NF.drag;if(!d||e.pointerId!==d.id)return;
+  if(!d.dir){const dy=e.clientY-d.y0,dx=e.clientX-d.x0;if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)){NF.drag=null;return}if(Math.abs(dy)<9)return;
+   d.dir=dy<0?1:-1;d.edge=!NF.pages[NF.i+d.dir];d.y0=e.clientY;try{st.setPointerCapture(d.id)}catch(_){}nfLayers(st,d.dir)}
+  const raw=Math.max(0,(e.clientY-d.y0)*(d.dir>0?-1:1)/d.h*180);d.th=d.edge?rubber(raw,34):Math.min(180,raw);nfAngle(d.dir,d.th);
+  d.hist.push([e.timeStamp,e.clientY]);if(d.hist.length>5)d.hist.shift()});
+ const end=e=>{const d=NF.drag;if(!d||e.pointerId!==d.id)return;NF.drag=null;if(!d.dir)return;NF.justMoved=true;setTimeout(()=>{NF.justMoved=false},80);
+  const h=d.hist,a=h[0],b=h[h.length-1],v=b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0]):0,vf=d.dir>0?-v:v;
+  const flip=!d.edge&&e.type!=='pointercancel'&&(d.th>90?vf>-.25:(vf>.3&&d.th>10));
+  if(d.edge&&d.dir<0&&NF.i===0&&d.th>20)refreshNews(true);
+  nfSettle(d.dir,d.th,flip?180:0,()=>{if(flip){NF.i+=d.dir;hap('light')}nfMount()})};
+ st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);
+ st.addEventListener('click',e=>{if(NF.justMoved){e.stopPropagation();e.preventDefault()}},true)}
+function nfGo(dir){const st=document.getElementById('nstage');if(!st||NF.drag||!NF.pages.length)return;if(NF.anim||NF.fin)nfFinishNow();if(!NF.pages[NF.i+dir])return;
+ nfLayers(st,dir);nfSettle(dir,0,180,()=>{NF.i+=dir;nfMount()})}
+
+/* ---- la page News ---- */
+function newsItems(){nsLoad();const ids=new Set(feeds().map(f=>f.id));return NS.items.filter(x=>ids.has(x.src)&&(newsSrc==='all'||x.src===newsSrc))}
+function newsDesc(){const t=Math.max(0,...feeds().map(f=>(NS&&NS.at[f.id])||0));return cap1(dateLine())+(newsBusy?' · mise à jour…':t?' · à jour '+ago(t).replace(/^il y a/,'depuis'):'')}
+function newsEmpty(){return '<div class="nempty dark">'+waves()+'<span class="nei2">'+svg('news',24)+'</span><b>Ton kiosque, tes sites</b><span>Colle l\'adresse d\'un site, d\'un blog ou d\'une chaîne YouTube\u00a0: Me trouve son flux et le met en page comme un magazine.</span>'+
+ '<div class="iadd"><input class="field" id="nsU0" type="url" inputmode="url" placeholder="Ex. lemonde.fr" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" data-nadd="nsU0"><button class="btn light" data-act="newsadd:nsU0" aria-label="Ajouter">'+svg('add',18)+'</button></div></div>'}
+function newsWait(){return '<div class="nwait"><i></i><i></i><i></i><span>'+(newsBusy?'Lecture de tes sources…':'Rien pour l\'instant. Touche Actualiser.')+'</span></div>'}
+function macNewsGrid(items){const L=items.slice(0,60);let k=L.findIndex((x,i)=>x.img&&i<4);if(k<0)k=0;const h=L.splice(k,1)[0];
+ return '<button class="nmhero'+(h.img?'':' noimg')+'" data-act="newsopen:'+h.id+'">'+(h.img?'<span class="ni nmhi"><img src="'+esc(h.img)+'" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'off\')"></span>':'')+
+  '<span class="nmhb"><span class="ncl2">À la une</span>'+nkick(h)+'<span class="nt nt-xl">'+esc(h.title)+'</span>'+(h.ex?'<span class="nx">'+esc(h.ex)+'</span>':'')+'<span class="nmread">Lire l\'article'+svg('caret',14)+'</span></span></button>'+
+  (L.length?'<div class="nmgrid">'+L.map((x,i)=>{const w=x.img&&i%7===3;return '<button class="nmc'+(w?' wide':'')+(x.img?'':' noimg')+'" data-act="newsopen:'+x.id+'">'+nimg(x,'nmi',1)+'<span class="nmb">'+nkick(x)+'<span class="nt '+(w?'nt-l':'nt-m')+'">'+esc(x.title)+'</span>'+(x.ex?'<span class="nx">'+esc(x.ex)+'</span>':'')+'</span></button>'}).join('')+'</div>':'')}
+function renderNews(){const el=document.getElementById('sc-news');if(!el)return;nsLoad();const fs=feeds();if(newsSrc!=='all'&&!feedOf(newsSrc))newsSrc='all';
+ const items=newsItems(),errs=fs.filter(f=>NS.err[f.id]).length;
+ const sig=[MAC?1:0,newsSrc,todayKey(),fs.map(f=>f.id+':'+f.title+':'+f.kind).join(','),items.length,items.slice(0,60).map(x=>x.id+(x.img?1:0)).join(''),newsBusy?1:0,errs].join('|');
+ if(sig===newsSig&&el.firstChild){const d=document.getElementById('nst');if(d)d.textContent=newsDesc();return}
+ if(NF.drag||NF.anim)return;newsSig=sig;
+ const ch=fs.length>1?chips([['all','À la une']].concat(fs.map(f=>[f.id,fname(f)])),newsSrc,'newsfilter'):'';
+ const web=!isNative&&!MAC&&errs?'<div class="callout k k-orange nweb"><span class="ce">'+svg('bell',18)+'</span><div class="cb"><div class="ct">Le navigateur bloque certains sites</div><div class="cs">Ouvre Me sur ton iPhone ou ton Mac\u00a0: l\'app lit tous les flux.</div></div></div>':'';
+ if(MAC){el.classList.remove('nscroll');
+  const mb='<div class="nmbtn"><button class="btn light'+(newsBusy?' busy':'')+'" data-act="newsrefresh">'+svg('sync',15)+'Actualiser</button><button class="btn pri" data-act="newssrc">'+svg('rss',15)+'Sources</button></div>';
+  el.innerHTML=wrap(pageHead('news','<span id="nst">'+esc(newsDesc())+'</span>',mb)+ch+web+(!fs.length?newsEmpty():items.length?macNewsGrid(items):newsWait()));return}
+ el.classList.add('nscroll');
+ el.innerHTML='<div class="nhead"><span class="kick" id="nst">'+esc(newsDesc())+'</span><div class="nhd"><h1 class="ptitle">News</h1>'+(items.length?'<span class="npn" id="npn"></span>':'')+
+  '<button class="circ'+(newsBusy?' busy':'')+'" data-act="newsrefresh" aria-label="Actualiser">'+svg('sync',19)+'</button><button class="circ" data-act="newssrc" aria-label="Mes sources">'+svg('rss',19)+'</button></div>'+ch+web+'</div>'+
+  '<div class="nstage" id="nstage">'+(!fs.length?newsEmpty():items.length?'':newsWait())+'</div>';
+ if(fs.length&&items.length){NF.items=items;NF.pages=buildPages(items);if(NF.src!==newsSrc){NF.i=0;NF.src=newsSrc}NF.i=Math.max(0,Math.min(NF.i,NF.pages.length-1));nfMount()}}
+
+/* ---- sources ---- */
+function openSources(){nsLoad();const fs=feeds(),y=open&&curSheetKey==='newssrc'?sheet.scrollTop:0;
+ showSheet(xb()+shHead('rss','News','Mes sources','Colle l\'adresse d\'un site, d\'un blog ou d\'une chaîne YouTube\u00a0: Me trouve son flux RSS, ou lit sa page d\'accueil s\'il n\'en a pas.')+
+  '<div class="iadd nadd"><input class="field" id="nsU" type="url" inputmode="url" placeholder="Ex. lemonde.fr" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" data-nadd="nsU"><button class="btn pri" data-act="newsadd:nsU" aria-label="Ajouter">'+svg('add',17)+'</button></div>'+
+  (fs.length?'<div class="sgrp">'+plural(fs.length,'source')+'</div><div class="list">'+fs.map(f=>{const n=NS.items.filter(x=>x.src===f.id).length,er=NS.err[f.id];
+    return '<button class="row" data-act="newsfeed:'+f.id+'"><span class="ri k-'+fcol(f)+'"><b class="nsi">'+esc(initial(fname(f)))+'</b></span><span class="rb"><span class="rt">'+esc(fname(f))+'</span><span class="rs">'+esc(fhost(f))+' · '+(er?'injoignable':n?plural(n,'article'):'en attente')+(f.kind==='page'?' · sans flux':'')+'</span></span>'+chev()+'</button>'}).join('')+'</div>'
+   :'<div class="emptyc" style="margin-top:16px">Aucune source pour l\'instant. Commence par ton média ou ton blog préféré.</div>'),'newssrc','tall');
+ sheet.scrollTop=y;if(!fs.length)setTimeout(()=>{const f=document.getElementById('nsU');if(f)try{f.focus({preventScroll:true})}catch(e){}},MAC?60:350)}
+function openFeedMore(id){const f=feedOf(id);if(!f)return;nsLoad();const n=NS.items.filter(x=>x.src===id).length,er=NS.err[id],armed=delArmId==='f'+id&&Date.now()-delArm<4000;
+ showSheet(xb()+shHead('rss','Source',fname(f),esc(fhost(f))+' · '+(er?'injoignable ('+esc(er)+')':plural(n,'article'))+(f.kind==='page'?'<br>Pas de flux RSS\u00a0: Me lit les titres de sa page d\'accueil.':''))+
+  '<div class="list">'+sRow('news','Lire seulement cette source','Le magazine n\'affiche qu\'elle','newsonly:'+id)+sRow('globe','Ouvrir le site',fhost(f),'newsweb:'+id)+sRow('edit','Renommer',f.title||fhost(f),'newsren:'+id)+'</div>'+
+  '<button class="btn light red full" data-act="newsdel:'+id+'">'+svg('trash',16)+(armed?'Toucher encore pour retirer':'Retirer la source')+'</button>','newsfeed')}
+async function addSource(iid){const inp=document.getElementById(iid),v=inp?inp.value.trim():'';if(!v){if(inp)inp.focus();return}if(newsAdding)return;newsAdding=true;
+ const b0=document.querySelector('[data-act="newsadd:'+iid+'"]');if(b0){b0.classList.add('busy');b0.innerHTML=svg('sync',17)}if(inp)inp.blur();toast('Recherche du flux…');
+ try{const r=await discoverFeed(v);if(feeds().some(f=>f.url===r.url)){toast('Cette source est déjà dans ta liste');return}
+  const f={id:uid(),url:r.url,site:r.p.site||r.url,title:stripHtml(r.p.title||'').slice(0,60),kind:r.kind==='page'?'page':'feed',added:Date.now()};
+  feeds().push(f);save();ingest(f,r.p);nsSave();newsSrc='all';NF.i=0;newsSig='';renderNews();if(open&&curSheetKey==='newssrc')openSources();hap('success');
+  toast((r.kind==='page'?'Pas de flux RSS\u00a0: Me lira la page · ':'Source ajoutée · ')+plural(r.p.items.length,'article'));enrichImages()}
+ catch(e){hap('error');toast(e&&e.message?e.message:'Impossible d\'ajouter ce site')}
+ finally{newsAdding=false;const b=document.querySelector('[data-act="newsadd:'+iid+'"]');if(b){b.classList.remove('busy');b.innerHTML=svg('add',17)}}}
+
+/* ---- l'article, façon magazine ---- */
+function heroHTML(x){return x.img?'<img class="mghi" src="'+esc(x.img)+'" alt="" decoding="async" referrerpolicy="no-referrer" draggable="false" onerror="this.parentNode.classList.add(\'noimg\');this.remove()">':'<span class="mghb dark">'+waves()+'</span>'}
+function playBtn(x){return isVid(x.link)?'<button class="mgplay" data-act="magweb" aria-label="Regarder la vidéo">'+svg('playf',26)+'</button>':''}
+function blocksHTML(b){return b.map(x=>x[0]==='img'?'<figure><img src="'+esc(x[1])+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()">'+(x[2]?'<figcaption>'+esc(x[2])+'</figcaption>':'')+'</figure>'
+ :x[0]==='h2'?'<h2>'+esc(x[1])+'</h2>':x[0]==='q'?'<blockquote>'+esc(x[1])+'</blockquote>':x[0]==='li'?'<p class="li">'+esc(x[1])+'</p>':'<p>'+esc(x[1])+'</p>').join('')}
+function magNext(x){const L=newsItems(),i=L.findIndex(y=>y.id===x.id),n=i>=0?L[i+1]:null;if(!n)return '';
+ return '<div class="mgnl">À suivre</div><button class="mgnext" data-act="newsopen:'+n.id+'">'+nimg(n,'mgni',1)+'<span class="mgnb">'+nkick(n)+'<span class="nt nt-s">'+esc(n.title)+'</span></span>'+chev()+'</button>'}
+function magHTML(x){const f=feedOf(x.src),v=isVid(x.link);
+ return '<div class="mgbar"><button class="circ" data-act="magclose" aria-label="Fermer">'+svg(MAC?'close':'back',19)+'</button><span class="mgbt">'+esc(fname(f))+'</span><span class="mgsp"></span><button class="circ" data-act="magsave" aria-label="Garder dans Idées">'+svg('bookmark',18)+'</button><button class="circ" data-act="magweb" aria-label="Ouvrir sur le site">'+svg('ext',18)+'</button></div>'+
+ '<div class="mgs"><header class="mgh'+(x.img?'':' noimg')+'">'+heroHTML(x)+playBtn(x)+'</header><article class="mga">'+
+ '<div class="mgk"><b>'+esc(fname(f))+'</b>'+(x.date?'<span>'+esc(dlong(x.date))+'</span>':'')+'</div><h1 class="mgt">'+esc(x.title)+'</h1>'+(x.ex?'<p class="mgd">'+esc(x.ex)+'</p>':'')+
+ '<div class="mgby"><span class="mgau">'+(x.au?'Par '+esc(x.au):'')+'</span><span class="mgmin"></span></div><div class="mgb"><div class="mgload"><i></i><i></i><i></i><i></i><i></i></div></div>'+
+ '<div class="mgend"><i></i>'+svg('news',16)+'<i></i></div><div class="btns grow mgbtns"><button class="btn pri" data-act="magweb">'+svg(v?'playf':'ext',15)+(v?'Regarder':'Lire sur le site')+'</button><button class="btn light" data-act="magsave">'+svg('bookmark',15)+'Garder</button></div>'+magNext(x)+'</article></div>'}
+function magStatus(){if(!isNative||!MG)return;const onImg=!MG.el.classList.contains('solid');if(onImg)nat('StatusBar','setStyle',{style:'DARK'});else statusBarFor(false)}
+function magScroll(e){if(!MG)return;const y=e.currentTarget.scrollTop,im=MG.el.querySelector('.mghi'),hd=MG.el.querySelector('.mgh');
+ if(im&&!reduce)im.style.transform=y>0?'translate3d(0,'+(y*.4).toFixed(1)+'px,0)':'scale('+(1-y/420).toFixed(3)+')';
+ const sol=y>(hd?hd.offsetHeight:200)-90;if(sol!==MG.el.classList.contains('solid')){MG.el.classList.toggle('solid',sol);magStatus()}}
+function openNews(id){nsLoad();const x=NS.items.find(i=>i.id===id);if(!x)return;if(open)closeSheet();closeMag(true);
+ const el=document.createElement('div');el.className='mag';el.setAttribute('role','dialog');el.setAttribute('aria-label',x.title);
+ MG={el,id,x,a:null};el.innerHTML=magHTML(x);document.body.appendChild(el);document.body.classList.add('magon');
+ el.querySelector('.mgs').addEventListener('scroll',magScroll,{passive:true});
+ if(!MAC){let sx=null,sy=0;el.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX<24?t.clientX:null;sy=t.clientY},{passive:true});
+  el.addEventListener('touchmove',e=>{if(sx==null)return;const t=e.touches[0];if(t.clientX-sx>70&&Math.abs(t.clientY-sy)<50){sx=null;hap('light');closeMag()}else if(Math.abs(t.clientY-sy)>30)sx=null},{passive:true})}
+ magStatus();hap('light');loadMag(x)}
+async function loadMag(x){const id=x.id;let a=artLoad()[id]||null;
+ if(!a){const c=NCONTENT.get(id);if(c){const b=htmlBlocks(c,x.link||'',x.img);if(textLen(b)>600)a={blocks:b,img:x.img,au:x.au,mins:readMins(b)}}}
+ if(!a&&x.link&&!isVid(x.link)){try{a=await fetchArticle(x)}catch(e){a=null}}
+ if(!MG||MG.id!==id)return;MG.a=a&&a.blocks&&textLen(a.blocks)>200?a:null;magFill()}
+function magFill(){if(!MG)return;const x=MG.x,a=MG.a,el=MG.el,b=el.querySelector('.mgb');if(!b)return;
+ if(!a){b.innerHTML='<p class="mgno">'+(isVid(x.link)?'Cette vidéo se regarde sur sa plateforme.':(isNative||MAC)?'Ce site ne laisse pas lire l\'article ici\u00a0: la suite est sur le site.':'Dans un navigateur, la plupart des sites bloquent la lecture intégrée. Ouvre l\'article sur le site, ou utilise l\'app iPhone ou Mac.')+'</p>';return}
+ b.innerHTML=blocksHTML(a.blocks);const d=el.querySelector('.mgd'),f0=a.blocks.find(z=>z[0]==='p');if(d&&f0&&norm(f0[1]).replace(/\s+/g,' ').slice(0,60)===norm(x.ex).replace(/\s+/g,' ').slice(0,60))d.remove();
+ const k=el.querySelector('.mgmin');if(k)k.textContent=a.mins+' min de lecture';const by=el.querySelector('.mgau');if(by&&!by.textContent&&a.au)by.textContent='Par '+a.au;
+ if(!x.img&&a.img){x.img=a.img;nsSave();newsSig='';const h=el.querySelector('.mgh');if(h){h.classList.remove('noimg');h.innerHTML=heroHTML(x)+playBtn(x)}magStatus()}}
+function closeMag(now){if(!MG)return;const el=MG.el;MG=null;document.body.classList.remove('magon');if(isNative&&!RD)statusBarFor(false);if(now||reduce){el.remove();return}el.classList.add('out');setTimeout(()=>el.remove(),200)}
+function magSave(){if(!MG)return;const x=MG.x,a=MG.a,f=feedOf(x.src);if(x.link&&S.ideas.some(i=>i.url===x.link)){toast('Déjà dans tes idées · À lire');return}
+ const it={id:uid(),kind:'read',title:x.title,url:x.link,sub:fname(f)+' · '+((a&&a.mins)||1)+' min'};const body=a?a.blocks.filter(z=>z[0]!=='img').map(z=>[z[0],z[1]]):null;
+ if(body&&body.length>2){it.body=body;it.mins=a.mins;it.site=fname(f)}S.ideas.unshift(it);save();render();hap('success');toast('Gardé dans Idées · À lire')}
+function newsAct(cmd,arg){switch(cmd){
+ case 'newsopen':openNews(arg);return true;
+ case 'newsfilter':newsSrc=arg||'all';NF.i=0;newsSig='';renderNews();hap('light');return true;
+ case 'newsrefresh':if(!feeds().length){openSources();return true}refreshNews(true);hap('light');return true;
+ case 'newssrc':openSources();return true;
+ case 'newsadd':addSource(arg||'nsU');return true;
+ case 'newsfeed':openFeedMore(arg);return true;
+ case 'newsonly':if(open)closeSheet();newsSrc=arg;NF.i=0;newsSig='';renderNews();go('news');return true;
+ case 'newsweb':{const f=feedOf(arg);if(f)openExt(f.site||f.url);return true}
+ case 'newsren':{const f=feedOf(arg);if(!f)return true;promptSheet({icon:'edit',eye:'Source',title:'Renommer la source',fields:[{id:'nfT',ph:fhost(f),val:f.title||''}],ok:'Enregistrer',onok:()=>{f.title=fval('nfT').slice(0,60);save();newsSig='';renderNews();openSources();toast('Source renommée')}});return true}
+ case 'newsdel':{const f=feedOf(arg);if(!f)return true;
+  if(delArmId!=='f'+arg||Date.now()-delArm>4000){delArm=Date.now();delArmId='f'+arg;openFeedMore(arg);hap('warning');setTimeout(()=>{if(delArmId==='f'+arg&&open&&curSheetKey==='newsfeed'){delArmId=null;openFeedMore(arg)}},4100);return true}
+  delArmId=null;feeds().splice(feeds().indexOf(f),1);nsLoad();NS.items=NS.items.filter(x=>x.src!==f.id);delete NS.at[f.id];delete NS.err[f.id];nsSave();save();if(newsSrc===f.id)newsSrc='all';newsSig='';renderNews();openSources();hap('success');toast('Source retirée');return true}
+ case 'magclose':closeMag();return true;
+ case 'magsave':magSave();return true;
+ case 'magweb':if(MG&&MG.x.link)openExt(MG.x.link);return true}
+ return false}
+document.addEventListener('keydown',e=>{const t=e.target;
+ if(e.key==='Enter'&&!e.isComposing&&t&&t.dataset&&t.dataset.nadd){e.preventDefault();e.stopPropagation();addSource(t.dataset.nadd);return}
+ if(MG&&e.key==='Escape'){e.preventDefault();e.stopPropagation();closeMag();return}
+ if(!MAC&&!MG&&!open&&!PR&&curScreen==='news'&&!(t&&/^(INPUT|TEXTAREA)$/.test(t.tagName))){if(e.key==='ArrowDown'||e.key==='PageDown'||e.key===' '){e.preventDefault();nfGo(1)}else if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();nfGo(-1)}}},true);
 
 function renderMoi(){const p=S.profile,ed=expiryDays(),me=MAC?macPeerExpiry():null;
  let h=backTo('home')+pageHead('moi','');
@@ -777,7 +1084,7 @@ function build(d){let h=xb();
  if(d.type==='stat'){h+=shHead(d.icon,d.eye)+'<div class="big"><b>'+esc(d.big)+'</b>'+(d.u?'<span class="u">'+esc(d.u)+'</span>':'')+(d.delta?'<span class="chip sm on">'+esc(d.delta)+'</span>':'')+'</div><div class="sh-d">'+d.sub+'</div>'+barsHTML(d)+
   (d.foot?'<div class="callout"><span class="ce">'+svg(d.fe,18)+'</span><div class="cb"><div class="cp">'+d.foot+'</div></div></div>':'')}
  else if(d.type==='client'){const c=d.c,dn=c.checks.filter(x=>x[1]).length,tt=c.checks.length;
-  h+='<div class="shh">'+cIcon(c,'xl')+'<h2 class="sh-t">'+esc(c.name)+'</h2><div class="tags">'+tag(c.kind||'Client',ncol(c.color))+(c.priority?'<span class="pri">Priorité</span>':'')+'</div></div>'+
+  h+='<div class="shh">'+cIcon(c,'xl')+'<h2 class="sh-t">'+esc(c.name)+'</h2><div class="tags">'+tag(c.kind||'Client',ncol(c.color))+(c.priority?'<span class="prio">Priorité</span>':'')+'</div></div>'+
   '<div class="props">'+prop('chart','Avancement',pbar(tt?dn/tt*100:0)+'<span class="mut">'+dn+'/'+tt+'</span>')+prop('flag','Priorité','<span class="swi'+(c.priority?' on':'')+'"></span>','togglepri:'+c.id)+'</div>';
   if(c.rules.length)h+='<div class="h">Règles</div><ul class="ul">'+c.rules.map(r=>'<li>'+frnb(esc(r))+'</li>').join('')+'</ul>';
   if(tt)h+='<div class="h">Tâches<span class="n">'+dn+'/'+tt+'</span></div><div class="list">'+c.checks.map((k,i)=>todoRow(k[0],k[1],'togglecheck:'+c.id+':'+i,justToggled==='c'+c.id+':'+i)).join('')+'</div>';
@@ -818,12 +1125,13 @@ function searchHTML(q){q=norm(q.trim());const m=s=>!q||norm(s).includes(q),G=[];
  const grp=(name,rows,lim)=>{if(rows.length)G.push('<div class="sgrp">'+name+'</div><div class="list">'+rows.slice(0,q?30:lim).join('')+'</div>')};
  grp('Blocs',S.tasks.filter(t=>(m(t.title)||m(t.client))&&(!t.done||tDate(t)===todayKey())).sort((a,b)=>dnum(tDate(a))-dnum(tDate(b))||byBlock(a,b)).map(t=>sRow(t.done?'check':'cal',t.title,cap1(shortDay(tDate(t)))+' · '+(t.block||'sans horaire')+' · '+(t.client||'Perso')+(t.done?' · fait':''),'sheet:task:'+t.id)),5);
  grp('Tournages',shoots().filter(s=>m(s.title)||m(s.client)||m(s.place)).sort((a,b)=>dnum(b.date)-dnum(a.date)).map(s=>sRow('clap',s.title,cap1(shortDay(s.date))+' · '+(s.client||'Perso')+(s.place?' · '+s.place:''),'shoot:'+s.id,'red')),3);
+ if(q){nsLoad();grp('News',NS.items.filter(x=>feedOf(x.src)&&(m(x.title)||m(x.ex))).map(x=>sRow('news',x.title,fname(feedOf(x.src))+(x.date?' · '+ago(x.date):''),'newsopen:'+x.id,'blue')),4)}
  grp('Idées',S.ideas.filter(i=>m(i.title)||m(i.sub)).map(i=>{const k=IDEA_KIND[i.kind]||IDEA_KIND.note;return sRow(k[0],i.title,i.sub||k[1],i.kind==='read'?'readidea:'+i.id:(i.url?'openurl:'+i.id:'go:idees'),k[2])}),4);
  grp('Clients',S.clients.filter(c=>m(c.name)||m(c.kind)).map(clientRow),4);
  grp('Lecture',S.books.filter(b=>m(b.title)||m(b.author)).map(b=>sRow('book',b.title,b.author,'reader:'+b.id,'brown')),3);
  if(q&&S.concepts.some(c=>m(c.explanation)||m(c.ref)))grp('Carnet',S.concepts.filter(c=>m(c.explanation)||m(c.ref)).map(c=>sRow('note',c.explanation.slice(0,80),c.ref,'go:biblio','yellow')),5);
  return G.length?G.join(''):'<div class="emptyc" style="margin-top:14px">Aucun résultat pour « '+esc(q)+' ».</div>'}
-function openSearch(){showSheet(xb()+'<div class="sbar">'+svg('search',19)+'<input class="sfield" id="sq" type="search" placeholder="Rechercher un bloc, un tournage, une idée…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div><div id="sres">'+searchHTML('')+'</div>','search','tall srch');
+function openSearch(){showSheet(xb()+'<div class="sbar">'+svg('search',19)+'<input class="sfield" id="sq" type="search" placeholder="Rechercher un bloc, un tournage, un article…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div><div id="sres">'+searchHTML('')+'</div>','search','tall srch');
  const f=document.getElementById('sq');f.addEventListener('input',()=>{const r=document.getElementById('sres');if(r)r.innerHTML=searchHTML(f.value)});setTimeout(()=>{try{f.focus({preventScroll:true})}catch(e){}},MAC?30:340)}
 
 /* ---- créer (bouton + de l'iPhone, « Nouveau » sur Mac) ---- */
@@ -946,15 +1254,15 @@ function scheduleExpiry(){if(!isNative||!S.expiry)return;const exp=new Date(S.ex
  nCancel([NID.exp1,NID.exp2]).then(()=>nativePerm(false)).then(ok=>{if(ok)nSchedule(list)});}
 
 /* ========== NAV ========== */
-// 4 onglets ; les pages secondaires glissent depuis la droite sur iPhone (et repartent par la droite au retour)
-const TABS=['home','jour','focus','shoots','idees'];
-const DEPTH={home:0,jour:0,focus:0,idees:0,shoots:0,shoot:1,clients:1,biblio:1,moi:1,install:2,sync:2};
+// 5 onglets ; les pages secondaires glissent depuis la droite sur iPhone (et repartent par la droite au retour)
+const TABS=['home','jour','focus','shoots','idees','news'];
+const DEPTH={home:0,jour:0,focus:0,idees:0,shoots:0,shoot:1,news:0,clients:1,biblio:1,moi:1,install:2,sync:2};
 const PARENT={shoot:'shoots',clients:'home',biblio:'home',moi:'home',install:'moi',sync:'moi'};
 let curScreen='home',lastTab='home',navGen=0;const backOf={};
 function scr(s){return document.querySelector('.screen[data-s="'+s+'"]')}
-function go(s,how){if(!scr(s))s='home';const prev=curScreen;
+function go(s,how){if(MG)closeMag(true);if(!scr(s))s='home';const prev=curScreen;
  if(s===prev){const sc=scr(s).querySelector('.scroll');if(sc&&how==='tab')sc.scrollTo({top:0,behavior:reduce?'auto':'smooth'});return}
- if(TABS.includes(s))lastTab=s;if(s==='shoots'||s==='idees')studioLast=s;
+ if(TABS.includes(s))lastTab=s;if(s==='shoots'||s==='idees')studioLast=s;if(s==='news')setTimeout(()=>refreshNews(false),350);
  let mode='none';if(!MAC&&!reduce)mode=how==='pop'?'pop':how==='tab'?'fade':DEPTH[s]>DEPTH[prev]?'push':DEPTH[s]<DEPTH[prev]?'pop':'fade';
  if(mode==='push')backOf[s]=prev;
  const a=scr(prev),b=scr(s),gen=++navGen;curScreen=s;
@@ -987,7 +1295,7 @@ function toggleTask(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;t.done=!
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const act=el.dataset.act;const[cmd,...rest]=act.split(':');const arg=rest.join(':');
  switch(cmd){
   case 'go':if(open)closeSheet();go(arg);break;
-  case 'tab':go(arg==='studio'?studioLast:arg,'tab');break;
+  case 'tab':if(arg==='news'&&curScreen==='news'&&!MAC){if(NF.i&&!NF.drag){nfFinishNow();NF.i=0;nfMount();hap('light')}break}go(arg==='studio'?studioLast:arg,'tab');break;
   case 'planat':{if(open)closeSheet();planDate=arg&&arg!==todayKey()?arg:null;calYM=null;planFilter='all';renderJour();go('jour');break;}
   case 'back':goBack(arg);break;
   case 'sheet':openSheet(arg);break;
@@ -1029,7 +1337,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'editmorning':promptSheet({icon:'sun',eye:'Réglage',title:'Rappel du matin',fields:[{id:'pm',ph:'08:00',val:S.profile.morning,input:'type="time"'}],ok:'Enregistrer',onok:()=>{const v=document.getElementById('pm').value;if(v){S.profile.morning=v;save();scheduleMorning();}closeSheet();render();toast('Rappel réglé');}});break;
   case 'editfocus':promptSheet({icon:'clock',eye:'Réglage',title:'Durée du focus',fields:[{id:'pf',ph:'25',val:S.profile.focusMin,input:'type="number" min="5" max="90" inputmode="numeric"'}],ok:'Enregistrer',onok:()=>{const v=parseInt(document.getElementById('pf').value,10);if(v>=5&&v<=90){S.profile.focusMin=v;save();}closeSheet();render();toast('Durée réglée');}});break;
   case 'promptok':{if(promptSheet._cb)promptSheet._cb();break;}
-  default:if(cmd.startsWith('rd-'))rdAct(cmd,arg);else if(cmd.startsWith('sy-'))syAct(cmd,arg);else if(!shootAct(cmd,arg))prAct(cmd,arg);
+  default:if(cmd.startsWith('rd-'))rdAct(cmd,arg);else if(cmd.startsWith('sy-'))syAct(cmd,arg);else if(!shootAct(cmd,arg)&&!newsAct(cmd,arg))prAct(cmd,arg);
  }
 });
 // Entrée dans un champ d'une feuille = valider (clavier du Mac, touche « OK » de l'iPhone)
@@ -1124,4 +1432,4 @@ async function macAppBoot(){
  else if(S.notif&&!(await nativePerm(false))){S.notif=false;save();render();}
  if(S.notif){scheduleMorning();macExpiryRemind()}
 }
-function onResume(){clock();const changed=rollDay();if(focusState.running)tick();if(changed||isEve()!==eveState)render();syncNow('resume');}
+function onResume(){clock();const changed=rollDay();if(focusState.running)tick();if(changed||isEve()!==eveState)render();syncNow('resume');if(curScreen==='news')refreshNews(false);}

@@ -229,6 +229,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
             .separator(),
             act("Nouveau…", "addmenu", "n"),
             act("Nouveau bloc", "addtask", "t"),
+            act("Nouveau tournage", "shootadd", "t", [.command, .shift]),
             act("Nouvelle idée", "idea-add", "n", [.command, .option]),
             act("Nouveau client", "addclient", "n", [.command, .shift]),
             act("Démarrer un focus", "startfocus", "f", [.command, .shift]),
@@ -244,10 +245,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
             item("Coller", #selector(NSText.paste(_:)), "v"),
             item("Tout sélectionner", #selector(NSText.selectAll(_:)), "a"),
         ]))
-        let tabs: [(String, String)] = [("Accueil", "home"), ("Planning", "jour"), ("Focus", "focus"), ("Idées", "idees"),
-                                        ("Clients", "clients"), ("Lecture", "biblio"), ("Moi", "moi"), ("Synchro", "sync")]
+        let tabs: [(String, String)] = [("Accueil", "home"), ("Planning", "jour"), ("Focus", "focus"), ("Tournages", "shoots"),
+                                        ("Idées", "idees"), ("News", "news"), ("Clients", "clients"), ("Lecture", "biblio"),
+                                        ("Moi", "moi"), ("Synchro", "sync")]
         main.addItem(submenu("Aller", tabs.enumerated().map { i, t in
-            let it = item(t.0, #selector(goTab(_:)), "\(i + 1)", target: self)
+            let it = item(t.0, #selector(goTab(_:)), i < 9 ? "\(i + 1)" : "", target: self)
             it.representedObject = t.1
             return it
         }))

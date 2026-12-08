@@ -8,6 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 appjs = open(os.path.join(HERE, 'me_app.js'), encoding='utf-8').read()
 syncjs = open(os.path.join(HERE, 'me_sync.js'), encoding='utf-8').read()
+appjs += '\n' + open(os.path.join(HERE, 'me_extra.js'), encoding='utf-8').read()
 sql = open(os.path.join(HERE, 'supabase', 'me_sync.sql'), encoding='utf-8').read()
 if syncjs.count('__SY_SQL__') != 1:
     sys.exit('__SY_SQL__ placeholder missing in me_sync.js')

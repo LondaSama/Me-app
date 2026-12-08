@@ -2,7 +2,6 @@
 // et fait le lien JS ↔ macOS (window.webkit.messageHandlers.meMac côté JS).
 import AppKit
 import WebKit
-import UniformTypeIdentifiers
 
 final class WebController: NSObject, WKNavigationDelegate, WKUIDelegate {
     let webView: WKWebView
@@ -90,16 +89,13 @@ final class WebController: NSObject, WKNavigationDelegate, WKUIDelegate {
         webView.reload()   // le moteur web a planté : on recharge (les données sont dans le stockage local)
     }
 
-    // <input type="file"> dans la page (import d'un PDF) → panneau d'ouverture macOS
+    // <input type="file"> dans la page (PDF d'un livre, image d'une carte) → panneau d'ouverture macOS
     func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters,
                  initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
         let panel = NSOpenPanel()
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = parameters.allowsMultipleSelection
-        if #available(macOS 11.0, *), let pdf = UTType(filenameExtension: "pdf") {
-            panel.allowedContentTypes = [pdf]
-        }
         panel.begin { result in completionHandler(result == .OK ? panel.urls : nil) }
     }
 }

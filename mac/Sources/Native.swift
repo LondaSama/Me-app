@@ -1,5 +1,6 @@
 // Ce que le JS de Me peut demander à macOS : mac('commande', {…}) côté JS.
 import AppKit
+import WebKit
 import CoreImage
 import ServiceManagement
 import SystemConfiguration
@@ -33,6 +34,7 @@ final class Native {
                 NSWorkspace.shared.open(u)
             }
             reply(true)
+        case "web": app?.openViewer(b); reply(true)
         case "openApp": reply(Native.openApp(b["name"] as? String ?? ""))
         case "copy":
             NSPasteboard.general.clearContents()
@@ -259,5 +261,44 @@ enum Store {
               let doc = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let state = doc["state"] as? String, !state.isEmpty else { return nil }
         return ["state": state, "sync": doc["sync"] as? String ?? "", "dev": doc["dev"] as? String ?? ""]
+    }
+}
+
+/// Vidéos et pages (traduction) dans une fenêtre de Me.
+extension AppDelegate {
+    func openViewer(_ b: [String: Any]) {
+        guard let s = b["url"] as? String, let url = URL(string: s), ["http", "https"].contains(url.scheme?.lowercased() ?? "") else { return }
+        let video = (b["embed"] as? Bool ?? false) || (b["file"] as? Bool ?? false)
+        MeViewer.window?.close()
+        let size = video ? NSRect(x: 0, y: 0, width: 880, height: 495) : NSRect(x: 0, y: 0, width: 900, height: 760)
+        let cfg = WKWebViewConfiguration()
+        cfg.mediaTypesRequiringUserActionForPlayback = []
+        cfg.preferences.isElementFullscreenEnabled = true
+        let web = WKWebView(frame: size, configuration: cfg)
+        let win = NSWindow(contentRect: size, styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
+        win.title = video ? "Me · Vidéo" : "Me · Traduction"
+        win.isReleasedWhenClosed = false
+        win.contentView = web
+        win.center()
+        if b["embed"] as? Bool ?? false {
+            web.loadHTMLString(MeViewer.player(url), baseURL: URL(string: "https://com.theo.me/"))
+        } else {
+            web.load(URLRequest(url: url))
+        }
+        MeViewer.window = win
+        // à la fermeture, on vide la page pour couper le son
+        NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: win, queue: .main) { _ in
+            web.loadHTMLString("", baseURL: nil)
+        }
+        win.makeKeyAndOrderFront(nil)
+    }
+}
+
+enum MeViewer {
+    static var window: NSWindow?
+    static func player(_ url: URL) -> String {
+        let src = url.absoluteString.replacingOccurrences(of: "\"", with: "%22")
+        return "<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><body style='margin:0;background:#000'>"
+            + "<iframe src=\"\(src)\" style='border:0;position:fixed;inset:0;width:100%;height:100%' allow='autoplay; fullscreen; encrypted-media; picture-in-picture' referrerpolicy='strict-origin-when-cross-origin' allowfullscreen></iframe>"
     }
 }

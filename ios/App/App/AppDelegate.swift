@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import WebKit
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -27,7 +28,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_ application: UIApplication) {
-        // Restart any tasks that were paused (or not yet started) while the application was inactive. If the application was previously in the background, optionally refresh the user interface.
+        // Branche la page web sur le lecteur vidéo intégré (une seule fois).
+        MeViewer.attach(to: window?.rootViewController as? CAPBridgeViewController)
     }
 
     func applicationWillTerminate(_ application: UIApplication) {
@@ -75,4 +77,63 @@ enum MeSigning {
         guard let plist = try? PropertyListSerialization.propertyList(from: plistData, options: [], format: nil) as? [String: Any] else { return nil }
         return plist["ExpirationDate"] as? Date
     }
+}
+
+/// Vidéos et pages (traduction) affichées dans l'app : window.webkit.messageHandlers.meWeb côté JS.
+final class MeViewer: NSObject, WKScriptMessageHandler {
+    static let shared = MeViewer()
+    private var attached = false
+    private weak var host: UIViewController?
+
+    static func attach(to vc: CAPBridgeViewController?) {
+        guard !shared.attached, let vc = vc, let web = vc.webView else { return }
+        web.configuration.userContentController.add(shared, name: "meWeb")
+        shared.host = vc
+        shared.attached = true
+    }
+
+    func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let b = message.body as? [String: Any], let s = b["url"] as? String, let url = URL(string: s),
+              ["http", "https"].contains(url.scheme?.lowercased() ?? "") else { return }
+        let page = MeViewerPage(url: url, embed: b["embed"] as? Bool ?? false)
+        let nav = UINavigationController(rootViewController: page)
+        nav.modalPresentationStyle = .pageSheet
+        host?.present(nav, animated: true)
+    }
+}
+
+final class MeViewerPage: UIViewController {
+    private let url: URL
+    private let embed: Bool
+
+    init(url: URL, embed: Bool) {
+        self.url = url
+        self.embed = embed
+        super.init(nibName: nil, bundle: nil)
+    }
+    required init?(coder: NSCoder) { fatalError("non utilisé") }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        let cfg = WKWebViewConfiguration()
+        cfg.allowsInlineMediaPlayback = true
+        cfg.mediaTypesRequiringUserActionForPlayback = []
+        let web = WKWebView(frame: view.bounds, configuration: cfg)
+        web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.backgroundColor = embed ? .black : .systemBackground
+        view.addSubview(web)
+        navigationItem.rightBarButtonItem = UIBarButtonItem(barButtonSystemItem: .close, target: self, action: #selector(close))
+        if embed {
+            web.isOpaque = false
+            web.backgroundColor = .black
+            let src = url.absoluteString.replacingOccurrences(of: "\"", with: "%22")
+            let html = "<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><body style='margin:0;background:#000;display:flex;align-items:center;height:100vh'>"
+                + "<iframe src=\"\(src)\" style='border:0;width:100%;aspect-ratio:16/9' allow='autoplay; fullscreen; encrypted-media; picture-in-picture' referrerpolicy='strict-origin-when-cross-origin' allowfullscreen></iframe>"
+            web.loadHTMLString(html, baseURL: URL(string: "https://com.theo.me/"))
+        } else {
+            web.load(URLRequest(url: url))
+        }
+    }
+
+    @objc private func close() { dismiss(animated: true) }
 }

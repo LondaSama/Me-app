@@ -491,7 +491,7 @@ textarea.field{height:auto;min-height:112px;padding:14px 16px;line-height:1.5;re
 .gcard{display:flex;flex-direction:column;padding:12px;border-radius:26px;background:var(--card);box-shadow:var(--sh1);color:var(--ink);text-align:left;transition:transform .16s var(--ease),box-shadow .25s ease}
 .gcard:active{transform:scale(.97)}
 .gcov.hascov,.bkc.hascov{padding:0;overflow:hidden;background:#000}.gcov.hascov img,.bkc.hascov img{width:100%;height:100%;object-fit:cover;display:block;margin:0}
-.gcov{height:152px;border-radius:5px 12px 12px 5px;display:flex;align-items:flex-end;padding:12px 12px 12px 19px;color:#fff;font-family:var(--serif);font-size:16px;font-weight:600;line-height:1.15;overflow:hidden;
+.gcov{aspect-ratio:2/3;width:100%;border-radius:5px 12px 12px 5px;display:flex;align-items:flex-end;padding:12px 12px 12px 19px;color:#fff;font-family:var(--serif);font-size:16px;font-weight:600;line-height:1.15;overflow:hidden;
  background:linear-gradient(90deg,rgba(0,0,0,.26),rgba(0,0,0,0) 7%,rgba(255,255,255,.18) 8%,rgba(255,255,255,0) 12%),linear-gradient(160deg,rgba(255,255,255,.12),rgba(0,0,0,.14)),var(--bc);
  box-shadow:0 1px 2px rgba(0,0,0,.12),0 12px 22px -12px rgba(0,0,0,.5)}
 .gbd{display:flex;flex-direction:column;gap:2px;padding:12px 4px 4px}
@@ -503,7 +503,7 @@ textarea.field{height:auto;min-height:112px;padding:14px 16px;line-height:1.5;re
 .gdel:active{transform:scale(.9)}
 .gdel.arm{background:var(--red);opacity:1}
 @media (hover:hover){.gdel{opacity:0}.gwrap:hover .gdel{opacity:1}}
-.gcard.add{align-items:center;justify-content:center;gap:8px;min-height:236px;background:transparent;box-shadow:none;border:1.5px dashed var(--line);color:var(--mut);font-size:14px;font-weight:600}
+.gcard.add{align-items:center;justify-content:center;gap:8px;min-height:300px;background:transparent;box-shadow:none;border:1.5px dashed var(--line);color:var(--mut);font-size:14px;font-weight:600}
 /* ---- barre d'onglets flottante + bouton Créer (iPhone) ---- */
 .tabs{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;gap:12px;padding:0 18px calc(env(safe-area-inset-bottom) + 6px);pointer-events:none}
 body:not(.standalone):not(.mac) .tabs{padding-bottom:24px}
@@ -2932,6 +2932,8 @@ function extraAct(cmd,arg){const p=arg.split(':'),id=p[0],i=+p[1];
 const LAN_PORT=47470,SYK='me-sync',SY_TOMB_DAYS=120;
 // collections synchronisées : [clé dans S, préfixe, nouveaux éléments en tête de liste ?]
 const SY_COLL=[['clients','c',0],['tasks','t',0],['ideas','i',1],['books','b',0],['concepts','n',1],['parking','k',1]];
+// listes de profil protégées : une liste vide ne doit jamais écraser une liste pleine (évite qu'un appareil neuf efface tes flux)
+const SY_PLIST={'p.feeds':1,'p.shoots':1,'p.kit':1,'p.sessions':1,'p.boards':1};
 const SY_SQL="-- Me · synchronisation chiffrée entre tes appareils\n-- À coller dans Supabase › SQL Editor, puis « Run » (une seule fois).\n-- Une seule table : un bloc de données chiffré par tes appareils (Supabase ne peut pas le lire).\n-- Aucun accès direct à la table : tout passe par trois fonctions, et il faut connaître\n-- l'identifiant secret (64 caractères, dérivé de ta clé de jumelage) pour lire ou écrire.\n\ncreate table if not exists public.me_sync (\n  id text primary key check (id ~ '^[0-9a-f]{64}$'),\n  rev bigint not null default 1,\n  data text not null check (length(data) <= 8000000),\n  updated_at timestamptz not null default now()\n);\nalter table public.me_sync enable row level security;\nrevoke all on table public.me_sync from anon, authenticated;\n\n-- numéro de version actuel (0 si rien n'a encore été envoyé)\ncreate or replace function public.me_rev(space text) returns bigint\nlanguage sql stable security definer set search_path = public as $$\n  select coalesce((select s.rev from public.me_sync s where s.id = space), 0);\n$$;\n\n-- lire le bloc chiffré\ncreate or replace function public.me_pull(space text) returns table(rev bigint, data text)\nlanguage sql stable security definer set search_path = public as $$\n  select s.rev, s.data from public.me_sync s where s.id = space;\n$$;\n\n-- écrire le bloc, seulement si personne n'a écrit depuis la version lue (sinon -1 : on relit et on fusionne)\ncreate or replace function public.me_push(space text, base_rev bigint, payload text) returns bigint\nlanguage plpgsql security definer set search_path = public as $$\ndeclare r bigint;\nbegin\n  if space !~ '^[0-9a-f]{64}$' then\n    raise exception 'identifiant invalide';\n  end if;\n  if base_rev = 0 then\n    insert into public.me_sync (id, rev, data) values (space, 1, payload)\n      on conflict (id) do nothing\n      returning me_sync.rev into r;\n  else\n    update public.me_sync s set rev = s.rev + 1, data = payload, updated_at = now()\n      where s.id = space and s.rev = base_rev\n      returning s.rev into r;\n  end if;\n  return coalesce(r, -1);\nend;\n$$;\n\nrevoke all on function public.me_rev(text), public.me_pull(text), public.me_push(text, bigint, text) from public;\ngrant execute on function public.me_rev(text), public.me_pull(text), public.me_push(text, bigint, text) to anon, authenticated;\nnotify pgrst, 'reload schema';\n";
 const SY_LOCAL=new Set(['theme']);   // réglages propres à chaque appareil : jamais envoyés ni reçus
 let SY=null,MACINFO={},MACSRV={},MACLOGIN=false,syBusy=false,syAgain=false,syT=null,syUnpairArm=0,syCloudErr='',syQRCache={link:'',img:''};
@@ -3026,6 +3028,9 @@ function syMergeCore(loc,rem){const out={V:{},M:{},T:{},changed:false,ahead:fals
   if(lHas&&rHas&&path.startsWith('st.')){const mv=statMax(loc.V[path],remV[path]);out.V[path]=mv;out.M[path]=Math.max(lt,rt);
    if(!statEq(mv,loc.V[path]))out.changed=true;if(!statEq(mv,remV[path]))out.ahead=true;continue}
   if(lHas&&rHas&&/^[ctibnk]#$/.test(path)&&!sySame(loc.V[path],remV[path])){orders.push([path,lt,rt]);continue}  // ordres : plus bas
+  if(SY_PLIST[path]&&lHas&&rHas){const le=Array.isArray(loc.V[path])?loc.V[path].length:0,re=Array.isArray(remV[path])?remV[path].length:0;
+   if(le&&!re){out.V[path]=loc.V[path];out.M[path]=Math.max(lt,rt);out.ahead=true;continue}       // la liste pleine locale gagne
+   if(re&&!le){out.V[path]=remV[path];out.M[path]=Math.max(lt,rt);out.changed=true;continue}}      // la liste pleine distante gagne
   let useRemote;
   if(lt===rt){
    if(lHas&&rHas){const lh=locH[path]||jhash(loc.V[path]),rh=remH[path]||jhash(remV[path]);

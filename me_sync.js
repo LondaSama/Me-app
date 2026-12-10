@@ -11,6 +11,8 @@
 const LAN_PORT=47470,SYK='me-sync',SY_TOMB_DAYS=120;
 // collections synchronisées : [clé dans S, préfixe, nouveaux éléments en tête de liste ?]
 const SY_COLL=[['clients','c',0],['tasks','t',0],['ideas','i',1],['books','b',0],['concepts','n',1],['parking','k',1]];
+// listes de profil protégées : une liste vide ne doit jamais écraser une liste pleine (évite qu'un appareil neuf efface tes flux)
+const SY_PLIST={'p.feeds':1,'p.shoots':1,'p.kit':1,'p.sessions':1,'p.boards':1};
 const SY_SQL=__SY_SQL__;
 const SY_LOCAL=new Set(['theme']);   // réglages propres à chaque appareil : jamais envoyés ni reçus
 let SY=null,MACINFO={},MACSRV={},MACLOGIN=false,syBusy=false,syAgain=false,syT=null,syUnpairArm=0,syCloudErr='',syQRCache={link:'',img:''};
@@ -105,6 +107,9 @@ function syMergeCore(loc,rem){const out={V:{},M:{},T:{},changed:false,ahead:fals
   if(lHas&&rHas&&path.startsWith('st.')){const mv=statMax(loc.V[path],remV[path]);out.V[path]=mv;out.M[path]=Math.max(lt,rt);
    if(!statEq(mv,loc.V[path]))out.changed=true;if(!statEq(mv,remV[path]))out.ahead=true;continue}
   if(lHas&&rHas&&/^[ctibnk]#$/.test(path)&&!sySame(loc.V[path],remV[path])){orders.push([path,lt,rt]);continue}  // ordres : plus bas
+  if(SY_PLIST[path]&&lHas&&rHas){const le=Array.isArray(loc.V[path])?loc.V[path].length:0,re=Array.isArray(remV[path])?remV[path].length:0;
+   if(le&&!re){out.V[path]=loc.V[path];out.M[path]=Math.max(lt,rt);out.ahead=true;continue}       // la liste pleine locale gagne
+   if(re&&!le){out.V[path]=remV[path];out.M[path]=Math.max(lt,rt);out.changed=true;continue}}      // la liste pleine distante gagne
   let useRemote;
   if(lt===rt){
    if(lHas&&rHas){const lh=locH[path]||jhash(loc.V[path]),rh=remH[path]||jhash(remV[path]);

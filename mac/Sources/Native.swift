@@ -24,7 +24,7 @@ final class Native {
             let ids = (b["ids"] as? [Any] ?? []).map { "me-\($0)" }
             UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids)
             reply(true)
-        case "focus": app?.status.setFocus(b); reply(true)
+        case "focus": app?.status.setFocus(b); app?.pip.setFocus(b); reply(true)
         case "syncLine": app?.status.setSync(b["text"] as? String ?? ""); reply(true)
         case "theme":
             app?.setChrome(bg: b["bg"] as? String ?? "#F2F0EB", light: b["light"] as? Bool ?? true, auto: b["auto"] as? Bool ?? false)

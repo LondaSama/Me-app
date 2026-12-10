@@ -16,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
     var window: NSWindow!
     var web: WebController!
     var status: StatusBar!
+    let pip = FocusPip()
     let server = LanServer()
     private var tickTimer: Timer?
     private var sigterm: DispatchSourceSignal?

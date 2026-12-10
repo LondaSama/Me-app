@@ -2799,6 +2799,29 @@ function videoInfo(u){u=u||'';let m;
  if((m=u.match(/^https?:\/\/(?:www\.)?(?:dailymotion\.com\/(?:embed\/)?video\/|dai\.ly\/)(\w+)/i)))return{src:'https://www.dailymotion.com/embed/video/'+m[1]+'?autoplay=1',thumb:'https://www.dailymotion.com/thumbnail/video/'+m[1]};
  if(/^https:\/\/[^?#]+\.(mp4|m4v|mov)([?#]|$)/i.test(u))return{src:u,file:true,thumb:''};
  return null}
+/* ---- couverture d'un lien (og:image, oEmbed TikTok) : Insta, TikTok, X, etc. ---- */
+async function fetchHtml(url){try{const H=P.CapacitorHttp,hd={'Accept':'text/html,application/xhtml+xml,application/json','Accept-Language':'fr-FR,fr;q=0.9,en;q=0.7','User-Agent':navigator.userAgent};
+  if(MAC){const r=await mac('http',{url,method:'GET',headers:hd,timeout:15000});return r&&typeof r.body==='string'?r.body:''}
+  if(isNative&&H&&typeof H.get==='function'){const r=await H.get({url,headers:hd,responseType:'text',connectTimeout:15000,readTimeout:15000});return typeof r.data==='string'?r.data:(r.data!=null?JSON.stringify(r.data):'')}
+  const r=await fetch(url);return await r.text()}catch(e){return''}}
+function ogImage(html,base){if(!html)return'';const pick=re=>{const m=html.match(re);return m?m[1]:''};
+ let u=pick(/<meta[^>]+(?:property|name)=["']og:image(?::url)?["'][^>]+content=["']([^"']+)["']/i)
+      ||pick(/<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']og:image(?::url)?["']/i)
+      ||pick(/<meta[^>]+name=["']twitter:image(?::src)?["'][^>]+content=["']([^"']+)["']/i)
+      ||pick(/<meta[^>]+content=["']([^"']+)["'][^>]+name=["']twitter:image(?::src)?["']/i);
+ return u?absUrl(u,base):''}
+let coverBusy={},coverTried={};
+async function fetchIdeaCover(i){if(!i||i.img||!i.url||!/^https?:/i.test(i.url)||coverBusy[i.id]||coverTried[i.id])return;
+ const v=videoInfo(i.url);if(v&&v.thumb)return;let host='';try{host=new URL(i.url).hostname.replace(/^www\./,'')}catch(e){return}
+ coverBusy[i.id]=1;
+ try{let img='';
+  if(/tiktok\.com/i.test(host)){const t=await fetchHtml('https://www.tiktok.com/oembed?url='+encodeURIComponent(i.url));if(t){try{img=(JSON.parse(t)||{}).thumbnail_url||''}catch(e){}}}
+  if(!img){img=ogImage(await fetchHtml(i.url),i.url)}
+  coverTried[i.id]=1;
+  if(img&&S.ideas.indexOf(i)>=0&&!i.img){i.img=img;save();renderIdees();if(curScreen==='ideaview'&&curIdea===i.id)renderIdeaView()}
+ }catch(e){coverTried[i.id]=1}finally{coverBusy[i.id]=0}}
+function coversBackfill(){const need=S.ideas.filter(i=>!i.img&&i.url&&/^https?:/i.test(i.url)&&!coverTried[i.id]&&!coverBusy[i.id]&&!(videoInfo(i.url)||{}).thumb).slice(0,5);
+ need.forEach((i,n)=>{coverBusy[i.id]=1;setTimeout(()=>{coverBusy[i.id]=0;fetchIdeaCover(i)},250*n)})}
 // o = {url} (page) ou {url, embed:true} (lecteur vidéo)
 function openWeb(o){if(!o||!/^https:|^http:/.test(o.url||''))return;
  if(MAC){mac('web',o);return}
@@ -3001,9 +3024,9 @@ function renderIdees(){const el=document.getElementById('sc-idees'),old=el.query
  let h=studioSeg('idees')+pageHead('idees',plural(total,'carte')+' · '+plural(B.length,'colonne'),MAC?'<button class="btn pri" data-act="idea-add">'+svg('add',15)+'Nouvelle carte</button>':'')+tiles+
   '<div class="pad">'+(loose.length||!B.length?col('','À classer',loose):'')+B.map(b=>col(b.id,b.name,S.ideas.filter(i=>i.col===b.id))).join('')+
   '<button class="padnew" data-act="bnew">'+svg('add',17)+'Ajouter une colonne</button></div>';
- el.innerHTML=wrap(h);const p=el.querySelector('.pad');if(p)p.scrollLeft=x}
+ el.innerHTML=wrap(h);const p=el.querySelector('.pad');if(p)p.scrollLeft=x;coversBackfill()}
 let curIdea=null;
-function openIdeaView(id){const i=S.ideas.find(x=>x.id===id);if(!i)return;curIdea=id;renderIdeaView();go('ideaview','push')}
+function openIdeaView(id){const i=S.ideas.find(x=>x.id===id);if(!i)return;curIdea=id;renderIdeaView();go('ideaview','push');fetchIdeaCover(i)}
 function renderIdeaView(){const el=document.getElementById('sc-ideaview');if(!el)return;const i=S.ideas.find(x=>x.id===curIdea);
  const top='<div class="idv-top"><button class="circ" data-act="back:idees" aria-label="Retour">'+svg('back',20)+'</button>'+(i?'<button class="circ" data-act="iedit:'+i.id+'" aria-label="Modifier">'+svg('edit',18)+'</button>':'')+'</div>';
  if(!i){el.innerHTML=wrap(top+'<div class="idv-empty">Carte introuvable.</div>');return}
@@ -3039,7 +3062,7 @@ function ideaSave(id){const t=fval('iT'),x=fval('iX'),u=fval('iU'),col=document.
  if(!t&&!x&&!u&&!ideaImg){toast('La carte est vide');return}
  let i=id&&S.ideas.find(y=>y.id===id);if(!i){i={id:uid(),kind:'note',sub:'',url:''};S.ideas.unshift(i)}
  i.title=t||(x?x.slice(0,40):u?u.replace(/^https?:\/\/(www\.)?/,'').split('/')[0]:'Image');i.text=x;i.url=/^https?:\/\//i.test(u)?u:(u?'https://'+u:'');i.img=ideaImg;i.col=col;
- save();closeSheet();render();hap('success')}
+ save();closeSheet();render();hap('success');if(!i.img&&i.url){coverTried[i.id]=0;fetchIdeaCover(i)}}
 document.addEventListener('change',e=>{if(!e.target||e.target.id!=='iF')return;const f=e.target.files&&e.target.files[0];if(!f)return;const url=URL.createObjectURL(f),im=new Image();
  im.onload=()=>{const k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ideaImg=c.toDataURL('image/jpeg',.72);URL.revokeObjectURL(url);const p=document.getElementById('iPrev');if(p)p.innerHTML='<img class="padprev" src="'+ideaImg+'" alt="">'};
  im.onerror=()=>toast('Image illisible');im.src=url});

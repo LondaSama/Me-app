@@ -198,15 +198,38 @@ function boards(){const p=S.profile;if(!Array.isArray(p.boards))p.boards=[];retu
 function colOf(i){return boards().some(b=>b.id===i.col)?i.col:''}
 function padCard(i){const k=IDEA_KIND[i.kind]||IDEA_KIND.note;let host='';try{host=i.url?new URL(i.url).hostname.replace(/^www\./,''):''}catch(e){}
  const v=videoInfo(i.url),img=i.img||(v&&v.thumb)||'';
- return '<button class="padc" draggable="true" data-drag="i:'+i.id+'" data-act="iopen:'+i.id+'">'+(img?'<img src="'+esc(img)+'" alt="" referrerpolicy="no-referrer" draggable="false">':'')+'<span class="padt">'+esc(i.title)+'</span>'+(i.text?'<span class="padx">'+esc(i.text)+'</span>':'')+
-  (host?'<span class="padl">'+svg('link',13)+esc(host)+'</span>':i.kind==='read'?'<span class="padl">'+svg(k[0],13)+esc(i.sub||k[1])+'</span>':'')+'</button>'}
+ return '<button class="padc" draggable="true" data-drag="i:'+i.id+'" data-act="iopen:'+i.id+'">'+(img?'<img src="'+esc(img)+'" alt="" referrerpolicy="no-referrer" draggable="false">':'')+'<span class="padtag k-'+k[2]+'">'+esc(i.kind==='read'&&i.done?'Lu':k[1])+'</span><span class="padt">'+esc(i.title)+'</span>'+(i.text?'<span class="padx">'+esc(i.text)+'</span>':'')+
+  (host?'<span class="padl">'+svg('link',13)+'<span>'+esc(host)+'</span></span>':i.kind==='read'?'<span class="padl">'+svg(k[0],13)+'<span>'+esc(i.sub||k[1])+'</span></span>':'')+'</button>'}
 function renderIdees(){const el=document.getElementById('sc-idees'),old=el.querySelector('.pad'),x=old?old.scrollLeft:0,B=boards();
  const loose=S.ideas.filter(i=>!colOf(i));
- const col=(id,name,list)=>'<section class="padcol" data-drop="c:'+id+'"><header><b>'+esc(name)+'</b>'+(id?'<button class="padm" data-act="bmenu:'+id+'" aria-label="Options de la colonne">'+svg('dots',16)+'</button>':'')+'</header><button class="padadd" data-act="inew:'+id+'" aria-label="Ajouter une carte">'+svg('add',18)+'</button>'+list.map(padCard).join('')+'</section>';
- let h=studioSeg('idees')+pageHead('idees','Tes colonnes, tes cartes.',MAC?'<button class="btn pri" data-act="idea-add">'+svg('add',15)+'Nouvelle carte</button>':'')+
+ const total=S.ideas.length,media=S.ideas.filter(i=>i.img||videoInfo(i.url)).length,classed=S.ideas.filter(i=>colOf(i)).length,pct=total?Math.round(classed/total*100):0;
+ const istat=(ic,label,val,sub,c)=>'<div class="ist ist-'+c+'"><div class="ist-h">'+svg(ic,17)+'<span>'+label+'</span></div><div class="ist-v">'+val+'</div><div class="ist-s">'+sub+'</div></div>';
+ const tiles='<div class="istats">'+istat('idees','Cartes',total,plural(B.length,'colonne'),'purple')+istat('gallery','Médias',media,media?'image / vidéo':'aucun pour l\'instant','coral')+istat('check','Classées',pct+' %',classed+' / '+total,'blue')+'</div>';
+ const col=(id,name,list)=>'<section class="padcol" data-drop="c:'+id+'"><header><b>'+esc(name)+'</b><span class="padn">'+list.length+'</span>'+(id?'<button class="padm" data-act="bmenu:'+id+'" aria-label="Options de la colonne">'+svg('dots',16)+'</button>':'')+'</header><button class="padadd" data-act="inew:'+id+'" aria-label="Ajouter une carte">'+svg('add',18)+'</button>'+list.map(padCard).join('')+'</section>';
+ let h=studioSeg('idees')+pageHead('idees',plural(total,'carte')+' · '+plural(B.length,'colonne'),MAC?'<button class="btn pri" data-act="idea-add">'+svg('add',15)+'Nouvelle carte</button>':'')+tiles+
   '<div class="pad">'+(loose.length||!B.length?col('','À classer',loose):'')+B.map(b=>col(b.id,b.name,S.ideas.filter(i=>i.col===b.id))).join('')+
   '<button class="padnew" data-act="bnew">'+svg('add',17)+'Ajouter une colonne</button></div>';
  el.innerHTML=wrap(h);const p=el.querySelector('.pad');if(p)p.scrollLeft=x}
+let curIdea=null;
+function openIdeaView(id){const i=S.ideas.find(x=>x.id===id);if(!i)return;curIdea=id;renderIdeaView();go('ideaview','push')}
+function renderIdeaView(){const el=document.getElementById('sc-ideaview');if(!el)return;const i=S.ideas.find(x=>x.id===curIdea);
+ const top='<div class="idv-top"><button class="circ" data-act="back:idees" aria-label="Retour">'+svg('back',20)+'</button>'+(i?'<button class="circ" data-act="iedit:'+i.id+'" aria-label="Modifier">'+svg('edit',18)+'</button>':'')+'</div>';
+ if(!i){el.innerHTML=wrap(top+'<div class="idv-empty">Carte introuvable.</div>');return}
+ const k=IDEA_KIND[i.kind]||IDEA_KIND.note,colName=(boards().find(b=>b.id===i.col)||{}).name;
+ const v=videoInfo(i.url),img=i.img||(v&&v.thumb)||'';let host='';try{host=i.url?new URL(i.url).hostname.replace(/^www\./,''):''}catch(e){}
+ let h=top+'<div class="idview">';
+ if(img)h+='<div class="idv-hero"'+(v?' data-act="vidplay:'+esc(i.url)+'"':'')+'><img src="'+esc(img)+'" alt="" referrerpolicy="no-referrer">'+(v?'<span class="idv-play">'+svg('playf',24)+'</span>':'')+'</div>';
+ h+='<div class="idv-tags"><span class="padtag k-'+k[2]+'">'+esc(i.kind==='read'&&i.done?'Lu':k[1])+'</span>'+(colName?'<span class="padtag k-blue">'+esc(colName)+'</span>':'<span class="padtag k-yellow">À classer</span>')+'</div>';
+ h+='<h1 class="idv-title">'+esc(i.title)+'</h1>';
+ if(i.text)h+='<div class="idv-text">'+esc(i.text).replace(/\n/g,'<br>')+'</div>';
+ if(i.url)h+='<a class="idv-link" href="'+esc(i.url)+'" target="_blank" rel="noopener noreferrer">'+svg('link',15)+'<span>'+esc(host||i.url)+'</span>'+svg('ext',14)+'</a>';
+ h+='<div class="idv-acts">';
+ if(i.kind==='read'&&i.body&&i.body.length)h+='<button class="btn pri full" data-act="readidea:'+i.id+'">'+svg('book',16)+'Lire l\'article</button>';
+ else if(v)h+='<button class="btn pri full" data-act="vidplay:'+esc(i.url)+'">'+svg('playf',15)+'Regarder la vidéo</button>';
+ else if(i.url)h+='<button class="btn pri full" data-act="openurl:'+i.id+'">'+svg('ext',15)+'Ouvrir le lien</button>';
+ h+='<button class="btn light" data-act="iedit:'+i.id+'">'+svg('edit',15)+'Modifier la carte</button>';
+ h+='</div></div>';
+ el.innerHTML=wrap(h)}
 function boardNew(id){const b=id&&boards().find(x=>x.id===id);promptSheet({icon:'idees',eye:'Colonne',title:b?'Renommer la colonne':'Nouvelle colonne',fields:[{id:'bN',ph:'Ex. Plans, Reels, Matos à acheter',val:b?b.name:''}],ok:b?'Enregistrer':'Créer',onok:()=>{const n=fval('bN');if(!n){toast('Donne un nom');return}if(b)b.name=n;else boards().push({id:uid(),name:n});S.profile.boards=boards().slice();save();closeSheet();render();hap('light')}})}
 function boardMenu(id){const b=boards().find(x=>x.id===id);if(!b)return;const armed=delArmId==='b'+id&&Date.now()-delArm<4000;
  showSheet(xb()+shHead('idees','Colonne',b.name)+'<div class="list">'+sRow('edit','Renommer','','bren:'+id)+sRow('back','Déplacer à gauche','','bmove:'+id+':-1')+sRow('caret','Déplacer à droite','','bmove:'+id+':1')+'</div><button class="btn light red full" data-act="bdel:'+id+'">'+svg('trash',16)+(armed?'Toucher encore pour supprimer':'Supprimer la colonne (les cartes restent)')+'</button>','boardmenu')}
@@ -267,8 +290,9 @@ function extraAct(cmd,arg){const p=arg.split(':'),id=p[0],i=+p[1];
   case 'bmove':{const B=boards().slice(),a=B.findIndex(b=>b.id===id),z=a+i;if(a>=0&&z>=0&&z<B.length){B.splice(z,0,B.splice(a,1)[0]);S.profile.boards=B;save();render()}closeSheet();return true}
   case 'bdel':if(arm('b'+id,()=>boardMenu(id))){S.profile.boards=boards().filter(b=>b.id!==id);S.ideas.forEach(x=>{if(x.col===id)x.col=''});save();closeSheet();render()}return true;
   case 'inew':ideaSheet(null,arg);return true;
-  case 'iopen':ideaSheet(id);return true;
+  case 'iopen':openIdeaView(id);return true;
+  case 'iedit':if(open)closeSheet();ideaSheet(id);return true;
   case 'isave':ideaSave(id);return true;
-  case 'idel':if(arm(id,()=>ideaSheet(id))){S.ideas=S.ideas.filter(x=>x.id!==id);save();closeSheet();render();toast('Carte supprimée')}return true;
+  case 'idel':if(arm(id,()=>ideaSheet(id))){S.ideas=S.ideas.filter(x=>x.id!==id);save();closeSheet();if(curScreen==='ideaview')goBack('idees');render();toast('Carte supprimée')}return true;
  }
  return false}

@@ -1175,18 +1175,44 @@ body.mac .trc{flex:1 0 220px;max-width:none}
 .eisp button.on{background:var(--acc);color:var(--on-acc)}.eisp b{font-size:13px}.eisp span{font-size:11px;opacity:.7}
 .cdesc{width:100%;min-height:90px;resize:vertical}
 .carch div{display:flex;justify-content:space-between;gap:10px;padding:7px 2px;color:var(--mut);font-size:14px;border-bottom:1px solid var(--hair)}.carch span{text-decoration:line-through}.carch small{flex:none}
-.pad{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;margin-top:14px;padding:14px;border-radius:24px;min-height:420px;background:linear-gradient(135deg,#7F9CF5,#B794F4 50%,#F6A5C0)}
-.padcol{flex:0 0 252px;display:flex;flex-direction:column;gap:10px}
-.padcol header{display:flex;align-items:center;justify-content:center;gap:6px;position:relative;min-height:28px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.3);font-size:15px}
-.padm{position:absolute;right:0;color:#fff;width:30px;height:28px;display:flex;align-items:center;justify-content:center}
-.padadd{height:38px;border-radius:10px;background:rgba(255,255,255,.55);color:#222;display:flex;align-items:center;justify-content:center}
-.padc{display:flex;flex-direction:column;text-align:left;border-radius:10px;overflow:hidden;background:#fff;color:#1c1b19;box-shadow:0 1px 4px rgba(0,0,0,.18);padding:0 0 12px}
-.padc img{width:100%;max-height:200px;object-fit:cover}
-.padt{padding:12px 12px 0;font-weight:700;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
-.padx{padding:6px 12px 0;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:8;-webkit-box-orient:vertical;overflow:hidden}
-.padl{display:flex;align-items:center;gap:5px;margin:10px 12px 0;padding:7px 9px;border-radius:8px;background:#f2f2f4;font-size:12px;color:#555}
-.padnew{flex:0 0 200px;display:flex;align-items:center;justify-content:center;gap:6px;height:38px;margin-top:38px;border-radius:10px;background:rgba(255,255,255,.35);color:#fff;font-weight:700}
+.istats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.ist{border-radius:20px;padding:15px 16px;color:#fff;box-shadow:var(--sh1)}
+.ist-purple{background:linear-gradient(140deg,#9B8CFF,#7A6CF0)}
+.ist-coral{background:linear-gradient(140deg,#FF9E80,#FB7A63)}
+.ist-blue{background:linear-gradient(140deg,#6FB5FF,#4C92E8)}
+.ist-h{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;opacity:.96}.ist-h>svg{flex:none}
+.ist-v{font-size:29px;font-weight:780;letter-spacing:-.02em;margin-top:8px;line-height:1}
+.ist-s{font-size:12px;opacity:.9;margin-top:4px}
+.pad{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;margin-top:16px;padding:16px;border-radius:24px;min-height:440px;background:rgba(128,128,128,.06);box-shadow:inset 0 0 0 1px var(--line)}
+.padcol{flex:0 0 262px;display:flex;flex-direction:column;gap:11px}
+.padcol>header{display:flex;align-items:center;gap:8px;position:relative;min-height:30px;color:var(--ink);font-size:15px;font-weight:700;padding:0 2px}
+.padn{font-size:12.5px;font-weight:700;color:var(--mut);background:var(--card);padding:2px 9px;border-radius:999px;box-shadow:var(--sh1)}
+.padm{margin-left:auto;color:var(--mut);width:30px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:8px}
+.padadd{height:40px;border-radius:13px;background:var(--card);color:var(--mut);display:flex;align-items:center;justify-content:center;box-shadow:var(--sh1)}
+.padc{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border-radius:16px;overflow:hidden;background:var(--card);color:var(--ink);box-shadow:var(--sh1);padding:0 0 13px}
+.padc img{width:100%;max-height:200px;object-fit:cover;margin-bottom:2px}
+.padtag{align-self:flex-start;margin:12px 13px 0;padding:3px 11px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--k-bg);color:var(--k-ink)}
+.padt{padding:9px 13px 0;font-weight:700;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.padx{padding:5px 13px 0;font-size:13.5px;line-height:1.45;color:var(--mut);white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.padl{display:flex;align-items:center;gap:5px;margin:11px 13px 0;padding:7px 10px;border-radius:9px;background:rgba(128,128,128,.1);font-size:12px;color:var(--mut);max-width:calc(100% - 26px)}
+.padl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.padnew{flex:0 0 210px;display:flex;align-items:center;justify-content:center;gap:7px;height:40px;margin-top:38px;border-radius:13px;background:var(--card);color:var(--mut);font-weight:600;box-shadow:var(--sh1)}
 .padprev{width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-top:10px}
+/* ---- page détail d'une idée ---- */
+.idv-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.idview{max-width:680px;margin:0 auto}
+.idv-hero{position:relative;border-radius:20px;overflow:hidden;margin:6px 0 18px;box-shadow:var(--sh1)}
+.idv-hero img{width:100%;display:block;max-height:420px;object-fit:cover}
+.idv-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.idv-tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.idv-tags .padtag{margin:0}
+.idv-title{font-size:27px;font-weight:760;letter-spacing:-.02em;line-height:1.16;margin:0 0 14px}
+.idv-text{font-size:16.5px;line-height:1.62;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--serif)}
+.idv-link{display:flex;align-items:center;gap:9px;margin-top:18px;padding:13px 15px;border-radius:14px;background:var(--card);box-shadow:var(--sh1);color:var(--ink);font-size:14px;font-weight:600}
+.idv-link span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idv-link svg:last-child{color:var(--mut);flex:none}
+.idv-acts{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+.idv-empty{color:var(--mut);text-align:center;padding:40px 0}
 #sheet select.field,#sheet textarea.field{width:100%}
 @media (hover:hover) and (pointer:fine){
  .tab:hover:not(.on),.sws:hover:not(.on){background:var(--chip)}
@@ -1238,6 +1264,7 @@ body.intro .screen.on .ring .rp{animation:ringIn 1.1s var(--ease) .25s both}
 <section class="screen" data-s="clients"><div class="scroll" id="sc-clients"></div></section>
 <section class="screen" data-s="focus"><div class="scroll" id="sc-focus"></div></section>
 <section class="screen" data-s="idees"><div class="scroll" id="sc-idees"></div></section>
+<section class="screen" data-s="ideaview"><div class="scroll" id="sc-ideaview"></div></section>
 <section class="screen" data-s="shoots"><div class="scroll" id="sc-shoots"></div></section>
 <section class="screen" data-s="shoot"><div class="scroll" id="sc-shoot"></div></section>
 <section class="screen" data-s="news"><div class="scroll" id="sc-news"></div></section>
@@ -1473,7 +1500,7 @@ function bookCard(b){const pct=b.pages?Math.round(b.page/b.pages*100):0;
  return '<button class="bk" data-act="reader:'+b.id+'">'+bcov(b,'bkc')+'<span class="bkb"><span class="ck">Reprendre la lecture</span><span class="bkt">'+esc(b.title)+'</span><span class="bks">'+esc(b.author)+' · page '+b.page+' sur '+b.pages+'</span><span class="bkp">'+pbar(pct)+'<span>'+pct+' %</span></span></span></button>'}
 
 /* ========== ÉCRANS ========== */
-function render(){renderHome();renderJour();renderClients();renderFocus();renderIdees();renderShoots();if(!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.shoot))renderShoot();renderNews();renderMoi();renderBiblio();renderInstall();renderSync();renderTabs();}
+function render(){renderHome();renderJour();renderClients();renderFocus();renderIdees();renderShoots();if(!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.shoot))renderShoot();renderNews();renderMoi();renderBiblio();renderInstall();renderSync();renderTabs();if(curScreen==='ideaview'&&typeof renderIdeaView==='function')renderIdeaView();}
 
 function renderTabs(){const el=document.getElementById('tabs');
  if(MAC){const p=S.profile,dp=dayProgress();// app Mac : barre latérale (profil, recherche, créer, espaces, synchro)
@@ -2589,7 +2616,7 @@ function scheduleExpiry(){if(!isNative||!S.expiry)return;const exp=new Date(S.ex
 // 5 onglets ; les pages secondaires glissent depuis la droite sur iPhone (et repartent par la droite au retour)
 const TABS=['home','jour','focus','shoots','idees','news'];
 const DEPTH={home:0,jour:0,focus:0,idees:0,shoots:0,shoot:1,news:0,clients:1,biblio:1,moi:1,install:2,sync:2};
-const PARENT={shoot:'shoots',clients:'home',biblio:'home',moi:'home',install:'moi',sync:'moi'};
+const PARENT={shoot:'shoots',clients:'home',biblio:'home',moi:'home',install:'moi',sync:'moi',ideaview:'idees'};
 let curScreen='home',lastTab='home',navGen=0;const backOf={};
 function scr(s){return document.querySelector('.screen[data-s="'+s+'"]')}
 function go(s,how){if(MG)closeMag(true);if(!scr(s))s='home';const prev=curScreen;
@@ -2963,15 +2990,38 @@ function boards(){const p=S.profile;if(!Array.isArray(p.boards))p.boards=[];retu
 function colOf(i){return boards().some(b=>b.id===i.col)?i.col:''}
 function padCard(i){const k=IDEA_KIND[i.kind]||IDEA_KIND.note;let host='';try{host=i.url?new URL(i.url).hostname.replace(/^www\./,''):''}catch(e){}
  const v=videoInfo(i.url),img=i.img||(v&&v.thumb)||'';
- return '<button class="padc" draggable="true" data-drag="i:'+i.id+'" data-act="iopen:'+i.id+'">'+(img?'<img src="'+esc(img)+'" alt="" referrerpolicy="no-referrer" draggable="false">':'')+'<span class="padt">'+esc(i.title)+'</span>'+(i.text?'<span class="padx">'+esc(i.text)+'</span>':'')+
-  (host?'<span class="padl">'+svg('link',13)+esc(host)+'</span>':i.kind==='read'?'<span class="padl">'+svg(k[0],13)+esc(i.sub||k[1])+'</span>':'')+'</button>'}
+ return '<button class="padc" draggable="true" data-drag="i:'+i.id+'" data-act="iopen:'+i.id+'">'+(img?'<img src="'+esc(img)+'" alt="" referrerpolicy="no-referrer" draggable="false">':'')+'<span class="padtag k-'+k[2]+'">'+esc(i.kind==='read'&&i.done?'Lu':k[1])+'</span><span class="padt">'+esc(i.title)+'</span>'+(i.text?'<span class="padx">'+esc(i.text)+'</span>':'')+
+  (host?'<span class="padl">'+svg('link',13)+'<span>'+esc(host)+'</span></span>':i.kind==='read'?'<span class="padl">'+svg(k[0],13)+'<span>'+esc(i.sub||k[1])+'</span></span>':'')+'</button>'}
 function renderIdees(){const el=document.getElementById('sc-idees'),old=el.querySelector('.pad'),x=old?old.scrollLeft:0,B=boards();
  const loose=S.ideas.filter(i=>!colOf(i));
- const col=(id,name,list)=>'<section class="padcol" data-drop="c:'+id+'"><header><b>'+esc(name)+'</b>'+(id?'<button class="padm" data-act="bmenu:'+id+'" aria-label="Options de la colonne">'+svg('dots',16)+'</button>':'')+'</header><button class="padadd" data-act="inew:'+id+'" aria-label="Ajouter une carte">'+svg('add',18)+'</button>'+list.map(padCard).join('')+'</section>';
- let h=studioSeg('idees')+pageHead('idees','Tes colonnes, tes cartes.',MAC?'<button class="btn pri" data-act="idea-add">'+svg('add',15)+'Nouvelle carte</button>':'')+
+ const total=S.ideas.length,media=S.ideas.filter(i=>i.img||videoInfo(i.url)).length,classed=S.ideas.filter(i=>colOf(i)).length,pct=total?Math.round(classed/total*100):0;
+ const istat=(ic,label,val,sub,c)=>'<div class="ist ist-'+c+'"><div class="ist-h">'+svg(ic,17)+'<span>'+label+'</span></div><div class="ist-v">'+val+'</div><div class="ist-s">'+sub+'</div></div>';
+ const tiles='<div class="istats">'+istat('idees','Cartes',total,plural(B.length,'colonne'),'purple')+istat('gallery','Médias',media,media?'image / vidéo':'aucun pour l\'instant','coral')+istat('check','Classées',pct+' %',classed+' / '+total,'blue')+'</div>';
+ const col=(id,name,list)=>'<section class="padcol" data-drop="c:'+id+'"><header><b>'+esc(name)+'</b><span class="padn">'+list.length+'</span>'+(id?'<button class="padm" data-act="bmenu:'+id+'" aria-label="Options de la colonne">'+svg('dots',16)+'</button>':'')+'</header><button class="padadd" data-act="inew:'+id+'" aria-label="Ajouter une carte">'+svg('add',18)+'</button>'+list.map(padCard).join('')+'</section>';
+ let h=studioSeg('idees')+pageHead('idees',plural(total,'carte')+' · '+plural(B.length,'colonne'),MAC?'<button class="btn pri" data-act="idea-add">'+svg('add',15)+'Nouvelle carte</button>':'')+tiles+
   '<div class="pad">'+(loose.length||!B.length?col('','À classer',loose):'')+B.map(b=>col(b.id,b.name,S.ideas.filter(i=>i.col===b.id))).join('')+
   '<button class="padnew" data-act="bnew">'+svg('add',17)+'Ajouter une colonne</button></div>';
  el.innerHTML=wrap(h);const p=el.querySelector('.pad');if(p)p.scrollLeft=x}
+let curIdea=null;
+function openIdeaView(id){const i=S.ideas.find(x=>x.id===id);if(!i)return;curIdea=id;renderIdeaView();go('ideaview','push')}
+function renderIdeaView(){const el=document.getElementById('sc-ideaview');if(!el)return;const i=S.ideas.find(x=>x.id===curIdea);
+ const top='<div class="idv-top"><button class="circ" data-act="back:idees" aria-label="Retour">'+svg('back',20)+'</button>'+(i?'<button class="circ" data-act="iedit:'+i.id+'" aria-label="Modifier">'+svg('edit',18)+'</button>':'')+'</div>';
+ if(!i){el.innerHTML=wrap(top+'<div class="idv-empty">Carte introuvable.</div>');return}
+ const k=IDEA_KIND[i.kind]||IDEA_KIND.note,colName=(boards().find(b=>b.id===i.col)||{}).name;
+ const v=videoInfo(i.url),img=i.img||(v&&v.thumb)||'';let host='';try{host=i.url?new URL(i.url).hostname.replace(/^www\./,''):''}catch(e){}
+ let h=top+'<div class="idview">';
+ if(img)h+='<div class="idv-hero"'+(v?' data-act="vidplay:'+esc(i.url)+'"':'')+'><img src="'+esc(img)+'" alt="" referrerpolicy="no-referrer">'+(v?'<span class="idv-play">'+svg('playf',24)+'</span>':'')+'</div>';
+ h+='<div class="idv-tags"><span class="padtag k-'+k[2]+'">'+esc(i.kind==='read'&&i.done?'Lu':k[1])+'</span>'+(colName?'<span class="padtag k-blue">'+esc(colName)+'</span>':'<span class="padtag k-yellow">À classer</span>')+'</div>';
+ h+='<h1 class="idv-title">'+esc(i.title)+'</h1>';
+ if(i.text)h+='<div class="idv-text">'+esc(i.text).replace(/\n/g,'<br>')+'</div>';
+ if(i.url)h+='<a class="idv-link" href="'+esc(i.url)+'" target="_blank" rel="noopener noreferrer">'+svg('link',15)+'<span>'+esc(host||i.url)+'</span>'+svg('ext',14)+'</a>';
+ h+='<div class="idv-acts">';
+ if(i.kind==='read'&&i.body&&i.body.length)h+='<button class="btn pri full" data-act="readidea:'+i.id+'">'+svg('book',16)+'Lire l\'article</button>';
+ else if(v)h+='<button class="btn pri full" data-act="vidplay:'+esc(i.url)+'">'+svg('playf',15)+'Regarder la vidéo</button>';
+ else if(i.url)h+='<button class="btn pri full" data-act="openurl:'+i.id+'">'+svg('ext',15)+'Ouvrir le lien</button>';
+ h+='<button class="btn light" data-act="iedit:'+i.id+'">'+svg('edit',15)+'Modifier la carte</button>';
+ h+='</div></div>';
+ el.innerHTML=wrap(h)}
 function boardNew(id){const b=id&&boards().find(x=>x.id===id);promptSheet({icon:'idees',eye:'Colonne',title:b?'Renommer la colonne':'Nouvelle colonne',fields:[{id:'bN',ph:'Ex. Plans, Reels, Matos à acheter',val:b?b.name:''}],ok:b?'Enregistrer':'Créer',onok:()=>{const n=fval('bN');if(!n){toast('Donne un nom');return}if(b)b.name=n;else boards().push({id:uid(),name:n});S.profile.boards=boards().slice();save();closeSheet();render();hap('light')}})}
 function boardMenu(id){const b=boards().find(x=>x.id===id);if(!b)return;const armed=delArmId==='b'+id&&Date.now()-delArm<4000;
  showSheet(xb()+shHead('idees','Colonne',b.name)+'<div class="list">'+sRow('edit','Renommer','','bren:'+id)+sRow('back','Déplacer à gauche','','bmove:'+id+':-1')+sRow('caret','Déplacer à droite','','bmove:'+id+':1')+'</div><button class="btn light red full" data-act="bdel:'+id+'">'+svg('trash',16)+(armed?'Toucher encore pour supprimer':'Supprimer la colonne (les cartes restent)')+'</button>','boardmenu')}
@@ -3032,9 +3082,10 @@ function extraAct(cmd,arg){const p=arg.split(':'),id=p[0],i=+p[1];
   case 'bmove':{const B=boards().slice(),a=B.findIndex(b=>b.id===id),z=a+i;if(a>=0&&z>=0&&z<B.length){B.splice(z,0,B.splice(a,1)[0]);S.profile.boards=B;save();render()}closeSheet();return true}
   case 'bdel':if(arm('b'+id,()=>boardMenu(id))){S.profile.boards=boards().filter(b=>b.id!==id);S.ideas.forEach(x=>{if(x.col===id)x.col=''});save();closeSheet();render()}return true;
   case 'inew':ideaSheet(null,arg);return true;
-  case 'iopen':ideaSheet(id);return true;
+  case 'iopen':openIdeaView(id);return true;
+  case 'iedit':if(open)closeSheet();ideaSheet(id);return true;
   case 'isave':ideaSave(id);return true;
-  case 'idel':if(arm(id,()=>ideaSheet(id))){S.ideas=S.ideas.filter(x=>x.id!==id);save();closeSheet();render();toast('Carte supprimée')}return true;
+  case 'idel':if(arm(id,()=>ideaSheet(id))){S.ideas=S.ideas.filter(x=>x.id!==id);save();closeSheet();if(curScreen==='ideaview')goBack('idees');render();toast('Carte supprimée')}return true;
  }
  return false}
 

@@ -8,6 +8,10 @@ const IC={
  moi:{b:'<circle cx="10" cy="10" r="7.1"/><circle cx="10" cy="8.4" r="2.5"/><path d="M5.45 15.15c1-1.55 2.6-2.45 4.55-2.45s3.55.9 4.55 2.45"/>'},
  book:{b:'<path d="M10 5.6C8.55 4.45 6.6 3.95 3.5 4.05V15c3.1-.1 5.05.4 6.5 1.55C11.45 15.4 13.4 14.9 16.5 15V4.05c-3.1-.1-5.05.4-6.5 1.55Z"/><path d="M10 5.6v10.95"/>'},
  add:{b:'<path d="M10 4.25v11.5M4.25 10h11.5"/>'},
+ star:{b:'<path d="M10 3.1l2.1 4.55 4.95.55-3.7 3.35 1 4.9L10 14.4l-4.35 2.45 1-4.9-3.7-3.35 4.95-.55Z"/>'},
+ starf:{f:1,b:'<path d="M10 2.9l2.19 4.74 5.16.57-3.85 3.49 1.04 5.1L10 14.3l-4.53 2.49 1.04-5.1-3.85-3.49 5.16-.57Z"/>'},
+ grid:{b:'<rect x="3.6" y="3.6" width="5.2" height="5.2" rx="1.1"/><rect x="11.2" y="3.6" width="5.2" height="5.2" rx="1.1"/><rect x="3.6" y="11.2" width="5.2" height="5.2" rx="1.1"/><rect x="11.2" y="11.2" width="5.2" height="5.2" rx="1.1"/>'},
+ person:{b:'<circle cx="10" cy="7" r="3.1"/><path d="M4.6 16.3a5.4 5.4 0 0 1 10.8 0"/>'},
  caret:{b:'<path d="M8 5.25 12.75 10 8 14.75"/>'},
  back:{b:'<path d="M12.25 4.75 7 10l5.25 5.25"/>'},
  down:{b:'<path d="M5.25 8 10 12.75 14.75 8"/>'},
@@ -831,15 +835,40 @@ function renderMoi(){const p=S.profile,ed=expiryDays(),me=MAC?macPeerExpiry():nu
  document.getElementById('sc-moi').innerHTML=wrap(h);
 }
 
-function renderBiblio(){const r=S.books.find(b=>b.status==='reading');
- let h=backTo('home')+pageHead('biblio',plural(S.books.length,'livre')+' · '+S.reading.todayMin+' min lues aujourd\'hui','<button class="btn pri'+(MAC?'':' sm')+'" data-act="bookimport">'+svg('add',15)+'Importer un PDF</button>');
- if(r)h+='<div style="margin-top:14px">'+bookCard(r)+'</div>';
- h+=sec('Bibliothèque',null,null,S.books.length)+'<div class="gal">'+S.books.map(b=>{const pct=b.pages?Math.round(b.page/b.pages*100):0;const st=b.status==='done'?'Terminé':(b.status==='to_read'?'À lire':pct+' %');const armed=delArmId===b.id&&Date.now()-delArm<4000;
-  return '<div class="gwrap"><button class="gcard" data-act="reader:'+b.id+'">'+bcov(b,'gcov')+'<span class="gbd"><span class="gt">'+esc(b.title)+'</span><span class="gs">'+esc(b.author)+' · '+st+'</span>'+pbar(pct)+'</span></button>'+'<button class="gdel'+(armed?' arm':'')+'" data-act="bookdel:'+b.id+'" aria-label="Supprimer le livre">'+svg(armed?'check':'trash',15)+'</button></div>'}).join('')+
-  '<button class="gcard add" data-act="bookimport">'+svg('add',20)+'<span>Importer un PDF</span></button></div>';
+function biblioMigrate(){let ch=false;for(const b of S.books){if(!b.importedAt){b.importedAt=Date.now()-S.books.indexOf(b)*1000;ch=true}if(b.status==='done'&&!b.finishedAt){b.finishedAt=b.importedAt;ch=true}}if(ch)save()}
+function bySortFin(a,b){return (b.finishedAt||b.importedAt||0)-(a.finishedAt||a.importedAt||0)||a.title.localeCompare(b.title,'fr')}
+function biblioGroups(view,books){
+ const by=(keyFn,sortKeys)=>{const m=new Map();for(const b of books){const k=keyFn(b);if(!m.has(k))m.set(k,[]);m.get(k).push(b)}let keys=[...m.keys()];keys=sortKeys(keys);return keys.map(k=>({key:k,items:m.get(k)}))};
+ if(view==='list')return[{label:null,items:books.slice().sort(bySortFin)}];
+ if(view==='title')return by(b=>(b.title[0]||'#').toUpperCase(),ks=>ks.sort()).map(g=>({label:g.key,items:g.items.sort((a,b)=>a.title.localeCompare(b.title,'fr'))}));
+ if(view==='author')return by(b=>b.author||'Auteur inconnu',ks=>ks.sort((a,b)=>a.localeCompare(b,'fr'))).map(g=>({label:g.key,items:g.items}));
+ if(view==='genre')return by(b=>b.genre||'Sans genre',ks=>ks.sort((a,b)=>a==='Sans genre'?1:b==='Sans genre'?-1:a.localeCompare(b,'fr'))).map(g=>({label:g.key,items:g.items}));
+ if(view==='rating')return by(b=>b.rating||0,ks=>ks.sort((a,b)=>b-a)).map(g=>({label:g.key?'★'.repeat(g.key):'Non noté',items:g.items.sort(bySortFin)}));
+ return by(b=>{if(b.status==='done'&&b.finishedAt){const d=new Date(b.finishedAt);return d.getFullYear()*12+d.getMonth()}return b.status==='reading'?-1:-2},ks=>ks.sort((a,b)=>b-a)).map(g=>{let label;const k=g.key;if(k===-1)label='En cours';else if(k===-2)label='À lire';else{label=new Date(Math.floor(k/12),k%12,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'});label=label.charAt(0).toUpperCase()+label.slice(1)}return{label,items:g.items.sort(bySortFin)}})}
+function bookTile(b){const armed=delArmId===b.id&&Date.now()-delArm<4000;
+ const pct=b.status==='done'?100:(b.pages?Math.round(b.page/b.pages*100):0);
+ const line=pct+' %'+(b.status==='done'&&b.rating?' · <span class="bt-st">'+'★'.repeat(b.rating)+'</span>':'');
+ return '<div class="bt"><button class="bt-c" data-act="reader:'+b.id+'">'+bcov(b,'bt-cov')+'</button>'
+  +'<button class="bt-del'+(armed?' arm':'')+'" data-act="bookdel:'+b.id+'" aria-label="Supprimer le livre">'+svg(armed?'check':'trash',14)+'</button>'
+  +'<div class="bt-t">'+esc(b.title)+'</div><div class="bt-bar'+(pct>=100?' done':'')+'"><i style="width:'+pct+'%"></i></div><div class="bt-s">'+line+'</div></div>'}
+function biblioGridHTML(){const view=(S.read&&S.read.bView)||'month',q=bQuery.trim().toLowerCase();
+ const all=q?S.books.filter(b=>(b.title+' '+(b.author||'')+' '+(b.genre||'')).toLowerCase().indexOf(q)>=0):S.books;
+ if(!all.length)return '<div class="blib-empty">'+(q?'Aucun livre ne correspond.':'Aucun livre pour l\'instant. Touche + pour importer un PDF.')+'</div>';
+ return biblioGroups(view,all).map(g=>'<div class="bgrp">'+(g.label?'<div class="bgrp-h"><span class="bgrp-t">'+esc(g.label)+'</span><span class="bgrp-n">'+svg('book',13)+plural(g.items.length,'livre')+'</span></div>':'')+'<div class="bgrid">'+g.items.map(bookTile).join('')+'</div></div>').join('')}
+function renderBiblio(){biblioMigrate();const r=S.books.find(b=>b.status==='reading');const view=(S.read&&S.read.bView)||'month';
+ const yearN=S.books.filter(b=>b.status==='done'&&b.finishedAt&&new Date(b.finishedAt).getFullYear()===new Date().getFullYear()).length;
+ let h=backTo('home')+'<h1 class="bhd">Lecture</h1>';
+ if(r)h+='<div style="margin:2px 0 16px">'+bookCard(r)+'</div>';
+ h+='<div class="blib"><div class="blib-top"><div class="blib-c">'+svg('book',22)+'<div><div class="blib-n">'+plural(S.books.length,'livre')+'</div><div class="blib-sub">'+yearN+' cette année</div></div></div>'
+  +'<div class="blib-act"><button class="blib-ib'+(bSearch?' on':'')+'" data-act="booksearch" aria-label="Rechercher">'+svg('search',18)+'</button><button class="blib-ib" data-act="bookimport" aria-label="Importer un PDF">'+svg('add',18)+'</button></div></div>'
+  +(bSearch?'<input class="blib-q" id="bQ" type="text" placeholder="Rechercher un titre, un auteur…" value="'+esc(bQuery)+'">':'')
+  +'<div class="blib-tabs">'+[['list','Liste','list'],['month','Par mois','cal'],['genre','Genre','grid'],['author','Auteur','person'],['rating','Note','star'],['title','Titre','text']].map(t=>'<button class="blib-tab'+(view===t[0]?' on':'')+'" data-act="bview:'+t[0]+'">'+svg(t[2],15)+'<span>'+t[1]+'</span></button>').join('')+'</div></div>';
+ h+='<div id="bGroups">'+biblioGridHTML()+'</div>';
  if(S.concepts.length)h+=sec('Carnet',null,null,S.concepts.length)+'<div class="notes">'+S.concepts.slice(0,30).map(c=>'<div class="quote serif">'+esc(c.explanation)+'<div class="qr">'+esc(c.ref)+'</div></div>').join('')+'</div>';
  document.getElementById('sc-biblio').innerHTML=wrap(h);
+ if(bSearch){const el=document.getElementById('bQ');if(el){el.focus();el.oninput=()=>{bQuery=el.value;clearTimeout(bQT);bQT=setTimeout(()=>{const g=document.getElementById('bGroups');if(g)g.innerHTML=biblioGridHTML()},160)}}}
 }
+let bQT=null;
 
 /* ========== IMPORT DE LIVRES PDF ========== */
 // pdf.js chargé à la demande (fichiers dans vendor/) ; le worker tourne via un blob pour marcher hors ligne (web, iPhone, Mac)
@@ -938,8 +967,10 @@ function rdData(kind,id){
 function typoFR(t){return t.replace(/« /g,'«\u00A0').replace(/ »/g,'\u00A0»').replace(/ :/g,'\u00A0:').replace(/ ([;!?])/g,'\u202F$1')}
 function rdBlocksHTML(blocks){return blocks.map(b=>{if(b[0]==='img')return '<figure><img src="'+esc(b[1])+'" alt="" loading="lazy" decoding="async" onerror="this.closest(\'figure\').remove()">'+(b[2]?'<figcaption>'+esc(b[2])+'</figcaption>':'')+'</figure>';if(b[0]==='vid')return '';const t=typoFR(esc(b[1]));return b[0]==='h2'?'<h2>'+t+'</h2>':b[0]==='q'?'<blockquote>'+t+'</blockquote>':b[0]==='li'?'<p class="li">'+t+'</p>':'<p>'+t+'</p>'}).join('')}
 function rdEndHTML(){if(RD.kind==='b'){const b=RD.book;
-  return '<div class="rd-end"><div class="rde-k">'+(RD.sample?'FIN DE L\'EXTRAIT':'FIN DU CHAPITRE')+'</div><div class="rde-t">Où en es-tu dans « '+esc(b.title)+' » ?</div>'+
+  return '<div class="rd-end" id="rdEnd"><div class="rde-k">'+(RD.sample?'FIN DE L\'EXTRAIT':'FIN DU CHAPITRE')+'</div><div class="rde-t">Où en es-tu dans « '+esc(b.title)+' » ?</div>'+
   '<div class="rde-pg"><button class="rp-b" data-act="rd-page:-10">−10</button><button class="rp-b" data-act="rd-page:-1">−1</button><div class="rde-n" id="rdPage">p. '+b.page+' / '+b.pages+'</div><button class="rp-b" data-act="rd-page:1">+1</button><button class="rp-b" data-act="rd-page:10">+10</button></div>'+
+  '<div class="rde-lbl">Ta note</div><div class="rde-rate">'+[1,2,3,4,5].map(i=>'<button class="rde-star'+((b.rating||0)>=i?' on':'')+'" data-act="rd-rate:'+i+'" aria-label="'+i+'/5">'+svg((b.rating||0)>=i?'starf':'star',24)+'</button>').join('')+'</div>'+
+  '<div class="rde-lbl">Genre</div><div class="rde-gen">'+['Roman','Essai','BD','Jeunesse','Pro','Autre'].map(g=>'<button class="rde-gchip'+(b.genre===g?' on':'')+'" data-act="rd-genre:'+g+'">'+esc(g)+'</button>').join('')+'</div>'+
   '</div>'}
  const it=RD.item;return '<div class="rd-end"><div class="rde-k">FIN DE L\'ARTICLE</div><div class="rde-row"><button class="rp-b acc" data-act="rd-done">'+svg('check',18)+(it.done?'Lu':'Marquer comme lu')+'</button>'+(it.url?'<button class="rp-b" data-act="rd-source">Source</button>':'')+'</div></div>'}
 function rdProgress(){const sc=document.getElementById('rdScroll');if(!sc)return 0;const max=sc.scrollHeight-sc.clientHeight;return max>0?Math.min(1,Math.max(0,sc.scrollTop/max)):1}
@@ -1032,7 +1063,9 @@ function rdAct(cmd,arg){const el=document.getElementById('reader');if(!RD||!el)r
   case 'rd-keep':{const t=rdPanelSel;if(!t)break;const ref=(RD.kind==='b'?RD.book.title+' · p. '+RD.book.page:(RD.item.site||RD.item.title))+' · '+Math.round(rdProgress()*100)+' %';
    S.concepts.unshift({title:t.split(' ').slice(0,6).join(' ')+'…',explanation:t.length>600?t.slice(0,600)+'…':t,ref});save();el.classList.remove('ask');try{window.getSelection().removeAllRanges()}catch(e){}rdSel='';hap('success');toast('Gardé dans ton carnet');break}
   case 'rd-sum':{const box=document.getElementById('rdSum');const s=summarize(RD.blocks.filter(b=>b[0]!=='img'&&b[0]!=='vid'),3);box.innerHTML=s.length?'<div class="rph" style="margin:12px 2px 0">Les phrases clés du texte :</div><ol>'+s.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'<div class="rph" style="margin-top:12px">Texte trop court pour un résumé.</div>';hap('light');break}
-  case 'rd-page':{const b=RD.book;b.page=Math.max(0,Math.min(b.pages,b.page+(+arg)));b.status=b.page>=b.pages?'done':(b.page>0?'reading':b.status);save();const n=document.getElementById('rdPage');if(n)n.textContent='p. '+b.page+' / '+b.pages;hap('light');if(b.status==='done')toast('Livre terminé 🎉');break}
+  case 'rd-page':{const b=RD.book;const was=b.status;b.page=Math.max(0,Math.min(b.pages,b.page+(+arg)));b.status=b.page>=b.pages?'done':(b.page>0?'reading':b.status);if(b.status==='done'&&!b.finishedAt)b.finishedAt=Date.now();save();const n=document.getElementById('rdPage');if(n)n.textContent='p. '+b.page+' / '+b.pages;hap('light');if(b.status==='done'&&was!=='done')toast('Livre terminé 🎉');break}
+  case 'rd-rate':{const b=RD.book,v=+arg;b.rating=(v===b.rating?0:v);save();document.querySelectorAll('#rdEnd .rde-star').forEach((el,i)=>{const on=(b.rating||0)>=i+1;el.classList.toggle('on',on);el.innerHTML=svg(on?'starf':'star',24)});hap('light');break}
+  case 'rd-genre':{const b=RD.book;b.genre=(b.genre===arg?'':arg);save();document.querySelectorAll('#rdEnd .rde-gchip').forEach(el=>el.classList.toggle('on',el.getAttribute('data-act')==='rd-genre:'+(b.genre||'\u0000')));hap('light');break}
   case 'rd-done':{RD.item.done=true;save();hap('success');toast('Article marqué comme lu');closeReader();break}
   case 'rd-source':if(RD.item&&RD.item.url)window.open(RD.item.url,'_blank');break;
  }}
@@ -1122,7 +1155,7 @@ function sheetData(key){
 // en-tête d'une fiche : icône (nom d'icône de Me ou emoji), sur-titre, titre, description
 function shHead(ic,eye,title,desc){return '<div class="shh">'+(ic?'<div class="sh-ic">'+(IC[ic]?svg(ic,24):esc(ic))+'</div>':'')+(eye?'<div class="sh-k">'+esc(eye)+'</div>':'')+(title?'<h2 class="sh-t">'+esc(title)+'</h2>':'')+(desc?'<div class="sh-d">'+desc+'</div>':'')+'</div>'}
 function todoRow(text,on,act,pop){return '<button class="todo'+(on?' on':'')+'" data-act="'+act+'"><span class="chk'+(on?' on':'')+(pop?' pop':'')+'">'+svg('check',13)+'</span><span class="tt">'+esc(text)+'</span></button>'}
-let delArm=0,delArmId=null;
+let delArm=0,delArmId=null,bQuery='',bSearch=false;
 function build(d){let h=xb();
  if(d.type==='stat'){h+=shHead(d.icon,d.eye)+'<div class="big"><b>'+esc(d.big)+'</b>'+(d.u?'<span class="u">'+esc(d.u)+'</span>':'')+(d.delta?'<span class="chip sm on">'+esc(d.delta)+'</span>':'')+'</div><div class="sh-d">'+d.sub+'</div>'+barsHTML(d)+
   (d.foot?'<div class="callout"><span class="ce">'+svg(d.fe,18)+'</span><div class="cb"><div class="cp">'+d.foot+'</div></div></div>':'')}
@@ -1375,6 +1408,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'reader':if(open)closeSheet();openReader('b',arg);break;
   case 'bookimport':if(open)closeSheet();bookImport();break;
   case 'bookdel':bookDel(arg);break;
+  case 'bview':S.read.bView=arg;save();renderBiblio();hap('light');break;
+  case 'booksearch':bSearch=!bSearch;if(!bSearch)bQuery='';renderBiblio();hap('light');break;
   case 'readidea':if(open)closeSheet();openArticle(arg);break;
   case 'openurl':{const it=S.ideas.find(x=>x.id===arg);if(it&&it.url)window.open(it.url,'_blank');break;}
     case 'notif':toggleNotif();break;

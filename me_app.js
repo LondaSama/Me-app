@@ -215,7 +215,7 @@ function bookCard(b){const pct=b.pages?Math.round(b.page/b.pages*100):0;
  return '<button class="bk" data-act="reader:'+b.id+'">'+bcov(b,'bkc')+'<span class="bkb"><span class="ck">Reprendre la lecture</span><span class="bkt">'+esc(b.title)+'</span><span class="bks">'+esc(b.author)+' · page '+b.page+' sur '+b.pages+'</span><span class="bkp">'+pbar(pct)+'<span>'+pct+' %</span></span></span></button>'}
 
 /* ========== ÉCRANS ========== */
-function render(){renderHome();renderJour();renderClients();renderFocus();renderIdees();renderShoots();if(!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.shoot))renderShoot();renderNews();renderMoi();renderBiblio();renderInstall();renderSync();renderTabs();}
+function render(){renderHome();renderJour();renderClients();renderFocus();renderIdees();renderShoots();if(!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.shoot))renderShoot();renderNews();renderMoi();renderBiblio();renderInstall();renderSync();renderTabs();if(curScreen==='ideaview'&&typeof renderIdeaView==='function')renderIdeaView();}
 
 function renderTabs(){const el=document.getElementById('tabs');
  if(MAC){const p=S.profile,dp=dayProgress();// app Mac : barre latérale (profil, recherche, créer, espaces, synchro)
@@ -1331,7 +1331,7 @@ function scheduleExpiry(){if(!isNative||!S.expiry)return;const exp=new Date(S.ex
 // 5 onglets ; les pages secondaires glissent depuis la droite sur iPhone (et repartent par la droite au retour)
 const TABS=['home','jour','focus','shoots','idees','news'];
 const DEPTH={home:0,jour:0,focus:0,idees:0,shoots:0,shoot:1,news:0,clients:1,biblio:1,moi:1,install:2,sync:2};
-const PARENT={shoot:'shoots',clients:'home',biblio:'home',moi:'home',install:'moi',sync:'moi'};
+const PARENT={shoot:'shoots',clients:'home',biblio:'home',moi:'home',install:'moi',sync:'moi',ideaview:'idees'};
 let curScreen='home',lastTab='home',navGen=0;const backOf={};
 function scr(s){return document.querySelector('.screen[data-s="'+s+'"]')}
 function go(s,how){if(MG)closeMag(true);if(!scr(s))s='home';const prev=curScreen;

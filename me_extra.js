@@ -18,7 +18,7 @@ let VP=null,LASTACT=null;
 document.addEventListener('click',e=>{LASTACT=e.target.closest?e.target.closest('[data-act]'):null},true);
 function natCmd(cmd,o){o=o||{};if(MAC)return mac(cmd,o);const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.meWeb;if(isNative&&h){h.postMessage(Object.assign({cmd},o));return Promise.resolve(true)}return Promise.resolve(null)}
 function vplayStop(){if(!VP)return;cancelAnimationFrame(VP.raf);const f=VP.float,bx=VP.box;VP=null;natCmd('vstop');if(bx&&bx.classList)bx.classList.remove('live');if(f)f.remove()}
-function vplayStart(u,box,float){const v=videoInfo(u);if(!v){openExt(u);return}vplayStop();VP={box,float,raf:0,last:''};box.classList.add('live');
+function vplayStart(u,box,float){const v=videoInfo(u);if(!v){openExt(u);return}vplayStop();VP={box,float,url:u,raf:0,last:''};box.classList.add('live');
  if(v.file){box.innerHTML='<video src="'+esc(v.src)+'" controls autoplay playsinline style="width:100%;height:100%;background:#000;border-radius:inherit"></video>';return}
  if(!MAC&&!(isNative&&window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.meWeb)){box.innerHTML='<iframe src="'+esc(v.src)+'" style="border:0;width:100%;height:100%" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>';return}
  const tick=()=>{if(!VP||VP.box!==box)return;if(!box.isConnected){vplayStop();return}
@@ -28,6 +28,22 @@ function vplayStart(u,box,float){const v=videoInfo(u);if(!v){openExt(u);return}v
   VP.raf=requestAnimationFrame(tick)};tick()}
 function vplayFloat(u){const f=document.createElement('div');f.className='vfloat';f.innerHTML='<button class="circ vx" aria-label="Fermer">'+svg('close',19)+'</button><div class="vbox"></div>';document.body.appendChild(f);
  f.querySelector('.vx').onclick=()=>vplayStop();f.addEventListener('click',e=>{if(e.target===f)vplayStop()});vplayStart(u,f.querySelector('.vbox'),f)}
+// quitter l'article pendant une vidéo → elle devient une mini-fenêtre flottante (PiP) qui reste jusqu'à ce qu'on la ferme
+function vplayPipOnClose(){if(VP&&!VP.pip&&VP.box&&VP.box.closest&&VP.box.closest('.mag'))vplayToPip();else if(VP&&!VP.pip&&VP.float)vplayStop()}
+function vplayToPip(){if(!VP||VP.pip)return;const u=VP.url;if(!u){vplayStop();return}cancelAnimationFrame(VP.raf);
+ const prevBox=VP.box,prevFloat=VP.float;
+ const f=document.createElement('div');f.className='vpip';f.innerHTML='<div class="vpbar"><span class="vpt">Vidéo</span><button class="vpx" aria-label="Fermer la vidéo">'+svg('close',15)+'</button></div><div class="vpbox"></div>';
+ document.body.appendChild(f);const box=f.querySelector('.vpbox');
+ f.querySelector('.vpx').addEventListener('click',e=>{e.stopPropagation();vplayStop()});
+ VP.pip=true;VP.box=box;VP.float=f;VP.last='';
+ const media=prevBox&&prevBox.querySelector&&prevBox.querySelector('iframe,video');
+ if(media){box.appendChild(media);if(prevFloat&&prevFloat!==f)prevFloat.remove();return}
+ const v=videoInfo(u);if(!v){vplayStop();return}
+ const tick=()=>{if(!VP||VP.box!==box)return;if(!box.isConnected){vplayStop();return}
+  const r=box.getBoundingClientRect(),k=[r.left,r.top,r.width,r.height].map(n=>Math.round(n*2)).join();
+  if(k!==VP.last){VP.last=k;natCmd('vplay',{url:v.src,x:r.left,y:r.top,w:r.width,h:r.height,show:true})}
+  VP.raf=requestAnimationFrame(tick)};tick();
+ if(prevFloat&&prevFloat!==f)prevFloat.remove()}
 function playVideo(u){const v=videoInfo(u);if(!v){openExt(u);return}hap('light');const a=LASTACT;
  if(a&&a.classList.contains('mgvid')){vplayStart(u,a);return}
  const hd=MG&&MG.el.querySelector('.mgh');if(hd&&a&&a.closest&&a.closest('.mag')){vplayStart(u,hd);return}
@@ -62,8 +78,8 @@ let TRENDS=null,trBusy=false;
 function trLoad(){if(TRENDS)return TRENDS;try{TRENDS=JSON.parse(localStorage.getItem('me-trends')||'null')}catch(e){}if(!TRENDS||!Array.isArray(TRENDS.items))TRENDS={at:0,items:[]};return TRENDS}
 /* ---------- les 3 sujets qui reviennent le plus dans TES flux ---------- */
 const BUZZ_STOP=new Set(('le la les un une des du de au aux et ou ni mais donc or car que qui quoi dont ou a dans par pour sur sous avec sans vers chez entre contre selon depuis pendant avant apres est sont ete etre avoir fait font cette ces cet son sa ses leur leurs mon ton notre votre plus moins tres trop bien plutot comme aussi alors ainsi cela ceci celui celle ceux nos vos on nous vous ils elles elle lui se ne pas rien tout tous toute toutes quel quelle quels quelles ddvd apres selon face video videos news info infos jour jours ans quand encore deja non oui ici entre peut peuvent dit dire deux trois '+
- 'the and for are was were has have had this that with from your you our their his her its not but all one two new now how why what who when which will can video news about into over after before more most best top than then out off per via amid says said get got new').split(' ').filter(Boolean));
-function buzzNorm(w){return w.toLowerCase().replace(/[’']/g,'')}
+ 'janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre lundi mardi mercredi jeudi vendredi samedi dimanche matin soir semaine mois annee annees heure heures minute minutes monde pays ville january february march april may june july august september october november december monday tuesday wednesday thursday friday saturday sunday week month year years day days first second third show solo live standard premier premiere grand grande selon tout week-end annonce annoncent lance lancent devoile devoilee revele revelee prepare arrive prochaine nouveau nouvelle nouvel nouveaux pourquoi comment entier entiere the and for are was were has have had this that with from your you our their his her its not but all one two new now how why what who when which will can video news about into over after before more most best top than then out off per via amid says said get got new').split(' ').filter(Boolean));
+function buzzNorm(w){return w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’']/g,'')}
 function buzzItems(){nsLoad();const ids=new Set(feeds().map(f=>f&&f.id));return NS.items.filter(x=>x&&ids.has(x.src))}
 function computeBuzz(){const items=buzzItems();if(items.length<4)return [];
  const df={},rep={},disp={};

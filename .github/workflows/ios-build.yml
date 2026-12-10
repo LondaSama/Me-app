@@ -30,6 +30,9 @@ jobs:
       - name: Dépendances
         run: npm ci
 
+      - name: Assembler l'app web (build.py)
+        run: python3 build.py
+
       - name: Copier l'app web dans le projet iOS (+ CocoaPods)
         run: npx cap sync ios
 

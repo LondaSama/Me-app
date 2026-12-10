@@ -168,6 +168,8 @@ function pageHead(key,desc,right,title){return '<div class="phead"><div class="p
 function backTo(to,right){return MAC?'':'<div class="navrow"><button class="circ" data-act="back:'+to+'" aria-label="Retour">'+svg('back',20)+'</button>'+(right||'')+'</div>'}
 function prop(ic,label,val,act){const t=act?'button':'div';return '<'+t+' class="prop"'+(act?' data-act="'+act+'"':'')+'><span class="pk">'+svg(ic,17)+label+'</span><span class="pv">'+val+'</span></'+t+'>'}
 function pbar(pct){return '<span class="pbar"><i style="width:'+Math.max(0,Math.min(100,pct)).toFixed(1)+'%"></i></span>'}
+// couverture d'un livre : l'image d'origine du PDF si on l'a, sinon une pastille colorée au titre
+function bcov(b,cls){return b.cover?'<span class="'+cls+' hascov"><img src="'+esc(b.cover)+'" alt="" loading="lazy" decoding="async"></span>':'<span class="'+cls+'" style="--bc:'+esc(b.color)+'">'+esc(b.title)+'</span>'}
 function lc1(t){return t?t.charAt(0).toLowerCase()+t.slice(1):t}
 function cap1(t){return t?t.charAt(0).toUpperCase()+t.slice(1):t}
 function frnb(s){return s.replace(/« /g,'«\u00a0').replace(/ ([»:;?!])/g,'\u00a0$1')}
@@ -206,7 +208,7 @@ function clientCard(c,dark){const d=c.checks.filter(x=>x[1]).length,t=c.checks.l
  return '<button class="ccard'+(dark?' dark':'')+'" data-act="sheet:client:'+c.id+'">'+(dark?waves():'')+'<span class="cct">'+cIcon(c,'lg')+(c.priority?'<span class="prio">Priorité</span>':'')+'</span><span class="ccn">'+esc(c.name)+'</span><span class="cck">'+esc(c.kind||'Client')+'</span><span class="ccp">'+pbar(t?d/t*100:0)+'<span>'+d+'/'+t+'</span></span><span class="cca">'+svg('caret',16)+'</span></button>'}
 function clientRow(c){const o=c.checks.filter(x=>!x[1]).length;return '<button class="row" data-act="sheet:client:'+c.id+'"><span class="ri ri-c">'+cIcon(c)+'</span><span class="rb"><span class="rt">'+esc(c.name)+'</span><span class="rs">'+esc(c.kind||'Client')+'</span></span><span class="rv">'+(o?plural(o,'tâche'):'À jour')+'</span>'+chev()+'</button>'}
 function bookCard(b){const pct=b.pages?Math.round(b.page/b.pages*100):0;
- return '<button class="bk" data-act="reader:'+b.id+'"><span class="bkc" style="--bc:'+esc(b.color)+'">'+esc(b.title)+'</span><span class="bkb"><span class="ck">Reprendre la lecture</span><span class="bkt">'+esc(b.title)+'</span><span class="bks">'+esc(b.author)+' · page '+b.page+' sur '+b.pages+'</span><span class="bkp">'+pbar(pct)+'<span>'+pct+' %</span></span></span></button>'}
+ return '<button class="bk" data-act="reader:'+b.id+'">'+bcov(b,'bkc')+'<span class="bkb"><span class="ck">Reprendre la lecture</span><span class="bkt">'+esc(b.title)+'</span><span class="bks">'+esc(b.author)+' · page '+b.page+' sur '+b.pages+'</span><span class="bkp">'+pbar(pct)+'<span>'+pct+' %</span></span></span></button>'}
 
 /* ========== ÉCRANS ========== */
 function render(){renderHome();renderJour();renderClients();renderFocus();renderIdees();renderShoots();if(!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.shoot))renderShoot();renderNews();renderMoi();renderBiblio();renderInstall();renderSync();renderTabs();}
@@ -614,7 +616,7 @@ async function refreshNews(force){const fs=feeds();if(newsBusy||!fs.length)retur
    if(f.kind==='page'){let d=null;try{d=new DOMParser().parseFromString(t,'text/html')}catch(e){}p=d&&scrapeDoc(d,f.url)}else p=parseFeed(t,f.url);
    if(!p)throw new Error('Flux illisible');if(!f.title&&p.title){f.title=stripHtml(p.title).slice(0,60);save()}ingest(f,p)}
   catch(e){NS.err[f.id]=(e&&e.message)||'Erreur';NS.at[f.id]=Date.now()-15*60000}finally{newsBusy=Math.max(0,newsBusy-1)}});
- nsSave();newsBusy=0;newsSig='';renderNews();enrichImages()}
+ nsSave();newsBusy=0;newsSig='';renderNews();if(typeof refreshTrends==='function')refreshTrends();enrichImages()}
 // articles sans image : on va chercher l'image de partage de la page (et on garde l'article pour une lecture immédiate)
 async function enrichImages(){if(!(isNative||MAC))return;nsLoad();const todo=NS.items.slice(0,24).filter(x=>!x.img&&!x.noimg&&x.link&&!isVid(x.link)).slice(0,6);if(!todo.length)return;
  await pool(todo,3,async x=>{try{const a=await fetchArticle(x);if(a&&a.img)x.img=a.img;else x.noimg=1}catch(e){x.noimg=1}});nsSave();newsSig='';renderNews()}
@@ -830,10 +832,10 @@ function renderMoi(){const p=S.profile,ed=expiryDays(),me=MAC?macPeerExpiry():nu
 }
 
 function renderBiblio(){const r=S.books.find(b=>b.status==='reading');
- let h=backTo('home')+pageHead('biblio',plural(S.books.length,'livre')+' · '+S.reading.todayMin+' min lues aujourd\'hui');
+ let h=backTo('home')+pageHead('biblio',plural(S.books.length,'livre')+' · '+S.reading.todayMin+' min lues aujourd\'hui','<button class="btn pri'+(MAC?'':' sm')+'" data-act="bookimport">'+svg('add',15)+'Importer un PDF</button>');
  if(r)h+='<div style="margin-top:14px">'+bookCard(r)+'</div>';
  h+=sec('Bibliothèque',null,null,S.books.length)+'<div class="gal">'+S.books.map(b=>{const pct=b.pages?Math.round(b.page/b.pages*100):0;const st=b.status==='done'?'Terminé':(b.status==='to_read'?'À lire':pct+' %');const armed=delArmId===b.id&&Date.now()-delArm<4000;
-  return '<div class="gwrap"><button class="gcard" data-act="reader:'+b.id+'"><span class="gcov" style="--bc:'+esc(b.color)+'">'+esc(b.title)+'</span><span class="gbd"><span class="gt">'+esc(b.title)+'</span><span class="gs">'+esc(b.author)+' · '+st+'</span>'+pbar(pct)+'</span></button>'+'<button class="gdel'+(armed?' arm':'')+'" data-act="bookdel:'+b.id+'" aria-label="Supprimer le livre">'+svg(armed?'check':'trash',15)+'</button></div>'}).join('')+
+  return '<div class="gwrap"><button class="gcard" data-act="reader:'+b.id+'">'+bcov(b,'gcov')+'<span class="gbd"><span class="gt">'+esc(b.title)+'</span><span class="gs">'+esc(b.author)+' · '+st+'</span>'+pbar(pct)+'</span></button>'+'<button class="gdel'+(armed?' arm':'')+'" data-act="bookdel:'+b.id+'" aria-label="Supprimer le livre">'+svg(armed?'check':'trash',15)+'</button></div>'}).join('')+
   '<button class="gcard add" data-act="bookimport">'+svg('add',20)+'<span>Importer un PDF</span></button></div>';
  if(S.concepts.length)h+=sec('Carnet',null,null,S.concepts.length)+'<div class="notes">'+S.concepts.slice(0,30).map(c=>'<div class="quote serif">'+esc(c.explanation)+'<div class="qr">'+esc(c.ref)+'</div></div>').join('')+'</div>';
  document.getElementById('sc-biblio').innerHTML=wrap(h);
@@ -865,7 +867,10 @@ async function pdfToBook(file){bookBusy=true;
  try{toast('Lecture du PDF…');await ensurePdf();
   const buf=new Uint8Array(await file.arrayBuffer());
   const pdf=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise;
-  const n=pdf.numPages;let lines='';
+  const n=pdf.numPages;let lines='',cover='';
+  try{const pg=await pdf.getPage(1),v0=pg.getViewport({scale:1}),sc=Math.min(2,360/v0.width),vp=pg.getViewport({scale:sc});
+   const cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+   await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;cover=cv.toDataURL('image/jpeg',0.72)}catch(e){}
   for(let i=1;i<=n;i++){const page=await pdf.getPage(i);const tc=await page.getTextContent();let lb='';
    for(const it of tc.items){lb+=it.str;if(it.hasEOL){lines+=lb.trim()+'\n';lb=''}else lb+=' '}
    if(lb.trim())lines+=lb.trim()+'\n';lines+='\n';
@@ -877,7 +882,7 @@ async function pdfToBook(file){bookBusy=true;
   try{const md=await pdf.getMetadata();if(md&&md.info){if(md.info.Title&&md.info.Title.trim())title=md.info.Title.trim();if(md.info.Author&&md.info.Author.trim())author=md.info.Author.trim()}}catch(e){}
   const colors=['#C94B3A','#3E6B8C','#5B7A52','#8C5A3E','#6D5B8C','#B06A2E'];
   const chars=paras.reduce((a,x)=>a+x.length,0);
-  const b={id:uid(),title,author,color:colors[S.books.length%colors.length],pages:n,page:0,status:'reading',body:paras.map(x=>['p',x])};
+  const b={id:uid(),title,author,color:colors[S.books.length%colors.length],cover,pages:n,page:0,status:'reading',body:paras.map(x=>['p',x])};
   S.books.unshift(b);save();render();hap('success');
   toast(chars>600000?'Livre importé (volumineux : la synchro peut être lente)':'Livre importé');
   openReader('b',b.id);

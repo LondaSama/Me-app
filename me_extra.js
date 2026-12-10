@@ -60,23 +60,36 @@ function translateBtn(x){return x.link&&!videoInfo(x.link)&&!looksFrench(x.title
 /* ---------- 3 sujets qui font le buzz (tendances Google, France) ---------- */
 let TRENDS=null,trBusy=false;
 function trLoad(){if(TRENDS)return TRENDS;try{TRENDS=JSON.parse(localStorage.getItem('me-trends')||'null')}catch(e){}if(!TRENDS||!Array.isArray(TRENDS.items))TRENDS={at:0,items:[]};return TRENDS}
-function parseTrends(xml){const d=new DOMParser().parseFromString(xml,'text/xml'),out=[],used=new Set();
- const tx=(el,n)=>{const c=el.getElementsByTagName(n)[0];return c?c.textContent.trim():''};
- for(const it of d.getElementsByTagName('item')){const n=it.getElementsByTagName('ht:news_item')[0];if(!n)continue;
-  const title=tx(n,'ht:news_item_title'),link=tx(n,'ht:news_item_url'),src=tx(n,'ht:news_item_source')||'Tendance',topic=tx(it,'title');
-  const words=title.toLowerCase().split(/[^a-zà-ÿ0-9]+/).filter(w=>w.length>4);
-  if(!title||!/^https?:/.test(link)||used.has('s:'+src)||words.filter(w=>used.has(w)).length>1)continue;
-  used.add('s:'+src);words.forEach(w=>used.add(w));
-  const img=tx(n,'ht:news_item_picture')||tx(it,'ht:picture');
-  out.push({id:'trend-'+h53(link),src:'tr:'+src,title:frsp(title),link,img:/^https:/.test(img)?img:'',ex:'',au:'',date:Date.parse(tx(it,'pubDate'))||Date.now(),topic});
+/* ---------- les 3 sujets qui reviennent le plus dans TES flux ---------- */
+const BUZZ_STOP=new Set(('le la les un une des du de au aux et ou ni mais donc or car que qui quoi dont ou a dans par pour sur sous avec sans vers chez entre contre selon depuis pendant avant apres est sont ete etre avoir fait font cette ces cet son sa ses leur leurs mon ton notre votre plus moins tres trop bien plutot comme aussi alors ainsi cela ceci celui celle ceux nos vos on nous vous ils elles elle lui se ne pas rien tout tous toute toutes quel quelle quels quelles ddvd apres selon face video videos news info infos jour jours ans quand encore deja non oui ici entre peut peuvent dit dire deux trois '+
+ 'the and for are was were has have had this that with from your you our their his her its not but all one two new now how why what who when which will can video news about into over after before more most best top than then out off per via amid says said get got new').split(' ').filter(Boolean));
+function buzzNorm(w){return w.toLowerCase().replace(/[’']/g,'')}
+function buzzItems(){nsLoad();const ids=new Set(feeds().map(f=>f&&f.id));return NS.items.filter(x=>x&&ids.has(x.src))}
+function computeBuzz(){const items=buzzItems();if(items.length<4)return [];
+ const df={},rep={},disp={};
+ for(const it of items){const toks=((it.title||'')+' . '+(it.ex||'')).split(/[^A-Za-zÀ-ſ0-9’']+/).filter(Boolean);
+  const seen=new Set();
+  const add=(k,show)=>{if(seen.has(k))return;seen.add(k);df[k]=(df[k]||0)+1;if(!disp[k])disp[k]=show;if(!rep[k]||it.date>rep[k].date)rep[k]=it};
+  for(let i=0;i<toks.length;i++){const w=toks[i],nw=buzzNorm(w);const ok=nw.length>=4&&!BUZZ_STOP.has(nw)&&!/^\d+$/.test(nw);
+   if(ok)add('u:'+nw,w);
+   if(i+1<toks.length){const w2=toks[i+1],nw2=buzzNorm(w2);
+    if(nw.length>=3&&nw2.length>=3&&!BUZZ_STOP.has(nw)&&!BUZZ_STOP.has(nw2)&&!/^\d+$/.test(nw)&&!/^\d+$/.test(nw2))add('b:'+nw+' '+nw2,w+' '+w2)}}}
+ const isCap=w=>/^[A-ZÀ-Þ]/.test(w||'');
+ const score=k=>df[k]*(k[0]==='b'?1.7:1)*(isCap(disp[k])?1.35:1);
+ const cands=Object.keys(df).filter(k=>df[k]>=2).sort((a,b)=>score(b)-score(a));
+ const out=[],usedW=new Set(),usedRep=new Set();
+ for(const k of cands){const norm=k.slice(2),ws=norm.split(' ');
+  if(ws.some(w=>usedW.has(w)))continue;const r=rep[k];if(r&&usedRep.has(r.id))continue;
+  ws.forEach(w=>usedW.add(w));if(r)usedRep.add(r.id);
+  out.push({id:r?r.id:'',topic:cap1(disp[k]),title:r?r.title:cap1(disp[k]),img:(r&&r.img)||'',src:'tr:'+df[k],count:df[k]});
   if(out.length===3)break}
  return out}
-async function refreshTrends(){trLoad();if(trBusy||Date.now()-TRENDS.at<3600e3)return;trBusy=true;
- try{const items=parseTrends(await nGet('https://trends.google.com/trending/rss?geo=FR'));if(items.length){TRENDS={at:Date.now(),items};try{localStorage.setItem('me-trends',JSON.stringify(TRENDS))}catch(e){}renderHome()}}catch(e){}
- trBusy=false}
-function trendsSlide(){const el=document.querySelector('#sc-home .htitle');if(!el)return;const L=trLoad().items;if(!L.length)return;
+function refreshTrends(force){trLoad();const items=computeBuzz();const sig=items.map(x=>x.topic+x.id).join('|');
+ if(!force&&sig===(TRENDS.sig||''))return;TRENDS={at:Date.now(),items,sig};try{localStorage.setItem('me-trends',JSON.stringify(TRENDS))}catch(e){}
+ if(document.getElementById('sc-home'))renderHome()}
+function trendsSlide(){const el=document.querySelector('#sc-home .htitle');if(!el)return;const L=(trLoad().items||[]).filter(x=>x.id);if(L.length<2)return;
  const at=el.nextElementSibling&&el.nextElementSibling.classList.contains('search')?el.nextElementSibling:el;
- at.insertAdjacentHTML('afterend',sec('Ça fait le buzz','News','go:news')+'<div class="trs">'+L.map(x=>'<button class="trc" data-act="newsopen:'+x.id+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'<span class="trb"><span class="trk">'+esc(x.topic)+'</span><b>'+esc(x.title)+'</b><small>'+esc(x.src.slice(3))+'</small></span></button>').join('')+'</div>')}
+ at.insertAdjacentHTML('afterend',sec('Ca fait le buzz','News','go:news')+'<div class="trs">'+L.map(x=>'<button class="trc" data-act="newsopen:'+x.id+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'<span class="trb"><span class="trk">'+esc(x.topic)+'</span><b>'+esc(x.title)+'</b><small>'+esc(plural(x.count,'article'))+'</small></span></button>').join('')+'</div>')}
 
 /* ---------- sessions spontanées + minuteur en haut ---------- */
 let sesT=null;

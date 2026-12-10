@@ -787,7 +787,7 @@ function magFill(){if(!MG)return;MG.ready=true;const x=MG.x,a=MG.a,el=MG.el,b=el
  b.innerHTML=blocksHTML(a.blocks);const d=el.querySelector('.mgd'),f0=a.blocks.find(z=>z[0]==='p');if(d&&f0&&norm(f0[1]).replace(/\s+/g,' ').slice(0,60)===norm(x.ex).replace(/\s+/g,' ').slice(0,60))d.remove();
  const k=el.querySelector('.mgmin');if(k)k.textContent=a.mins+' min de lecture';const by=el.querySelector('.mgau');if(by&&!by.textContent&&a.au)by.textContent='Par '+a.au;
  if(!x.img&&a.img){x.img=a.img;nsSave();newsSig='';const h=el.querySelector('.mgh');if(h){h.classList.remove('noimg');h.innerHTML=heroHTML(x)+playBtn(x)}magStatus()}}
-function closeMag(now){if(!MG)return;if(typeof vplayStop==='function')vplayStop();const el=MG.el;MG=null;document.body.classList.remove('magon');if(isNative&&!RD)statusBarFor(false);if(now||reduce){el.remove();return}el.classList.add('out');setTimeout(()=>el.remove(),200)}
+function closeMag(now){if(!MG)return;if(typeof vplayPipOnClose==='function')vplayPipOnClose();const el=MG.el;MG=null;document.body.classList.remove('magon');if(isNative&&!RD)statusBarFor(false);if(now||reduce){el.remove();return}el.classList.add('out');setTimeout(()=>el.remove(),200)}
 function magSave(){if(!MG)return;const x=MG.x,a=MG.a,f=feedOf(x.src);if(x.link&&S.ideas.some(i=>i.url===x.link)){toast('Déjà dans tes idées · À lire');return}
  const it={id:uid(),kind:'read',title:x.title,url:x.link,sub:fname(f)+' · '+((a&&a.mins)||1)+' min'};const body=a?a.blocks.filter(z=>z[0]!=='img'&&z[0]!=='vid').map(z=>[z[0],z[1]]):null;
  if(body&&body.length>2){it.body=body;it.mins=a.mins;it.site=fname(f)}S.ideas.unshift(it);save();render();hap('success');toast('Gardé dans Idées · À lire')}

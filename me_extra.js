@@ -13,9 +13,48 @@ function openWeb(o){if(!o||!/^https:|^http:/.test(o.url||''))return;
  const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.meWeb;
  if(isNative&&h){h.postMessage(o);return}
  window.open(o.url,'_blank')}
-function playVideo(u){const v=videoInfo(u);if(!v){openExt(u);return}openWeb(v.file?{url:v.src,file:true}:{url:v.src,embed:true});hap('light')}
+/* lecteur intégré : le lecteur natif est posé pile sur l'emplacement de la vidéo et le suit (défilement compris) */
+let VP=null,LASTACT=null;
+document.addEventListener('click',e=>{LASTACT=e.target.closest?e.target.closest('[data-act]'):null},true);
+function natCmd(cmd,o){o=o||{};if(MAC)return mac(cmd,o);const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.meWeb;if(isNative&&h){h.postMessage(Object.assign({cmd},o));return Promise.resolve(true)}return Promise.resolve(null)}
+function vplayStop(){if(!VP)return;cancelAnimationFrame(VP.raf);const f=VP.float,bx=VP.box;VP=null;natCmd('vstop');if(bx&&bx.classList)bx.classList.remove('live');if(f)f.remove()}
+function vplayStart(u,box,float){const v=videoInfo(u);if(!v){openExt(u);return}vplayStop();VP={box,float,raf:0,last:''};box.classList.add('live');
+ if(v.file){box.innerHTML='<video src="'+esc(v.src)+'" controls autoplay playsinline style="width:100%;height:100%;background:#000;border-radius:inherit"></video>';return}
+ if(!MAC&&!(isNative&&window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.meWeb)){box.innerHTML='<iframe src="'+esc(v.src)+'" style="border:0;width:100%;height:100%" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>';return}
+ const tick=()=>{if(!VP||VP.box!==box)return;if(!box.isConnected){vplayStop();return}
+  const r=box.getBoundingClientRect(),bar=box.closest&&box.closest('.mag')&&box.closest('.mag').querySelector('.mgbar'),top=Math.max(r.top,bar?bar.getBoundingClientRect().bottom:0),hh=Math.min(r.bottom,innerHeight)-top,show=r.width>0&&hh>48;
+  const k=[r.left,top,r.width,hh].map(n=>Math.round(n*2)).join()+show;
+  if(k!==VP.last){VP.last=k;natCmd('vplay',{url:v.src,x:r.left,y:top,w:r.width,h:Math.max(hh,0),show})}
+  VP.raf=requestAnimationFrame(tick)};tick()}
+function vplayFloat(u){const f=document.createElement('div');f.className='vfloat';f.innerHTML='<button class="circ vx" aria-label="Fermer">'+svg('close',19)+'</button><div class="vbox"></div>';document.body.appendChild(f);
+ f.querySelector('.vx').onclick=()=>vplayStop();f.addEventListener('click',e=>{if(e.target===f)vplayStop()});vplayStart(u,f.querySelector('.vbox'),f)}
+function playVideo(u){const v=videoInfo(u);if(!v){openExt(u);return}hap('light');const a=LASTACT;
+ if(a&&a.classList.contains('mgvid')){vplayStart(u,a);return}
+ const hd=MG&&MG.el.querySelector('.mgh');if(hd&&a&&a.closest&&a.closest('.mag')){vplayStart(u,hd);return}
+ vplayFloat(u)}
 function vidBlock(u){const v=videoInfo(u);if(!v)return '';return '<button class="mgvid" data-act="vidplay:'+esc(u)+'" aria-label="Lire la vidéo">'+(v.thumb?'<img src="'+esc(v.thumb)+'" alt="" referrerpolicy="no-referrer">':'')+'<span>'+svg('playf',24)+'</span></button>'}
 function looksFrench(t){const w=(t||'').toLowerCase().split(/[^a-zà-ÿ]+/).filter(Boolean);if(w.length<8)return false;const fr=new Set(['le','la','les','des','une','est','que','qui','dans','pour','sur','avec','pas','au','aux','du','ce','cette','son','ses','plus','mais']);return w.filter(x=>fr.has(x)).length/w.length>.1}
+/* ---------- traduction dans l'app (moteur Apple, sur l'appareil) ---------- */
+function trNative(texts){const T=t=>Promise.race([t,new Promise(r=>setTimeout(()=>r({error:'Délai dépassé'}),180000))]);
+ if(MAC)return T(mac('translate',{texts}));const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.meTr;
+ if(isNative&&h)return T(h.postMessage({texts}));return Promise.resolve({error:'La traduction marche dans l\'app iPhone ou Mac'})}
+function magLang(){const m=MG;if(!m)return;const x=m.x,fr=m.showFr&&m.fr,el=m.el,t=el.querySelector('.mgt'),d=el.querySelector('.mgd'),b=el.querySelector('.mgb'),btn=el.querySelector('.mgtr');
+ if(t)t.textContent=fr?m.fr.title:x.title;if(d)d.textContent=fr?m.fr.ex:(x.ex||'');
+ if(m.a&&b)b.innerHTML=blocksHTML(fr?m.fr.blocks:m.a.blocks);
+ if(btn){btn.disabled=false;btn.innerHTML=svg('globe',15)+(fr?'Voir l\'original':'Traduire en français')}}
+async function magTranslate(){const m=MG;if(!m||m.trBusy)return;
+ if(m.fr){m.showFr=!m.showFr;magLang();hap('light');return}
+ if(!m.ready){toast('L\'article se charge…');return}
+ const btn=m.el.querySelector('.mgtr'),x=m.x,a=m.a,idx=[],txt=[];
+ const add=(ref,t)=>{if(t&&t.trim()){idx.push(ref);txt.push(t)}};
+ add('t',x.title);add('d',x.ex);if(a)a.blocks.forEach((z,i)=>{if(z[0]==='vid')return;add(z[0]==='img'?'c'+i:'b'+i,z[0]==='img'?z[2]:z[1])});
+ m.trBusy=true;if(btn){btn.disabled=true;btn.innerHTML=svg('globe',15)+'Traduction en cours…'}
+ let r;try{r=await trNative(txt)}catch(e){r={error:String(e&&e.message||e)}}
+ m.trBusy=false;if(MG!==m)return;
+ if(!r||!r.texts||r.texts.length!==txt.length){if(btn){btn.disabled=false;btn.innerHTML=svg('globe',15)+'Traduire en français'}toast((r&&r.error)||'Traduction impossible');return}
+ const fr={title:x.title,ex:x.ex||'',blocks:a?a.blocks.map(z=>z.slice()):[]};
+ idx.forEach((k,j)=>{const t=r.texts[j];if(k==='t')fr.title=t;else if(k==='d')fr.ex=t;else{const i=+k.slice(1);if(k[0]==='c')fr.blocks[i][2]=t;else fr.blocks[i][1]=t}});
+ m.fr=fr;m.showFr=true;magLang();hap('success')}
 function translateBtn(x){return x.link&&!videoInfo(x.link)&&!looksFrench(x.title+' '+(x.ex||''))?'<button class="btn light sm mgtr" data-act="magtr">'+svg('globe',15)+'Traduire en français</button>':''}
 
 /* ---------- 3 sujets qui font le buzz (tendances Google, France) ---------- */
@@ -178,7 +217,7 @@ function extraAct(cmd,arg){const p=arg.split(':'),id=p[0],i=+p[1];
  switch(cmd){
   case 'vidplay':playVideo(arg);return true;
   case 'magplay':if(MG)playVideo(MG.x.link);return true;
-  case 'magtr':if(MG)openWeb({url:'https://translate.google.com/translate?sl=auto&tl=fr&u='+encodeURIComponent(MG.x.link)});return true;
+  case 'magtr':magTranslate();return true;
   case 'sesopen':if(open)closeSheet();openSession();return true;
   case 'sesstart':startSession();return true;
   case 'sescheck':{const s=curSession();if(s&&s.tasks[+arg]){s.tasks[+arg][1]=!s.tasks[+arg][1];save();if(s.tasks.every(t=>t[1]))endSession();else{openSession();hap('light')}}return true}

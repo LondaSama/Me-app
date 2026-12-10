@@ -35,6 +35,11 @@ final class Native {
             }
             reply(true)
         case "web": app?.openViewer(b); reply(true)
+        case "vplay": app?.vplay(b); reply(true)
+        case "vstop": app?.vstop(); reply(true)
+        case "translate":
+            let host: NSView = app?.web?.webView.superview ?? NSView()
+            MeTranslator.shared.translate(b["texts"] as? [String] ?? [], host: host, reply: reply)
         case "openApp": reply(Native.openApp(b["name"] as? String ?? ""))
         case "copy":
             NSPasteboard.general.clearContents()
@@ -43,6 +48,7 @@ final class Native {
         case "http": Native.http(b, reply: reply)
         case "persist": reply(Store.persist(b))
         case "restore": reply(Store.restore())
+        case "recover": reply(Store.recover())
         case "loginItem": reply(Native.loginItem(b["on"] as? Bool))
         case "log": Journal.write(String((b["msg"] as? String ?? "").prefix(300))); reply(true)
         default: reply(nil)
@@ -254,6 +260,14 @@ enum Store {
             for old in all.dropLast(14) { try? fm.removeItem(at: backups.appendingPathComponent(old)) }
         }
         return true
+    }
+
+    /// récupération ponctuelle : si recuperer.json existe, on le donne à la page une seule fois (puis il est renommé)
+    static func recover() -> Any? {
+        let f = dir.appendingPathComponent("recuperer.json")
+        guard let s = try? String(contentsOf: f, encoding: .utf8), !s.isEmpty else { return nil }
+        try? FileManager.default.moveItem(at: f, to: dir.appendingPathComponent("recuperer-fait.json"))
+        return s
     }
 
     static func restore() -> Any? {

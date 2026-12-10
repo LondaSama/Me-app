@@ -53,7 +53,7 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             OTHER_LDFLAGS='$(inherited) -weak_framework Translation' \
-            build > xcodebuild.log 2>&1 || { grep -E "error:|\*\* BUILD FAILED" xcodebuild.log | head -40; tail -80 xcodebuild.log; exit 1; }
+            build > xcodebuild.log 2>&1 || { grep -E "error:|\*\* BUILD FAILED" xcodebuild.log | head -12 | cut -c1-400 | sed 's/^/::error::/'; tail -80 xcodebuild.log; exit 1; }
           tail -3 xcodebuild.log
 
       - name: Fabriquer Me.ipa

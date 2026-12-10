@@ -1,6 +1,8 @@
 import UIKit
 import Capacitor
 import WebKit
+import SwiftUI
+import Translation
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -84,21 +86,132 @@ final class MeViewer: NSObject, WKScriptMessageHandler {
     static let shared = MeViewer()
     private var attached = false
     private weak var host: UIViewController?
+    private weak var web: WKWebView?
+    private var player: WKWebView?
+    private var playerURL = ""
 
     static func attach(to vc: CAPBridgeViewController?) {
         guard !shared.attached, let vc = vc, let web = vc.webView else { return }
         web.configuration.userContentController.add(shared, name: "meWeb")
         shared.host = vc
+        shared.web = web
+        web.configuration.userContentController.addScriptMessageHandler(MeTranslator.shared, contentWorld: .page, name: "meTr")
+        MeTranslator.shared.host = vc
         shared.attached = true
     }
 
     func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
+        if let b = message.body as? [String: Any], let cmd = b["cmd"] as? String {
+            if cmd == "vplay" { vplay(b) } else if cmd == "vstop" { vstop() }
+            return
+        }
         guard let b = message.body as? [String: Any], let s = b["url"] as? String, let url = URL(string: s),
               ["http", "https"].contains(url.scheme?.lowercased() ?? "") else { return }
         let page = MeViewerPage(url: url, embed: b["embed"] as? Bool ?? false)
         let nav = UINavigationController(rootViewController: page)
         nav.modalPresentationStyle = .pageSheet
         host?.present(nav, animated: true)
+    }
+}
+
+extension MeViewer {
+    /// lecteur vidéo posé dans la page, à l'emplacement donné par le JS (suit le défilement)
+    func vplay(_ b: [String: Any]) {
+        guard let web = web, let s = b["url"] as? String, let url = URL(string: s),
+              ["http", "https"].contains(url.scheme?.lowercased() ?? "") else { return }
+        func n(_ k: String) -> CGFloat { CGFloat((b[k] as? NSNumber)?.doubleValue ?? 0) }
+        if player == nil || playerURL != s {
+            player?.removeFromSuperview()
+            let cfg = WKWebViewConfiguration()
+            cfg.allowsInlineMediaPlayback = true
+            cfg.mediaTypesRequiringUserActionForPlayback = []
+            let w = WKWebView(frame: .zero, configuration: cfg)
+            w.isOpaque = false
+            w.backgroundColor = .black
+            w.scrollView.isScrollEnabled = false
+            let src = s.replacingOccurrences(of: "\"", with: "%22")
+            w.loadHTMLString("<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><body style='margin:0;background:#000;height:100vh'><iframe src=\"\(src)\" style='border:0;width:100%;height:100%' allow='autoplay; fullscreen; encrypted-media; picture-in-picture' referrerpolicy='strict-origin-when-cross-origin' allowfullscreen></iframe>",
+                             baseURL: URL(string: "https://com.theo.me/"))
+            web.addSubview(w)
+            player = w
+            playerURL = s
+        }
+        player?.frame = CGRect(x: n("x"), y: n("y"), width: n("w"), height: n("h"))
+        player?.isHidden = !((b["show"] as? NSNumber)?.boolValue ?? true)
+    }
+
+    func vstop() {
+        player?.loadHTMLString("", baseURL: nil)
+        player?.removeFromSuperview()
+        player = nil
+        playerURL = ""
+    }
+}
+
+/// Traduction en français dans l'app, par le moteur d'Apple (sur l'appareil, iOS 18 ou plus).
+@available(iOS 18.0, *)
+final class TranslatorModel: ObservableObject {
+    @Published var config: TranslationSession.Configuration?
+    var texts: [String] = []
+    var finish: (([String]?, String?) -> Void)?
+}
+
+@available(iOS 18.0, *)
+struct TranslatorHost: View {
+    @ObservedObject var model: TranslatorModel
+    var body: some View {
+        Color.clear.frame(width: 2, height: 2)
+            .translationTask(model.config) { session in
+                let texts = model.texts
+                do {
+                    let reqs = texts.enumerated().map { TranslationSession.Request(sourceText: $0.element, clientIdentifier: String($0.offset)) }
+                    let res = try await session.translations(from: reqs)
+                    var out = texts
+                    for r in res { if let c = r.clientIdentifier, let i = Int(c), i < out.count { out[i] = r.targetText } }
+                    model.finish?(out, nil)
+                } catch {
+                    model.finish?(nil, error.localizedDescription)
+                }
+            }
+    }
+}
+
+final class MeTranslator: NSObject, WKScriptMessageHandlerWithReply {
+    static let shared = MeTranslator()
+    weak var host: UIViewController?
+    private var box: Any?
+    private var hosting: Any?
+
+    func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage,
+                               replyHandler: @escaping (Any?, String?) -> Void) {
+        let texts = (message.body as? [String: Any])?["texts"] as? [String] ?? []
+        guard #available(iOS 18.0, *) else { replyHandler(["error": "La traduction demande iOS 18 ou plus"], nil); return }
+        guard let host = host else { replyHandler(["error": "Traduction indisponible"], nil); return }
+        let model: TranslatorModel
+        if let m = box as? TranslatorModel { model = m } else {
+            model = TranslatorModel()
+            box = model
+            let hc = UIHostingController(rootView: TranslatorHost(model: model))
+            hc.view.backgroundColor = .clear
+            hc.view.isUserInteractionEnabled = false
+            hc.view.frame = CGRect(x: 0, y: 0, width: 2, height: 2)
+            host.addChild(hc)
+            host.view.addSubview(hc.view)
+            hc.didMove(toParent: host)
+            hosting = hc
+        }
+        model.texts = texts
+        model.finish = { out, err in
+            DispatchQueue.main.async {
+                model.finish = nil
+                if let out = out { replyHandler(["texts": out], nil) } else { replyHandler(["error": err ?? "Traduction impossible"], nil) }
+            }
+        }
+        if model.config == nil {
+            model.config = TranslationSession.Configuration(source: nil, target: Locale.Language(identifier: "fr"))
+        } else {
+            model.config?.invalidate()
+        }
     }
 }
 

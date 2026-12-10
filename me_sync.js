@@ -354,6 +354,13 @@ async function macBoot(){
  try{if(!localStorage.getItem('me-state')){const r=await mac('restore');if(r&&r.state){localStorage.setItem('me-state',r.state);if(r.sync)localStorage.setItem(SYK,r.sync);if(r.dev)localStorage.setItem('me-dev',r.dev)}}}catch(e){}
  MACINFO=(await mac('info'))||{};if('tb' in MACINFO)window.meNative.chrome(MACINFO);MACSRV=(await mac('server'))||{};const li=await mac('loginItem',{});MACLOGIN=!!(li&&li.on);
  boot();
+ // récupération ponctuelle de données (ne remplit que ce qui est vide ; la synchro les renvoie ensuite à l'iPhone)
+ try{const rc=await mac('recover');if(rc){const o=JSON.parse(rc),p=S.profile;let n=0;
+  if(Array.isArray(o.feeds)){if(!Array.isArray(p.feeds))p.feeds=[];const have=new Set(p.feeds.map(f=>f&&f.url)),ids=new Set(p.feeds.map(f=>f&&f.id));for(const f of o.feeds){if(f&&!have.has(f.url)&&!ids.has(f.id)){p.feeds.push(f);n++}}}
+  if(Array.isArray(o.shoots)&&o.shoots.length&&!(p.shoots||[]).length){p.shoots=o.shoots;n++}
+  if(Array.isArray(o.kit)&&o.kit.length>(p.kit||[]).length){p.kit=o.kit;n++}
+  if(n){save();if(typeof renderNews==='function')renderNews();if(typeof refreshNews==='function')setTimeout(()=>refreshNews(true),800);toast('Sources et tournage récupérés ✓')}
+  mac('log',{msg:'récupération : '+n+' élément(s) restauré(s)'})}}catch(e){mac('log',{msg:'récupération échouée : '+e})}
  mac('log',{msg:'page chargée · chiffrement '+(window.crypto&&crypto.subtle?'disponible':'INDISPONIBLE')+' · contexte sûr '+window.isSecureContext+' · jumelé '+!!(SY&&SY.key)+' · cloud '+!!(SY&&SY.cloud)+' · appareil neuf '+!!(SY&&SY.pristine)+' · iPhones '+Object.keys((SY&&SY.peers)||{}).length+' · barre de titre '+(MACINFO.tb||0)+'/'+(MACINFO.tlx||0)+' · page '+innerWidth+'×'+innerHeight});
  macPersistSoon();   // la copie sur le disque suit l'état du démarrage (mises à jour comprises)
  setTimeout(async()=>{MACSRV=(await mac('server'))||{};renderSync()},2500)}

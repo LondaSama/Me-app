@@ -1074,6 +1074,11 @@ body.mac .mgb figcaption{padding:9px 0 0}
 /* ---- vidéos, tendances, sessions, matrice, fiche client, tableau d'idées ---- */
 .mgvid{position:relative;display:block;width:100%;aspect-ratio:16/9;margin:18px 0;border-radius:16px;overflow:hidden;background:#111}
 .mgvid img{width:100%;height:100%;object-fit:cover;margin:0}
+.mgvid.live span,.mgvid.live img{opacity:0}
+.vfloat{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.vbox{width:min(92vw,880px);aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
+.vx{align-self:flex-end;margin-right:max(4vw,calc(50vw - 440px))}
+.mgtr:disabled{opacity:.6}
 .mgvid span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);color:#fff}
 .mgtr{margin-top:14px}
 .trs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 6px;scrollbar-width:none}
@@ -2592,12 +2597,12 @@ async function loadMag(x){const id=x.id;let a=artLoad()[id]||null;
  if(!a){const c=NCONTENT.get(id);if(c){const b=htmlBlocks(c,x.link||'',x.img);if(textLen(b)>600)a={blocks:b,img:x.img,au:x.au,mins:readMins(b)}}}
  if(!a&&x.link&&!isVid(x.link)){try{a=await fetchArticle(x)}catch(e){a=null}}
  if(!MG||MG.id!==id)return;MG.a=a&&a.blocks&&textLen(a.blocks)>200?a:null;magFill()}
-function magFill(){if(!MG)return;const x=MG.x,a=MG.a,el=MG.el,b=el.querySelector('.mgb');if(!b)return;
+function magFill(){if(!MG)return;MG.ready=true;const x=MG.x,a=MG.a,el=MG.el,b=el.querySelector('.mgb');if(!b)return;
  if(!a){b.innerHTML='<p class="mgno">'+(isVid(x.link)?'Touche le bouton lecture pour la regarder ici.':(isNative||MAC)?'Ce site ne laisse pas lire l\'article ici\u00a0: la suite est sur le site.':'Dans un navigateur, la plupart des sites bloquent la lecture intégrée. Ouvre l\'article sur le site, ou utilise l\'app iPhone ou Mac.')+'</p>';return}
  b.innerHTML=blocksHTML(a.blocks);const d=el.querySelector('.mgd'),f0=a.blocks.find(z=>z[0]==='p');if(d&&f0&&norm(f0[1]).replace(/\s+/g,' ').slice(0,60)===norm(x.ex).replace(/\s+/g,' ').slice(0,60))d.remove();
  const k=el.querySelector('.mgmin');if(k)k.textContent=a.mins+' min de lecture';const by=el.querySelector('.mgau');if(by&&!by.textContent&&a.au)by.textContent='Par '+a.au;
  if(!x.img&&a.img){x.img=a.img;nsSave();newsSig='';const h=el.querySelector('.mgh');if(h){h.classList.remove('noimg');h.innerHTML=heroHTML(x)+playBtn(x)}magStatus()}}
-function closeMag(now){if(!MG)return;const el=MG.el;MG=null;document.body.classList.remove('magon');if(isNative&&!RD)statusBarFor(false);if(now||reduce){el.remove();return}el.classList.add('out');setTimeout(()=>el.remove(),200)}
+function closeMag(now){if(!MG)return;if(typeof vplayStop==='function')vplayStop();const el=MG.el;MG=null;document.body.classList.remove('magon');if(isNative&&!RD)statusBarFor(false);if(now||reduce){el.remove();return}el.classList.add('out');setTimeout(()=>el.remove(),200)}
 function magSave(){if(!MG)return;const x=MG.x,a=MG.a,f=feedOf(x.src);if(x.link&&S.ideas.some(i=>i.url===x.link)){toast('Déjà dans tes idées · À lire');return}
  const it={id:uid(),kind:'read',title:x.title,url:x.link,sub:fname(f)+' · '+((a&&a.mins)||1)+' min'};const body=a?a.blocks.filter(z=>z[0]!=='img'&&z[0]!=='vid').map(z=>[z[0],z[1]]):null;
  if(body&&body.length>2){it.body=body;it.mins=a.mins;it.site=fname(f)}S.ideas.unshift(it);save();render();hap('success');toast('Gardé dans Idées · À lire')}
@@ -3263,9 +3268,48 @@ function openWeb(o){if(!o||!/^https:|^http:/.test(o.url||''))return;
  const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.meWeb;
  if(isNative&&h){h.postMessage(o);return}
  window.open(o.url,'_blank')}
-function playVideo(u){const v=videoInfo(u);if(!v){openExt(u);return}openWeb(v.file?{url:v.src,file:true}:{url:v.src,embed:true});hap('light')}
+/* lecteur intégré : le lecteur natif est posé pile sur l'emplacement de la vidéo et le suit (défilement compris) */
+let VP=null,LASTACT=null;
+document.addEventListener('click',e=>{LASTACT=e.target.closest?e.target.closest('[data-act]'):null},true);
+function natCmd(cmd,o){o=o||{};if(MAC)return mac(cmd,o);const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.meWeb;if(isNative&&h){h.postMessage(Object.assign({cmd},o));return Promise.resolve(true)}return Promise.resolve(null)}
+function vplayStop(){if(!VP)return;cancelAnimationFrame(VP.raf);const f=VP.float,bx=VP.box;VP=null;natCmd('vstop');if(bx&&bx.classList)bx.classList.remove('live');if(f)f.remove()}
+function vplayStart(u,box,float){const v=videoInfo(u);if(!v){openExt(u);return}vplayStop();VP={box,float,raf:0,last:''};box.classList.add('live');
+ if(v.file){box.innerHTML='<video src="'+esc(v.src)+'" controls autoplay playsinline style="width:100%;height:100%;background:#000;border-radius:inherit"></video>';return}
+ if(!MAC&&!(isNative&&window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.meWeb)){box.innerHTML='<iframe src="'+esc(v.src)+'" style="border:0;width:100%;height:100%" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>';return}
+ const tick=()=>{if(!VP||VP.box!==box)return;if(!box.isConnected){vplayStop();return}
+  const r=box.getBoundingClientRect(),bar=box.closest&&box.closest('.mag')&&box.closest('.mag').querySelector('.mgbar'),top=Math.max(r.top,bar?bar.getBoundingClientRect().bottom:0),hh=Math.min(r.bottom,innerHeight)-top,show=r.width>0&&hh>48;
+  const k=[r.left,top,r.width,hh].map(n=>Math.round(n*2)).join()+show;
+  if(k!==VP.last){VP.last=k;natCmd('vplay',{url:v.src,x:r.left,y:top,w:r.width,h:Math.max(hh,0),show})}
+  VP.raf=requestAnimationFrame(tick)};tick()}
+function vplayFloat(u){const f=document.createElement('div');f.className='vfloat';f.innerHTML='<button class="circ vx" aria-label="Fermer">'+svg('close',19)+'</button><div class="vbox"></div>';document.body.appendChild(f);
+ f.querySelector('.vx').onclick=()=>vplayStop();f.addEventListener('click',e=>{if(e.target===f)vplayStop()});vplayStart(u,f.querySelector('.vbox'),f)}
+function playVideo(u){const v=videoInfo(u);if(!v){openExt(u);return}hap('light');const a=LASTACT;
+ if(a&&a.classList.contains('mgvid')){vplayStart(u,a);return}
+ const hd=MG&&MG.el.querySelector('.mgh');if(hd&&a&&a.closest&&a.closest('.mag')){vplayStart(u,hd);return}
+ vplayFloat(u)}
 function vidBlock(u){const v=videoInfo(u);if(!v)return '';return '<button class="mgvid" data-act="vidplay:'+esc(u)+'" aria-label="Lire la vidéo">'+(v.thumb?'<img src="'+esc(v.thumb)+'" alt="" referrerpolicy="no-referrer">':'')+'<span>'+svg('playf',24)+'</span></button>'}
 function looksFrench(t){const w=(t||'').toLowerCase().split(/[^a-zà-ÿ]+/).filter(Boolean);if(w.length<8)return false;const fr=new Set(['le','la','les','des','une','est','que','qui','dans','pour','sur','avec','pas','au','aux','du','ce','cette','son','ses','plus','mais']);return w.filter(x=>fr.has(x)).length/w.length>.1}
+/* ---------- traduction dans l'app (moteur Apple, sur l'appareil) ---------- */
+function trNative(texts){const T=t=>Promise.race([t,new Promise(r=>setTimeout(()=>r({error:'Délai dépassé'}),180000))]);
+ if(MAC)return T(mac('translate',{texts}));const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.meTr;
+ if(isNative&&h)return T(h.postMessage({texts}));return Promise.resolve({error:'La traduction marche dans l\'app iPhone ou Mac'})}
+function magLang(){const m=MG;if(!m)return;const x=m.x,fr=m.showFr&&m.fr,el=m.el,t=el.querySelector('.mgt'),d=el.querySelector('.mgd'),b=el.querySelector('.mgb'),btn=el.querySelector('.mgtr');
+ if(t)t.textContent=fr?m.fr.title:x.title;if(d)d.textContent=fr?m.fr.ex:(x.ex||'');
+ if(m.a&&b)b.innerHTML=blocksHTML(fr?m.fr.blocks:m.a.blocks);
+ if(btn){btn.disabled=false;btn.innerHTML=svg('globe',15)+(fr?'Voir l\'original':'Traduire en français')}}
+async function magTranslate(){const m=MG;if(!m||m.trBusy)return;
+ if(m.fr){m.showFr=!m.showFr;magLang();hap('light');return}
+ if(!m.ready){toast('L\'article se charge…');return}
+ const btn=m.el.querySelector('.mgtr'),x=m.x,a=m.a,idx=[],txt=[];
+ const add=(ref,t)=>{if(t&&t.trim()){idx.push(ref);txt.push(t)}};
+ add('t',x.title);add('d',x.ex);if(a)a.blocks.forEach((z,i)=>{if(z[0]==='vid')return;add(z[0]==='img'?'c'+i:'b'+i,z[0]==='img'?z[2]:z[1])});
+ m.trBusy=true;if(btn){btn.disabled=true;btn.innerHTML=svg('globe',15)+'Traduction en cours…'}
+ let r;try{r=await trNative(txt)}catch(e){r={error:String(e&&e.message||e)}}
+ m.trBusy=false;if(MG!==m)return;
+ if(!r||!r.texts||r.texts.length!==txt.length){if(btn){btn.disabled=false;btn.innerHTML=svg('globe',15)+'Traduire en français'}toast((r&&r.error)||'Traduction impossible');return}
+ const fr={title:x.title,ex:x.ex||'',blocks:a?a.blocks.map(z=>z.slice()):[]};
+ idx.forEach((k,j)=>{const t=r.texts[j];if(k==='t')fr.title=t;else if(k==='d')fr.ex=t;else{const i=+k.slice(1);if(k[0]==='c')fr.blocks[i][2]=t;else fr.blocks[i][1]=t}});
+ m.fr=fr;m.showFr=true;magLang();hap('success')}
 function translateBtn(x){return x.link&&!videoInfo(x.link)&&!looksFrench(x.title+' '+(x.ex||''))?'<button class="btn light sm mgtr" data-act="magtr">'+svg('globe',15)+'Traduire en français</button>':''}
 
 /* ---------- 3 sujets qui font le buzz (tendances Google, France) ---------- */
@@ -3428,7 +3472,7 @@ function extraAct(cmd,arg){const p=arg.split(':'),id=p[0],i=+p[1];
  switch(cmd){
   case 'vidplay':playVideo(arg);return true;
   case 'magplay':if(MG)playVideo(MG.x.link);return true;
-  case 'magtr':if(MG)openWeb({url:'https://translate.google.com/translate?sl=auto&tl=fr&u='+encodeURIComponent(MG.x.link)});return true;
+  case 'magtr':magTranslate();return true;
   case 'sesopen':if(open)closeSheet();openSession();return true;
   case 'sesstart':startSession();return true;
   case 'sescheck':{const s=curSession();if(s&&s.tasks[+arg]){s.tasks[+arg][1]=!s.tasks[+arg][1];save();if(s.tasks.every(t=>t[1]))endSession();else{openSession();hap('light')}}return true}
@@ -3811,6 +3855,13 @@ async function macBoot(){
  try{if(!localStorage.getItem('me-state')){const r=await mac('restore');if(r&&r.state){localStorage.setItem('me-state',r.state);if(r.sync)localStorage.setItem(SYK,r.sync);if(r.dev)localStorage.setItem('me-dev',r.dev)}}}catch(e){}
  MACINFO=(await mac('info'))||{};if('tb' in MACINFO)window.meNative.chrome(MACINFO);MACSRV=(await mac('server'))||{};const li=await mac('loginItem',{});MACLOGIN=!!(li&&li.on);
  boot();
+ // récupération ponctuelle de données (ne remplit que ce qui est vide ; la synchro les renvoie ensuite à l'iPhone)
+ try{const rc=await mac('recover');if(rc){const o=JSON.parse(rc),p=S.profile;let n=0;
+  if(Array.isArray(o.feeds)){if(!Array.isArray(p.feeds))p.feeds=[];const have=new Set(p.feeds.map(f=>f&&f.url)),ids=new Set(p.feeds.map(f=>f&&f.id));for(const f of o.feeds){if(f&&!have.has(f.url)&&!ids.has(f.id)){p.feeds.push(f);n++}}}
+  if(Array.isArray(o.shoots)&&o.shoots.length&&!(p.shoots||[]).length){p.shoots=o.shoots;n++}
+  if(Array.isArray(o.kit)&&o.kit.length>(p.kit||[]).length){p.kit=o.kit;n++}
+  if(n){save();if(typeof renderNews==='function')renderNews();if(typeof refreshNews==='function')setTimeout(()=>refreshNews(true),800);toast('Sources et tournage récupérés ✓')}
+  mac('log',{msg:'récupération : '+n+' élément(s) restauré(s)'})}}catch(e){mac('log',{msg:'récupération échouée : '+e})}
  mac('log',{msg:'page chargée · chiffrement '+(window.crypto&&crypto.subtle?'disponible':'INDISPONIBLE')+' · contexte sûr '+window.isSecureContext+' · jumelé '+!!(SY&&SY.key)+' · cloud '+!!(SY&&SY.cloud)+' · appareil neuf '+!!(SY&&SY.pristine)+' · iPhones '+Object.keys((SY&&SY.peers)||{}).length+' · barre de titre '+(MACINFO.tb||0)+'/'+(MACINFO.tlx||0)+' · page '+innerWidth+'×'+innerHeight});
  macPersistSoon();   // la copie sur le disque suit l'état du démarrage (mises à jour comprises)
  setTimeout(async()=>{MACSRV=(await mac('server'))||{};renderSync()},2500)}

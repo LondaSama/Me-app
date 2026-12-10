@@ -1144,6 +1144,7 @@ function openSearch(){showSheet(xb()+'<div class="sbar">'+svg('search',19)+'<inp
 function amItem(act,ic,t,s,col){return '<button class="ami" data-act="'+act+'"><span class="kic k-'+col+'">'+svg(ic,20)+'</span><b>'+t+'</b><span>'+s+'</span></button>'}
 function openAddMenu(){showSheet(xb()+shHead(null,null,'Créer')+'<div class="amenu">'+
  amItem('addtask','check','Bloc','Une tâche datée','orange')+amItem('shootadd','clap','Tournage','Matos, script, plans','red')+amItem('idea-add','idees','Idée','Reel, note, lien','yellow')+amItem('addclient','clients','Client','Nouveau client','blue')+'</div>'+
+ '<button class="row amw" data-act="bookimport"><span class="ri k-brown">'+svg('book',18)+'</span><span class="rb"><span class="rt">Importer un livre</span><span class="rs">Un PDF à lire dans l\'app</span></span>'+chev()+'</button>'+
  '<button class="row amw" data-act="sesopen"><span class="ri k-orange">'+svg('clock',18)+'</span><span class="rb"><span class="rt">Session minutée</span><span class="rs">Des tâches précises et un temps limite</span></span>'+chev()+'</button>'+
  '<button class="row amw" data-act="startfocus"><span class="ri k-purple">'+svg('focus',18)+'</span><span class="rb"><span class="rt">Lancer un focus</span><span class="rs">'+S.profile.focusMin+' minutes sans distraction</span></span>'+chev()+'</button>'+
  '<button class="row amw" data-act="decompose"><span class="ri k-green">'+svg('magic',18)+'</span><span class="rb"><span class="rt">Décomposer une tâche</span><span class="rs">Des étapes courtes, la première tient en 2 minutes</span></span>'+chev()+'</button>','addmenu')}
@@ -1339,7 +1340,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'idea-add':openIdeaAdd();break;
   case 'addclient':openAddClient();break;
   case 'reader':if(open)closeSheet();openReader('b',arg);break;
-  case 'bookimport':bookImport();break;
+  case 'bookimport':if(open)closeSheet();bookImport();break;
   case 'bookdel':bookDel(arg);break;
   case 'readidea':if(open)closeSheet();openArticle(arg);break;
   case 'openurl':{const it=S.ideas.find(x=>x.id===arg);if(it&&it.url)window.open(it.url,'_blank');break;}

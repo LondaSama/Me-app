@@ -1195,10 +1195,13 @@ body.mac .trc{flex:1 0 220px;max-width:none}
 .sesbig{font-size:56px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0}.sesbig.over{color:var(--red)}
 .sesnewc{margin-top:12px;width:100%;text-align:left}
 .eis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.eq{min-height:150px;padding:10px;border-radius:20px;background:var(--card);box-shadow:var(--sh1);display:flex;flex-direction:column;gap:8px;min-width:0}
-.eq[class*=" k-"]{background:var(--k-bg);box-shadow:inset 0 0 0 1px var(--k-fg)}
-.eqh{display:flex;flex-direction:column;border-left:4px solid var(--mut2);padding-left:8px}.eqh b{font-size:14px}.eqh span{font-size:11px;color:var(--mut)}
-.eq[class*=" k-"] .eqh{border-color:var(--k-fg)}.eq[class*=" k-"] .eqh b{color:var(--k-ink)}
+.eq{min-height:150px;padding:14px 14px 12px;border-radius:16px;background:var(--card);box-shadow:var(--sh1);display:flex;flex-direction:column;gap:8px;min-width:0}
+.eqh{display:flex;align-items:center;gap:9px;margin:0 0 4px}
+.eqd{flex:none;width:9px;height:9px;border-radius:50%;background:var(--k-fg,var(--mut2));box-shadow:0 0 0 3px color-mix(in srgb,var(--k-fg,var(--mut2)) 16%,transparent)}
+.eqt{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.eqt b{font-size:13.5px;font-weight:600;letter-spacing:-.01em}
+.eqt span{font-size:11px;color:var(--mut);margin-top:1px}
+.eqn{flex:none;font-style:normal;min-width:22px;height:22px;padding:0 7px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--k-ink,var(--mut));background:var(--k-bg,var(--chip))}
 .eqe{font-size:12px;color:var(--mut2);margin:auto}
 .eit{display:flex;align-items:center;gap:6px;padding:8px;border-radius:12px;background:var(--chip)}
 .eib{flex:1;min-width:0;display:flex;flex-direction:column;text-align:left;color:var(--ink)}.eib b{font-size:13px;line-height:1.25;overflow-wrap:anywhere}.eib span{font-size:11px;color:var(--mut)}
@@ -3075,7 +3078,7 @@ const EIS_OPTS=['—','Urgent','Important','Anticiper','Peaufiner'];
 function eisOf(label){const i=EIS_OPTS.indexOf(label);return i>0?i:0}
 function planSwitch(){return chips([['day','Jour'],['matrix','Matrice']],planView,'planview')}
 function renderMatrix(){const open_=S.tasks.filter(t=>!t.done),un=open_.filter(t=>!t.q);
- let h=pageHead('jour','Urgent ou important ? Chaque tâche à sa place.')+planSwitch()+'<div class="eis">'+EIS.map(q=>{const L=open_.filter(t=>t.q===q[0]);return '<div class="eq k-'+q[3]+'" data-drop="q:'+q[0]+'"><div class="eqh"><b>'+q[1]+'</b><span>'+q[2]+'</span></div>'+(L.length?L.map(eisCard).join(''):'<div class="eqe">Rien ici</div>')+'</div>'}).join('')+'</div>';
+ let h=pageHead('jour','Urgent ou important ? Chaque tâche à sa place.')+planSwitch()+'<div class="eis">'+EIS.map(q=>{const L=open_.filter(t=>t.q===q[0]);return '<div class="eq k-'+q[3]+'" data-drop="q:'+q[0]+'"><div class="eqh"><span class="eqd"></span><div class="eqt"><b>'+q[1]+'</b><span>'+q[2]+'</span></div><i class="eqn">'+L.length+'</i></div>'+(L.length?L.map(eisCard).join(''):'<div class="eqe">Rien ici</div>')+'</div>'}).join('')+'</div>';
  if(un.length)h+=sec('À classer',null,null,un.length)+'<div class="tlist">'+un.map(eisCard).join('')+'</div>';
  h+=addLine('addtask','Nouvelle tâche');document.getElementById('sc-jour').innerHTML=wrap(h)}
 function eisCard(t){return '<div class="eit" draggable="true" data-drag="t:'+t.id+'"><button class="eib" data-act="sheet:task:'+t.id+'"><b>'+esc(t.title)+'</b><span>'+esc((t.client||'Perso')+' · '+shortDay(tDate(t)))+'</span></button><button class="chk" data-act="toggletask:'+t.id+'" aria-label="Marquer comme fait">'+svg('check',13)+'</button></div>'}

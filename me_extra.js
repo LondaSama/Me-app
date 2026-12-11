@@ -205,7 +205,7 @@ const EIS_OPTS=['—','Urgent','Important','Anticiper','Peaufiner'];
 function eisOf(label){const i=EIS_OPTS.indexOf(label);return i>0?i:0}
 function planSwitch(){return chips([['day','Jour'],['matrix','Matrice']],planView,'planview')}
 function renderMatrix(){const open_=S.tasks.filter(t=>!t.done),un=open_.filter(t=>!t.q);
- let h=pageHead('jour','Urgent ou important ? Chaque tâche à sa place.')+planSwitch()+'<div class="eis">'+EIS.map(q=>{const L=open_.filter(t=>t.q===q[0]);return '<div class="eq k-'+q[3]+'" data-drop="q:'+q[0]+'"><div class="eqh"><b>'+q[1]+'</b><span>'+q[2]+'</span></div>'+(L.length?L.map(eisCard).join(''):'<div class="eqe">Rien ici</div>')+'</div>'}).join('')+'</div>';
+ let h=pageHead('jour','Urgent ou important ? Chaque tâche à sa place.')+planSwitch()+'<div class="eis">'+EIS.map(q=>{const L=open_.filter(t=>t.q===q[0]);return '<div class="eq k-'+q[3]+'" data-drop="q:'+q[0]+'"><div class="eqh"><span class="eqd"></span><div class="eqt"><b>'+q[1]+'</b><span>'+q[2]+'</span></div><i class="eqn">'+L.length+'</i></div>'+(L.length?L.map(eisCard).join(''):'<div class="eqe">Rien ici</div>')+'</div>'}).join('')+'</div>';
  if(un.length)h+=sec('À classer',null,null,un.length)+'<div class="tlist">'+un.map(eisCard).join('')+'</div>';
  h+=addLine('addtask','Nouvelle tâche');document.getElementById('sc-jour').innerHTML=wrap(h)}
 function eisCard(t){return '<div class="eit" draggable="true" data-drag="t:'+t.id+'"><button class="eib" data-act="sheet:task:'+t.id+'"><b>'+esc(t.title)+'</b><span>'+esc((t.client||'Perso')+' · '+shortDay(tDate(t)))+'</span></button><button class="chk" data-act="toggletask:'+t.id+'" aria-label="Marquer comme fait">'+svg('check',13)+'</button></div>'}

@@ -673,6 +673,12 @@ body.reading .reader{opacity:1;pointer-events:auto;transform:none}
 .rd-body figcaption{font-family:var(--font);font-size:13px;line-height:1.45;color:var(--rmut);text-align:left;margin-top:.65em}
 .rd-body figure+p,.rd-body figure+h2{margin-top:1.8em}
 @media(min-width:760px){.rd-body figure{margin-left:-2.2em;margin-right:-2.2em}}
+.reader.pdfmode .rd{max-width:none;padding-left:8px;padding-right:8px}
+.rd-pdf{display:flex;flex-direction:column;align-items:center;gap:12px}
+.pdfp{position:relative;flex:none;background:#fff;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.25),0 8px 28px var(--rshadow);overflow:hidden}
+.pdfp canvas{display:block}
+.reader.pdfmode .rd-ask,.reader.pdfmode .rd-selbtn{display:none}
+.reader.pdfmode .rd-end{max-width:35em;margin-left:auto;margin-right:auto}
 .reader.no-illus .rd-body img,.reader.no-illus .rd-body figure{display:none}
 .rd-body ::selection{background:rgba(238,122,60,.26)}
 .rd-fade-t{position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 26px);background:linear-gradient(var(--rbg) 58%,transparent);pointer-events:none;z-index:2}
@@ -2231,6 +2237,11 @@ function pdfImgToDataURL(img){try{if(!img)return'';const w=img.width,h=img.heigh
    tctx.putImageData(id,0,0);ctx.drawImage(tmp,0,0,cw,ch)}
   else return'';
   return cv.toDataURL('image/jpeg',0.74)}catch(e){return''}}
+// le PDF d'origine est gardé sur l'appareil (IndexedDB, hors synchro) pour le lecteur PDF simple
+function pdfDB(){return new Promise((res,rej)=>{const r=indexedDB.open('me-pdf',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function pdfPut(id,blob){const db=await pdfDB();return new Promise((res,rej)=>{const t=db.transaction('f','readwrite');t.objectStore('f').put(blob,id);t.oncomplete=()=>res(true);t.onerror=()=>rej(t.error)})}
+async function pdfGet(id){try{const db=await pdfDB();return await new Promise(res=>{const q=db.transaction('f').objectStore('f').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
+async function pdfDel(id){try{const db=await pdfDB();db.transaction('f','readwrite').objectStore('f').delete(id)}catch(e){}}
 function bookImport(){if(bookBusy){toast('Import déjà en cours…');return}
  const inp=document.createElement('input');inp.type='file';inp.accept='application/pdf,.pdf';inp.style.display='none';
  document.body.appendChild(inp);
@@ -2258,14 +2269,15 @@ async function pdfToBook(file){bookBusy=true;
   try{const md=await pdf.getMetadata();if(md&&md.info){if(md.info.Title&&md.info.Title.trim())title=md.info.Title.trim();if(md.info.Author&&md.info.Author.trim())author=md.info.Author.trim()}}catch(e){}
   const colors=['#C94B3A','#3E6B8C','#5B7A52','#8C5A3E','#6D5B8C','#B06A2E'];
   const chars=paras.reduce((a,x)=>a+x.length,0);
-  const b={id:uid(),title,author,color:colors[S.books.length%colors.length],cover,pages:n,page:0,status:'reading',body};
+  const bid=uid();let stored=false;try{stored=await pdfPut(bid,file)}catch(e){}
+  const b={id:bid,title,author,color:colors[S.books.length%colors.length],cover,pages:n,page:0,status:'reading',body};
   S.books.unshift(b);save();render();hap('success');
   toast(chars>600000?'Livre importé (volumineux : la synchro peut être lente)':'Livre importé');
   openReader('b',b.id);
  }catch(e){toast('Import impossible : '+((e&&e.message)||'PDF illisible'))}
  bookBusy=false}
 function bookDel(id){if(delArmId!==id||Date.now()-delArm>4000){delArm=Date.now();delArmId=id;render();hap('warning');setTimeout(()=>{if(delArmId===id&&Date.now()-delArm>=4000){delArmId=null;render()}},4100);return}
- delArmId=null;const b=S.books.find(x=>x.id===id);if(b){S.books=S.books.filter(x=>x!==b);delete S.readPos['b:'+id];save();render();hap('success');toast('Livre supprimé')}}
+ delArmId=null;const b=S.books.find(x=>x.id===id);if(b){S.books=S.books.filter(x=>x!==b);pdfDel(id);delete S.readPos['b:'+id];save();render();hap('success');toast('Livre supprimé')}}
 
 /* ========== CARNET : passages gardés, rangés par source ========== */
 function carnetSrc(c){return c.src||((c.ref||'').split(' · ')[0])||'Autres'}
@@ -2311,13 +2323,14 @@ function rdChapters(){if(!RD)return [];const out=[];RD.blocks.forEach((b,i)=>{if
 function rdScrollToBlock(i){const sc=document.getElementById('rdScroll'),t=document.querySelector('#rdBody [data-b="'+i+'"]');if(!sc||!t)return;
  const y=sc.scrollTop+(t.getBoundingClientRect().top-sc.getBoundingClientRect().top)-64;sc.scrollTo({top:Math.max(0,y),behavior:'smooth'})}
 function rdGoPage(n){const sc=document.getElementById('rdScroll');if(!sc||RD.kind!=='b')return;const b=RD.book;n=Math.max(1,Math.min(b.pages||1,n|0));
+ if(RD.pdf){const d=document.querySelector('#rdBody .pdfp[data-p="'+n+'"]');if(d){const y=sc.scrollTop+d.getBoundingClientRect().top-sc.getBoundingClientRect().top-70;sc.scrollTo({top:Math.max(0,y),behavior:'smooth'})}return}
  const frac=(b.pages>1)?(n-1)/(b.pages-1):0;sc.scrollTo({top:frac*(sc.scrollHeight-sc.clientHeight),behavior:'smooth'});
  b.page=n;b.status=b.page>=b.pages?'done':'reading';save();const pg=document.getElementById('rdPage');if(pg)pg.textContent='p. '+b.page+' / '+b.pages}
-function rdMapHTML(){const ch=rdChapters(),isB=RD.kind==='b',b=RD.book;
+function rdMapHTML(){const ch=RD.pdf?[]:rdChapters(),isB=RD.kind==='b',b=RD.book;
  let h='<div class="grip" data-act="rd-mapclose"></div><div class="rpe">PLAN DU LIVRE</div>';
  if(isB)h+='<div class="rdm-go"><input id="rdGoPage" class="rdm-inp" type="number" min="1" max="'+b.pages+'" inputmode="numeric" placeholder="Page (1–'+b.pages+')"><button class="rpa acc" data-act="rd-gopage">Aller</button></div>';
  if(ch.length)h+='<div class="rpe" style="margin:14px 2px 8px">CHAPITRES</div><div class="rdm-list">'+ch.map(c=>'<button class="rdm-ch'+(c.sub?' sub':'')+'" data-act="rd-goch:'+c.i+'">'+esc(c.t.length>72?c.t.slice(0,72)+'…':c.t)+'</button>').join('')+'</div>';
- else h+='<div class="rph" style="margin-top:12px">Aucun chapitre détecté dans ce texte.</div>';
+ else h+='<div class="rph" style="margin-top:12px">'+(RD.pdf?'En mode PDF, utilise la page pour te déplacer.':'Aucun chapitre détecté dans ce texte.')+'</div>';
  return h}
 function rdEndHTML(){if(RD.kind==='b'){const b=RD.book;
   return '<div class="rd-end" id="rdEnd"><div class="rde-k">'+(RD.sample?'FIN DE L\'EXTRAIT':'FIN DU CHAPITRE')+'</div><div class="rde-t">Où en es-tu dans « '+esc(b.title)+' » ?</div>'+
@@ -2326,11 +2339,34 @@ function rdEndHTML(){if(RD.kind==='b'){const b=RD.book;
   '<div class="rde-lbl">Genre</div><div class="rde-gen">'+['Roman','Essai','BD','Jeunesse','Pro','Autre'].map(g=>'<button class="rde-gchip'+(b.genre===g?' on':'')+'" data-act="rd-genre:'+g+'">'+esc(g)+'</button>').join('')+'</div>'+
   '</div>'}
  const it=RD.item;return '<div class="rd-end"><div class="rde-k">FIN DE L\'ARTICLE</div><div class="rde-row"><button class="rp-b acc" data-act="rd-done">'+svg('check',18)+(it.done?'Lu':'Marquer comme lu')+'</button>'+(it.url?'<button class="rp-b" data-act="rd-source">Source</button>':'')+'</div></div>'}
+let rdIO=null;
+async function rdPdfStart(file,done){const host=document.getElementById('rdBody'),sc=document.getElementById('rdScroll');
+ try{await ensurePdf();const doc=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise;
+  if(!RD||!document.getElementById('rdBody'))return;RD.pdfDoc=doc;const n=doc.numPages;RD.pdfN=n;
+  const W=Math.max(240,Math.min(sc.clientWidth-16,940));RD.pdfW=W;
+  const p1=await doc.getPage(1),v1=p1.getViewport({scale:1}),H=Math.round(v1.height*W/v1.width);
+  host.innerHTML=Array.from({length:n},(_,i)=>'<div class="pdfp" data-p="'+(i+1)+'" style="width:'+W+'px;height:'+H+'px"></div>').join('');
+  rdIO=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting)rdPdfRender(e.target);else rdPdfFree(e.target)}},{root:sc,rootMargin:'1400px 0px'});
+  host.querySelectorAll('.pdfp').forEach(d=>rdIO.observe(d));
+  if(done)requestAnimationFrame(done)
+ }catch(e){toast('Lecteur PDF impossible : '+((e&&e.message)||'erreur'))}}
+async function rdPdfRender(div){if(!RD||!RD.pdfDoc||div.dataset.r==='1')return;div.dataset.r='1';
+ try{const pg=await RD.pdfDoc.getPage(+div.dataset.p),W=RD.pdfW,v1=pg.getViewport({scale:1}),k=W/v1.width,dpr=Math.min(2,window.devicePixelRatio||1),vp=pg.getViewport({scale:k*dpr});
+  let cv=div.querySelector('canvas');if(!cv){cv=document.createElement('canvas');div.appendChild(cv)}
+  cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);cv.style.width=W+'px';cv.style.height=Math.round(v1.height*k)+'px';div.style.height=cv.style.height;
+  await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;pg.cleanup&&pg.cleanup()}catch(e){div.dataset.r='0'}}
+function rdPdfFree(div){div.dataset.r='0';const cv=div.querySelector('canvas');if(cv){cv.width=0;cv.height=0}}
+function rdPdfStop(){try{if(rdIO)rdIO.disconnect()}catch(e){}rdIO=null;try{if(RD&&RD.pdfDoc)RD.pdfDoc.destroy()}catch(e){}}
+function rdPdfPage(p){const N=RD.pdfN||RD.book.pages||1;return Math.max(1,Math.min(N,Math.round(p*(N-1))+1))}
 function rdProgress(){const sc=document.getElementById('rdScroll');if(!sc)return 0;const max=sc.scrollHeight-sc.clientHeight;return max>0?Math.min(1,Math.max(0,sc.scrollTop/max)):1}
 function rdLeftText(p){const left=Math.max(0,Math.ceil(RD.mins*(1-p)));return Math.round(p*100)+' % · '+(left?left+' min restante'+(left>1?'s':''):'terminé')}
-function rdUpdate(){if(!RD)return;const p=rdProgress();const bar=document.getElementById('rdBar');if(bar)bar.style.width=(p*100).toFixed(1)+'%';const l=document.getElementById('rdLeft');if(l)l.textContent=rdLeftText(p)}
+function rdUpdate(){if(!RD)return;const p=rdProgress();const bar=document.getElementById('rdBar');if(bar)bar.style.width=(p*100).toFixed(1)+'%';const l=document.getElementById('rdLeft');
+ if(l){if(RD.pdf&&RD.pdfN){const n=rdPdfPage(p);RD.book.page=n;l.textContent='p. '+n+' / '+RD.pdfN+' · '+Math.round(p*100)+' %'}else l.textContent=rdLeftText(p)}}
+function rdViewRow(){if(!RD||RD.kind!=='b'||RD.sample)return '';return '<div class="rp-lbl">Lecteur</div><div class="rp-row"><button class="rp-b'+(!RD.pdf?' on':'')+'" data-act="rd-view:text">Livre</button><button class="rp-b'+(RD.pdf?' on':'')+'" data-act="rd-view:pdf">PDF</button></div>'}
 function rdPopHTML(){const st=S.read,th=rdTheme(),lh=st.lh||1.6,ill=st.illus!==false;
- return '<div class="rp-lbl">Taille</div><div class="rp-row"><button class="rp-b" data-act="rd-size:-1" aria-label="Texte plus petit" style="font-size:14px">A</button><div class="rp-v">'+st.size+'</div><button class="rp-b" data-act="rd-size:1" aria-label="Texte plus grand" style="font-size:22px">A</button></div>'+
+ const sw='<div class="rp-lbl">Couleur de la page</div><div class="rp-sws">'+[['papier','Papier','#FFFFFF','#37352F'],['creme','Crème','#FBF6EC','#4A4038'],['sepia','Sépia','#F4ECDD','#46372A'],['gris','Gris','#DADAD6','#2E2E2B'],['encre','Encre','#10151E','#C3CCD8'],['nuit','Nuit','#191919','#D9D9D6']].map(t=>'<button class="rp-sw'+(th===t[0]?' on':'')+'" data-act="rd-theme:'+t[0]+'" style="background:'+t[2]+';color:'+t[3]+'" title="'+t[1]+'"><span>Aa</span>'+t[1]+'</button>').join('')+'</div>';
+ if(RD&&RD.pdf)return rdViewRow()+sw;
+ return rdViewRow()+'<div class="rp-lbl">Taille</div><div class="rp-row"><button class="rp-b" data-act="rd-size:-1" aria-label="Texte plus petit" style="font-size:14px">A</button><div class="rp-v">'+st.size+'</div><button class="rp-b" data-act="rd-size:1" aria-label="Texte plus grand" style="font-size:22px">A</button></div>'+
  '<div class="rp-lbl">Interligne</div><div class="rp-row"><button class="rp-b" data-act="rd-lh:-1" aria-label="Interligne plus serré">'+rdIco('lh-')+'</button><div class="rp-v">'+lh.toFixed(1)+'</div><button class="rp-b" data-act="rd-lh:1" aria-label="Interligne plus aéré">'+rdIco('lh+')+'</button></div>'+
  '<div class="rp-lbl">Forme</div><div class="rp-row"><button class="rp-b'+(st.font==='serif'?' on':'')+'" data-act="rd-font:serif" style="font-family:ui-serif,Georgia,serif">Serif</button><button class="rp-b'+(st.font==='sans'?' on':'')+'" data-act="rd-font:sans" style="font-family:-apple-system,system-ui,sans-serif">Sans</button></div>'+
  '<div class="rp-lbl">Illustrations</div><div class="rp-row"><button class="rp-b'+(ill?' on':'')+'" data-act="rd-illus:1"'+(ill?' aria-pressed="true"':'')+'>Avec</button><button class="rp-b'+(!ill?' on':'')+'" data-act="rd-illus:0"'+(!ill?' aria-pressed="true"':'')+'>Sans</button></div>'+
@@ -2344,13 +2380,14 @@ function rdApply(keep){const el=document.getElementById('reader');const p=keep?r
  if(keep){const sc=document.getElementById('rdScroll');sc.scrollTop=p*(sc.scrollHeight-sc.clientHeight);rdUpdate()}
  if(isNative&&el.classList.contains('chrome'))statusBarFor(true);
  macChrome()}
-function openReader(kind,id){const d=rdData(kind,id);if(!d){if(kind==='a')openArticleEdit(id);return}
- RD=d;const words=d.blocks.reduce((a,b)=>a+(b[0]==='img'||b[0]==='vid'?0:(b[1]||'').split(/\s+/).length),0);RD.mins=Math.max(1,Math.round(words/230));
- const el=document.getElementById('reader');el.className='reader';
+function openReader(kind,id){if(kind==='b'){const b=S.books.find(x=>x.id===id);if(b&&b.view==='pdf'){pdfGet(id).then(f=>{if(!f)toast('PDF non conservé sur cet appareil : ré-importe le livre');openReaderNow(kind,id,f)});return}}openReaderNow(kind,id,null)}
+function openReaderNow(kind,id,pdfFile){const d=rdData(kind,id);if(!d){if(kind==='a')openArticleEdit(id);return}
+ RD=d;RD.pdf=!!pdfFile;const words=d.blocks.reduce((a,b)=>a+(b[0]==='img'||b[0]==='vid'?0:(b[1]||'').split(/\s+/).length),0);RD.mins=Math.max(1,Math.round(words/230));
+ const el=document.getElementById('reader');el.className='reader'+(RD.pdf?' pdfmode':'');
  el.innerHTML='<div class="rd-scroll" id="rdScroll" tabindex="-1"><article class="rd" lang="fr">'+
-  '<div class="rd-kicker">'+esc(d.kicker)+'</div><h1 class="rd-title">'+esc(d.title)+'</h1>'+
-  '<div class="rd-meta">'+(d.meta?esc(d.meta)+' · ':'')+RD.mins+' min de lecture</div>'+
-  '<div class="rd-body" id="rdBody">'+rdBlocksHTML(d.blocks)+'</div>'+rdEndHTML()+'</article></div>'+
+  (RD.pdf?'':'<div class="rd-kicker">'+esc(d.kicker)+'</div><h1 class="rd-title">'+esc(d.title)+'</h1>'+
+  '<div class="rd-meta">'+(d.meta?esc(d.meta)+' · ':'')+RD.mins+' min de lecture</div>')+
+  (RD.pdf?'<div class="rd-pdf" id="rdBody"></div>':'<div class="rd-body" id="rdBody">'+rdBlocksHTML(d.blocks)+'</div>')+rdEndHTML()+'</article></div>'+
   '<div class="rd-fade-t"><i id="rdBar"></i></div><div class="rd-fade-b"></div>'+
   '<div class="rd-top"><div class="rd-tt"><b>'+esc(kind==='b'?d.book.title:(d.item.site||d.title))+'</b><span id="rdLeft"></span></div><button class="rd-aa" data-act="rd-aa" aria-label="Affichage">Aa</button></div>'+
   '<div class="rd-pop" id="rdPop"></div>'+
@@ -2363,13 +2400,14 @@ function openReader(kind,id){const d=rdData(kind,id);if(!d){if(kind==='a')openAr
  rdApply(false);
  const sc=document.getElementById('rdScroll');sc.addEventListener('scroll',rdOnScroll,{passive:true});sc.addEventListener('click',rdOnTap);
  document.body.classList.add('reading');
- requestAnimationFrame(()=>{const pos=S.readPos[d.key]||0;sc.scrollTop=pos*(sc.scrollHeight-sc.clientHeight);rdLastY=sc.scrollTop;rdUpdate()});
+ const restore=()=>{const pos=S.readPos[d.key]||0;sc.scrollTop=pos*(sc.scrollHeight-sc.clientHeight);rdLastY=sc.scrollTop;rdUpdate()};
+ if(RD.pdf)rdPdfStart(pdfFile,restore);else requestAnimationFrame(restore);
  clearInterval(rdTimer);rdTimer=setInterval(()=>{if(document.visibilityState==='visible'){rollDay();addStat('r',1);save()}},60000);
  if(kind==='b'&&d.book.status==='to_read'){d.book.status='reading';save()}
  if(isNative)nat('StatusBar','hide',{animation:'FADE'});
  if(MAC)setTimeout(()=>{try{sc.focus({preventScroll:true})}catch(e){}},50); // flèches / espace pour défiler
  hap('light')}
-function closeReader(){if(!RD)return;S.readPos[RD.key]=rdProgress();save();clearInterval(rdTimer);rdTimer=null;clearTimeout(rdChromeT);
+function closeReader(){if(!RD)return;rdPdfStop();S.readPos[RD.key]=rdProgress();save();clearInterval(rdTimer);rdTimer=null;clearTimeout(rdChromeT);
  const el=document.getElementById('reader');el.classList.remove('chrome','pop','ask','map','scrolling');rdHideSelBtn();document.body.classList.remove('reading');
  if(isNative){statusBarFor(false);nat('StatusBar','show',{animation:'FADE'})}
  RD=null;macChrome();hap('light');render()}
@@ -2429,6 +2467,9 @@ function rdAct(cmd,arg){const el=document.getElementById('reader');if(!RD||!el)r
   case 'rd-size':S.read.size=Math.max(15,Math.min(26,S.read.size+(+arg)));save();rdApply(true);hap('light');break;
   case 'rd-font':S.read.font=arg;save();rdApply(true);hap('light');break;
   case 'rd-lh':S.read.lh=Math.max(1.3,Math.min(2.1,Math.round(((S.read.lh||1.6)+(+arg)*0.1)*10)/10));save();rdApply(true);hap('light');break;
+  case 'rd-view':{const b=RD&&RD.book;if(!b)break;if((arg==='pdf')===!!RD.pdf)break;
+   if(arg==='pdf'){pdfGet(b.id).then(f=>{if(!f){toast('Le PDF n\'est pas conservé : ré-importe le livre pour activer ce mode');return}b.view='pdf';save();const id=b.id;closeReader();openReader('b',id)})}
+   else{b.view='text';save();const id=b.id;closeReader();openReader('b',id)}break}
   case 'rd-illus':S.read.illus=(arg==='1');save();rdApply(true);hap('light');break;
   case 'rd-theme':S.read.theme=arg;save();rdApply(true);hap('light');break;
   case 'rd-keep':rdKeep(rdPanelSel);break;

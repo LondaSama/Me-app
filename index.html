@@ -2199,7 +2199,7 @@ async function pdfToBook(file){bookBusy=true;
  try{toast('Lecture du PDF…');await ensurePdf();
   const buf=new Uint8Array(await file.arrayBuffer());
   const pdf=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise;
-  const n=pdf.numPages;let cover='';const body=[];const wantImg=n<=400;let imgN=0;
+  const n=pdf.numPages;let cover='';const body=[];const wantImg=n<=400;let imgN=0;const seenImg=new Set();
   try{const pg=await pdf.getPage(1),v0=pg.getViewport({scale:1}),sc=Math.min(2,360/v0.width),vp=pg.getViewport({scale:sc});
    const cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
    await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;cover=cv.toDataURL('image/jpeg',0.72)}catch(e){}
@@ -2207,7 +2207,7 @@ async function pdfToBook(file){bookBusy=true;
    for(const it of tc.items){lb+=it.str;if(it.hasEOL){lines+=lb.trim()+'\n';lb=''}else lb+=' '}
    if(lb.trim())lines+=lb.trim()+'\n';
    for(const p of joinParagraphs(lines))body.push(['p',p]);
-   if(wantImg&&imgN<200){try{const imgs=await pdfPageImages(page);for(const d of imgs){if(imgN>=200)break;body.push(['img',d]);imgN++}}catch(e){}}
+   if(wantImg&&imgN<200){try{const imgs=await pdfPageImages(page);for(const d of imgs){if(imgN>=200)break;const sig=d.length+':'+d.slice(-56);if(seenImg.has(sig))continue;seenImg.add(sig);body.push(['img',d]);imgN++}}catch(e){}}
    try{page.cleanup&&page.cleanup()}catch(e){}
    if(i%10===0||i===n)toast('Lecture du PDF… '+i+'/'+n+(imgN?' · '+imgN+' ill.':''));
    if(i%4===0)await new Promise(r=>setTimeout(r,0));}
@@ -2800,28 +2800,55 @@ function videoInfo(u){u=u||'';let m;
  if(/^https:\/\/[^?#]+\.(mp4|m4v|mov)([?#]|$)/i.test(u))return{src:u,file:true,thumb:''};
  return null}
 /* ---- couverture d'un lien (og:image, oEmbed TikTok) : Insta, TikTok, X, etc. ---- */
-async function fetchHtml(url){try{const H=P.CapacitorHttp,hd={'Accept':'text/html,application/xhtml+xml,application/json','Accept-Language':'fr-FR,fr;q=0.9,en;q=0.7','User-Agent':navigator.userAgent};
+// UA « crawler » : Insta/Facebook/Threads ne donnent leurs balises d'aperçu (og:title/description/image)
+// qu'à un robot d'aperçu de lien connu. Ailleurs on garde l'UA normale.
+function fetchUA(host){return /instagram\.com|facebook\.com|fb\.watch|fb\.me|threads\.net/i.test(host||'')
+  ? 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)' : navigator.userAgent}
+async function fetchHtml(url,ua){try{const H=P.CapacitorHttp,hd={'Accept':'text/html,application/xhtml+xml,application/json','Accept-Language':'fr-FR,fr;q=0.9,en;q=0.7','User-Agent':ua||navigator.userAgent};
   if(MAC){const r=await mac('http',{url,method:'GET',headers:hd,timeout:15000});return r&&typeof r.body==='string'?r.body:''}
   if(isNative&&H&&typeof H.get==='function'){const r=await H.get({url,headers:hd,responseType:'text',connectTimeout:15000,readTimeout:15000});return typeof r.data==='string'?r.data:(r.data!=null?JSON.stringify(r.data):'')}
   const r=await fetch(url);return await r.text()}catch(e){return''}}
-function ogImage(html,base){if(!html)return'';const pick=re=>{const m=html.match(re);return m?m[1]:''};
- let u=pick(/<meta[^>]+(?:property|name)=["']og:image(?::url)?["'][^>]+content=["']([^"']+)["']/i)
-      ||pick(/<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']og:image(?::url)?["']/i)
-      ||pick(/<meta[^>]+name=["']twitter:image(?::src)?["'][^>]+content=["']([^"']+)["']/i)
-      ||pick(/<meta[^>]+content=["']([^"']+)["'][^>]+name=["']twitter:image(?::src)?["']/i);
- return u?absUrl(u,base):''}
+function htDec(s){return (s||'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#0?39;/g,"'").replace(/&#x27;/gi,"'").replace(/&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim()}
+function ogMeta(html,base){const r={title:'',desc:'',img:''};if(!html)return r;
+ const pick=re=>{const m=html.match(re);return m?m[1]:''};
+ const meta=p=>pick(new RegExp('<meta[^>]+(?:property|name)=["\']'+p+'["\'][^>]+content=["\']([^"\']*)["\']','i'))
+              ||pick(new RegExp('<meta[^>]+content=["\']([^"\']*)["\'][^>]+(?:property|name)=["\']'+p+'["\']','i'));
+ r.title=htDec(meta('og:title')||meta('twitter:title')||pick(/<title[^>]*>([\s\S]{1,300}?)<\/title>/i));
+ r.desc=htDec(meta('og:description')||meta('twitter:description')||meta('description'));
+ const im=meta('og:image:secure_url')||meta('og:image:url')||meta('og:image')||meta('twitter:image:src')||meta('twitter:image');
+ r.img=im?absUrl(htDec(im),base):'';
+ return r}
+function ogImage(html,base){return ogMeta(html,base).img}
+function igMediaUrl(url){const m=(url||'').match(/instagram\.com\/(?:[^\/?#]+\/)?(?:p|reel|reels|tv)\/([A-Za-z0-9_-]+)/i);
+ return m?'https://www.instagram.com/p/'+m[1]+'/media/?size=l':''}
+function ideaHost(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}}
 let coverBusy={},coverTried={};
-async function fetchIdeaCover(i){if(!i||i.img||!i.url||!/^https?:/i.test(i.url)||coverBusy[i.id]||coverTried[i.id])return;
- const v=videoInfo(i.url);if(v&&v.thumb)return;let host='';try{host=new URL(i.url).hostname.replace(/^www\./,'')}catch(e){return}
+// Récupère ce qui manque pour une idée-lien : couverture, et si pas de vrai titre, le titre + le contenu du lien.
+async function enrichIdea(i,force){
+ if(!i||!i.url||!/^https?:/i.test(i.url))return;
+ const host=ideaHost(i.url);
+ const needImg=!i.img, needTitle=force||!i.title||i.title===host, needText=force||!i.text;
+ if(!needImg&&!needTitle&&!needText)return;
+ if(coverBusy[i.id]||(coverTried[i.id]&&!force))return;
  coverBusy[i.id]=1;
- try{let img='';
-  if(/tiktok\.com/i.test(host)){const t=await fetchHtml('https://www.tiktok.com/oembed?url='+encodeURIComponent(i.url));if(t){try{img=(JSON.parse(t)||{}).thumbnail_url||''}catch(e){}}}
-  if(!img){img=ogImage(await fetchHtml(i.url),i.url)}
+ try{const v=videoInfo(i.url);let meta={title:'',desc:'',img:(v&&v.thumb)||''};
+  if(/tiktok\.com/i.test(host)){const t=await fetchHtml('https://www.tiktok.com/oembed?url='+encodeURIComponent(i.url));
+   if(t){try{const j=JSON.parse(t);meta.img=meta.img||j.thumbnail_url||'';meta.title=j.title||'';meta.desc=j.author_name?'@'+j.author_name:''}catch(e){}}}
+  if(!meta.img||!meta.title||needText){const o=ogMeta(await fetchHtml(i.url,fetchUA(host)),i.url);
+   meta.title=meta.title||o.title;meta.desc=meta.desc||o.desc;meta.img=meta.img||o.img}
+  if(!meta.img&&/instagram\.com/i.test(host))meta.img=igMediaUrl(i.url);
   coverTried[i.id]=1;
-  if(img&&S.ideas.indexOf(i)>=0&&!i.img){i.img=img;save();renderIdees();if(curScreen==='ideaview'&&curIdea===i.id)renderIdeaView()}
+  if(S.ideas.indexOf(i)<0)return;
+  let changed=false;
+  if(needImg&&meta.img&&!i.img){i.img=meta.img;changed=true}
+  if(needTitle&&meta.title&&(!i.title||i.title===host)){i.title=meta.title.slice(0,120);changed=true}
+  if(needText&&meta.desc&&!i.text){i.text=meta.desc.slice(0,500);changed=true}
+  if(changed){save();renderIdees();if(curScreen==='ideaview'&&curIdea===i.id)renderIdeaView()}
  }catch(e){coverTried[i.id]=1}finally{coverBusy[i.id]=0}}
-function coversBackfill(){const need=S.ideas.filter(i=>!i.img&&i.url&&/^https?:/i.test(i.url)&&!coverTried[i.id]&&!coverBusy[i.id]&&!(videoInfo(i.url)||{}).thumb).slice(0,5);
- need.forEach((i,n)=>{coverBusy[i.id]=1;setTimeout(()=>{coverBusy[i.id]=0;fetchIdeaCover(i)},250*n)})}
+function fetchIdeaCover(i){return enrichIdea(i,false)}
+function coversBackfill(){const need=S.ideas.filter(i=>i.url&&/^https?:/i.test(i.url)&&!coverTried[i.id]&&!coverBusy[i.id]
+   &&(!i.img&&!(videoInfo(i.url)||{}).thumb || i.title===ideaHost(i.url) || !i.text)).slice(0,5);
+ need.forEach((i,n)=>{coverBusy[i.id]=1;setTimeout(()=>{coverBusy[i.id]=0;enrichIdea(i,false)},250*n)})}
 // o = {url} (page) ou {url, embed:true} (lecteur vidéo)
 function openWeb(o){if(!o||!/^https:|^http:/.test(o.url||''))return;
  if(MAC){mac('web',o);return}
@@ -3062,7 +3089,7 @@ function ideaSave(id){const t=fval('iT'),x=fval('iX'),u=fval('iU'),col=document.
  if(!t&&!x&&!u&&!ideaImg){toast('La carte est vide');return}
  let i=id&&S.ideas.find(y=>y.id===id);if(!i){i={id:uid(),kind:'note',sub:'',url:''};S.ideas.unshift(i)}
  i.title=t||(x?x.slice(0,40):u?u.replace(/^https?:\/\/(www\.)?/,'').split('/')[0]:'Image');i.text=x;i.url=/^https?:\/\//i.test(u)?u:(u?'https://'+u:'');i.img=ideaImg;i.col=col;
- save();closeSheet();render();hap('success');if(!i.img&&i.url){coverTried[i.id]=0;fetchIdeaCover(i)}}
+ save();closeSheet();render();hap('success');if(i.url){coverTried[i.id]=0;enrichIdea(i,false)}}
 document.addEventListener('change',e=>{if(!e.target||e.target.id!=='iF')return;const f=e.target.files&&e.target.files[0];if(!f)return;const url=URL.createObjectURL(f),im=new Image();
  im.onload=()=>{const k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ideaImg=c.toDataURL('image/jpeg',.72);URL.revokeObjectURL(url);const p=document.getElementById('iPrev');if(p)p.innerHTML='<img class="padprev" src="'+ideaImg+'" alt="">'};
  im.onerror=()=>toast('Image illisible');im.src=url});

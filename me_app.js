@@ -914,7 +914,7 @@ async function pdfToBook(file){bookBusy=true;
  try{toast('Lecture du PDF…');await ensurePdf();
   const buf=new Uint8Array(await file.arrayBuffer());
   const pdf=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise;
-  const n=pdf.numPages;let cover='';const body=[];const wantImg=n<=400;let imgN=0;
+  const n=pdf.numPages;let cover='';const body=[];const wantImg=n<=400;let imgN=0;const seenImg=new Set();
   try{const pg=await pdf.getPage(1),v0=pg.getViewport({scale:1}),sc=Math.min(2,360/v0.width),vp=pg.getViewport({scale:sc});
    const cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
    await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;cover=cv.toDataURL('image/jpeg',0.72)}catch(e){}
@@ -922,7 +922,7 @@ async function pdfToBook(file){bookBusy=true;
    for(const it of tc.items){lb+=it.str;if(it.hasEOL){lines+=lb.trim()+'\n';lb=''}else lb+=' '}
    if(lb.trim())lines+=lb.trim()+'\n';
    for(const p of joinParagraphs(lines))body.push(['p',p]);
-   if(wantImg&&imgN<200){try{const imgs=await pdfPageImages(page);for(const d of imgs){if(imgN>=200)break;body.push(['img',d]);imgN++}}catch(e){}}
+   if(wantImg&&imgN<200){try{const imgs=await pdfPageImages(page);for(const d of imgs){if(imgN>=200)break;const sig=d.length+':'+d.slice(-56);if(seenImg.has(sig))continue;seenImg.add(sig);body.push(['img',d]);imgN++}}catch(e){}}
    try{page.cleanup&&page.cleanup()}catch(e){}
    if(i%10===0||i===n)toast('Lecture du PDF… '+i+'/'+n+(imgN?' · '+imgN+' ill.':''));
    if(i%4===0)await new Promise(r=>setTimeout(r,0));}

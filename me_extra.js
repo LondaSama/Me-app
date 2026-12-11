@@ -16,7 +16,12 @@ async function fetchHtml(url,ua){try{const H=P.CapacitorHttp,hd={'Accept':'text/
   if(MAC){const r=await mac('http',{url,method:'GET',headers:hd,timeout:15000});return r&&typeof r.body==='string'?r.body:''}
   if(isNative&&H&&typeof H.get==='function'){const r=await H.get({url,headers:hd,responseType:'text',connectTimeout:15000,readTimeout:15000});return typeof r.data==='string'?r.data:(r.data!=null?JSON.stringify(r.data):'')}
   const r=await fetch(url);return await r.text()}catch(e){return''}}
-function htDec(s){return (s||'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#0?39;/g,"'").replace(/&#x27;/gi,"'").replace(/&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim()}
+function htDec(s){if(!s)return '';
+ const named={amp:'&',quot:'"',apos:"'",lt:'<',gt:'>',nbsp:' ',Agrave:'À',agrave:'à',eacute:'é',egrave:'è',ecirc:'ê',euml:'ë',agr:'à',ccedil:'ç',ocirc:'ô',ucirc:'û',ugrave:'ù',icirc:'î',iuml:'ï',acirc:'â',rsquo:'’',lsquo:'‘',ldquo:'“',rdquo:'”',hellip:'…',mdash:'—',ndash:'–',laquo:'«',raquo:'»',deg:'°',euro:'€',copy:'©',reg:'®',trade:'™'};
+ return s.replace(/&#x([0-9a-f]+);/gi,(_,h)=>{try{return String.fromCodePoint(parseInt(h,16))}catch(e){return ''}})
+  .replace(/&#(\d+);/g,(_,d)=>{try{return String.fromCodePoint(parseInt(d,10))}catch(e){return ''}})
+  .replace(/&([a-z]+);/gi,(m,n)=>named[n]!=null?named[n]:(named[n.toLowerCase()]!=null?named[n.toLowerCase()]:m))
+  .replace(/\s+/g,' ').trim()}
 function ogMeta(html,base){const r={title:'',desc:'',img:''};if(!html)return r;
  const pick=re=>{const m=html.match(re);return m?m[1]:''};
  const meta=p=>pick(new RegExp('<meta[^>]+(?:property|name)=["\']'+p+'["\'][^>]+content=["\']([^"\']*)["\']','i'))
@@ -248,7 +253,7 @@ function boards(){const p=S.profile;if(!Array.isArray(p.boards))p.boards=[];retu
 function colOf(i){return boards().some(b=>b.id===i.col)?i.col:''}
 function padCard(i){const k=IDEA_KIND[i.kind]||IDEA_KIND.note;let host='';try{host=i.url?new URL(i.url).hostname.replace(/^www\./,''):''}catch(e){}
  const v=videoInfo(i.url),img=i.img||(v&&v.thumb)||'';
- return '<button class="padc" draggable="true" data-drag="i:'+i.id+'" data-act="iopen:'+i.id+'">'+(img?'<img src="'+esc(img)+'" alt="" referrerpolicy="no-referrer" draggable="false">':'')+'<span class="padtag k-'+k[2]+'">'+esc(i.kind==='read'&&i.done?'Lu':k[1])+'</span><span class="padt">'+esc(i.title)+'</span>'+(i.text?'<span class="padx">'+esc(i.text)+'</span>':'')+
+ return '<button class="padc" draggable="true" data-drag="i:'+i.id+'" data-act="iopen:'+i.id+'">'+(img?'<img src="'+esc(img)+'" alt="" referrerpolicy="no-referrer" draggable="false">':'')+'<span class="padtag k-'+k[2]+'">'+esc(i.kind==='read'&&i.done?'Lu':k[1])+'</span><span class="padt">'+esc(htDec(i.title))+'</span>'+(i.text?'<span class="padx">'+esc(htDec(i.text))+'</span>':'')+
   (host?'<span class="padl">'+svg('link',13)+'<span>'+esc(host)+'</span></span>':i.kind==='read'?'<span class="padl">'+svg(k[0],13)+'<span>'+esc(i.sub||k[1])+'</span></span>':'')+'</button>'}
 function renderIdees(){const el=document.getElementById('sc-idees'),old=el.querySelector('.pad'),x=old?old.scrollLeft:0,B=boards();
  const loose=S.ideas.filter(i=>!colOf(i));
@@ -270,8 +275,8 @@ function renderIdeaView(){const el=document.getElementById('sc-ideaview');if(!el
  let h=top+'<div class="idview">';
  if(img)h+='<div class="idv-hero"'+(v?' data-act="vidplay:'+esc(i.url)+'"':'')+'><img src="'+esc(img)+'" alt="" referrerpolicy="no-referrer">'+(v?'<span class="idv-play">'+svg('playf',24)+'</span>':'')+'</div>';
  h+='<div class="idv-tags"><span class="padtag k-'+k[2]+'">'+esc(i.kind==='read'&&i.done?'Lu':k[1])+'</span>'+(colName?'<span class="padtag k-blue">'+esc(colName)+'</span>':'<span class="padtag k-yellow">À classer</span>')+'</div>';
- h+='<h1 class="idv-title">'+esc(i.title)+'</h1>';
- if(i.text)h+='<div class="idv-text">'+esc(i.text).replace(/\n/g,'<br>')+'</div>';
+ h+='<h1 class="idv-title">'+esc(htDec(i.title))+'</h1>';
+ if(i.text)h+='<div class="idv-text">'+esc(htDec(i.text)).replace(/\n/g,'<br>')+'</div>';
  if(i.url)h+='<a class="idv-link" href="'+esc(i.url)+'" target="_blank" rel="noopener noreferrer">'+svg('link',15)+'<span>'+esc(host||i.url)+'</span>'+svg('ext',14)+'</a>';
  h+='<div class="idv-acts">';
  if(i.kind==='read'&&i.body&&i.body.length)h+='<button class="btn pri full" data-act="readidea:'+i.id+'">'+svg('book',16)+'Lire l\'article</button>';

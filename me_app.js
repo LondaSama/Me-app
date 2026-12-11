@@ -1053,9 +1053,15 @@ function rdApply(keep){const el=document.getElementById('reader');const p=keep?r
  if(keep){const sc=document.getElementById('rdScroll');sc.scrollTop=p*(sc.scrollHeight-sc.clientHeight);rdUpdate()}
  if(isNative&&el.classList.contains('chrome'))statusBarFor(true);
  macChrome()}
-function openReader(kind,id){if(kind==='b'){const b=S.books.find(x=>x.id===id);if(b&&b.view==='pdf'){pdfGet(id).then(f=>{if(!f)toast('PDF non conservé sur cet appareil : ré-importe le livre');openReaderNow(kind,id,f)});return}}openReaderNow(kind,id,null)}
+function openReader(kind,id){openReaderNow(kind,id,null);
+ if(kind==='b'){const b=S.books.find(x=>x.id===id);
+  if(b&&b.view==='pdf'){let acted=false;const t=setTimeout(()=>{acted=true},2500);
+   pdfGet(id).then(f=>{if(acted)return;acted=true;clearTimeout(t);
+     if(f&&RD&&RD.kind==='b'&&RD.id===id)openReaderNow('b',id,f);
+     else if(!f&&b.view==='pdf'){b.view='text';save()}
+   }).catch(()=>{clearTimeout(t)})}}}
 function openReaderNow(kind,id,pdfFile){const d=rdData(kind,id);if(!d){if(kind==='a')openArticleEdit(id);return}
- RD=d;RD.pdf=!!pdfFile;RD.pdfAvail=!!pdfFile;if(kind==='b'&&!pdfFile)pdfGet(id).then(f=>{if(RD&&RD.id===id)RD.pdfAvail=!!f});const words=d.blocks.reduce((a,b)=>a+(b[0]==='img'||b[0]==='vid'?0:(b[1]||'').split(/\s+/).length),0);RD.mins=Math.max(1,Math.round(words/230));
+ RD=d;RD.pdf=!!pdfFile;const words=d.blocks.reduce((a,b)=>a+(b[0]==='img'||b[0]==='vid'?0:(b[1]||'').split(/\s+/).length),0);RD.mins=Math.max(1,Math.round(words/230));
  const el=document.getElementById('reader');el.className='reader'+(RD.pdf?' pdfmode':'');
  el.innerHTML='<div class="rd-scroll" id="rdScroll" tabindex="-1"><article class="rd" lang="fr">'+
   (RD.pdf?'':'<div class="rd-kicker">'+esc(d.kicker)+'</div><h1 class="rd-title">'+esc(d.title)+'</h1>'+
@@ -1142,7 +1148,7 @@ function rdAct(cmd,arg){const el=document.getElementById('reader');if(!RD||!el)r
   case 'rd-lh':S.read.lh=Math.max(1.3,Math.min(2.1,Math.round(((S.read.lh||1.6)+(+arg)*0.1)*10)/10));save();rdApply(true);hap('light');break;
   case 'rd-view':{const b=RD&&RD.book;if(!b)break;if((arg==='pdf')===!!RD.pdf)break;
    const goPdf=()=>{b.view='pdf';save();const id=b.id;closeReader();openReader('b',id)};
-   if(arg==='pdf'){if(RD.pdfAvail)goPdf();else{toast('Choisis le fichier PDF de ce livre');pdfAttach(b,goPdf)}}
+   if(arg==='pdf'){pdfGet(b.id).then(f=>{if(f)goPdf();else{toast('Ce livre a été importé sans son PDF — choisis le fichier pour voir les vraies pages');pdfAttach(b,goPdf)}}).catch(()=>{toast('Choisis le fichier PDF de ce livre');pdfAttach(b,goPdf)})}
    else{b.view='text';save();const id=b.id;closeReader();openReader('b',id)}break}
   case 'rd-illus':S.read.illus=(arg==='1');save();rdApply(true);hap('light');break;
   case 'rd-theme':S.read.theme=arg;save();rdApply(true);hap('light');break;

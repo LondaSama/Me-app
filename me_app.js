@@ -166,7 +166,7 @@ function clientTag(name){const c=clientOf(name);return tag(name,c?ncol(c.color):
 function clientDot(name){const c=clientOf(name);return '<i class="cdot k-'+(c?ncol(c.color):'gray')+'"></i>'}
 let eveState=null;function isEve(){const h=new Date().getHours();return h>=18||h<5}
 function hello(){const h=new Date().getHours();return h>=18||h<5?'Bonsoir':h>=12?'Bon après-midi':'Bonjour'}
-const PAGE={home:['home','Accueil'],jour:['cal','Planning'],clients:['clients','Clients'],focus:['focus','Focus'],idees:['idees','Idées'],shoots:['clap','Tournages'],shoot:['clap','Tournage'],news:['news','News'],biblio:['book','Lecture'],moi:['moi','Moi'],install:['download','App iPhone'],sync:['sync','Synchro']};
+const PAGE={home:['home','Accueil'],jour:['cal','Planning'],clients:['clients','Clients'],focus:['focus','Focus'],idees:['idees','Idées'],shoots:['clap','Tournages'],shoot:['clap','Tournage'],news:['news','News'],biblio:['book','Lecture'],carnet:['bookmark','Carnet'],moi:['moi','Moi'],install:['download','App iPhone'],sync:['sync','Synchro']};
 function pageHead(key,desc,right,title){return '<div class="phead"><div class="phb"><h1 class="ptitle">'+esc(title||PAGE[key][1])+'</h1>'+(desc?'<p class="pdesc">'+desc+'</p>':'')+'</div>'+(right||'')+'</div>'}
 // iPhone : bouton retour rond (sur Mac, la barre latérale suffit)
 function backTo(to,right){return MAC?'':'<div class="navrow"><button class="circ" data-act="back:'+to+'" aria-label="Retour">'+svg('back',20)+'</button>'+(right||'')+'</div>'}
@@ -215,14 +215,14 @@ function bookCard(b){const pct=b.pages?Math.round(b.page/b.pages*100):0;
  return '<button class="bk" data-act="reader:'+b.id+'">'+bcov(b,'bkc')+'<span class="bkb"><span class="ck">Reprendre la lecture</span><span class="bkt">'+esc(b.title)+'</span><span class="bks">'+esc(b.author)+' · page '+b.page+' sur '+b.pages+'</span><span class="bkp">'+pbar(pct)+'<span>'+pct+' %</span></span></span></button>'}
 
 /* ========== ÉCRANS ========== */
-function render(){renderHome();renderJour();renderClients();renderFocus();renderIdees();renderShoots();if(!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.shoot))renderShoot();renderNews();renderMoi();renderBiblio();renderInstall();renderSync();renderTabs();if(curScreen==='ideaview'&&typeof renderIdeaView==='function')renderIdeaView();}
+function render(){renderHome();renderJour();renderClients();renderFocus();renderIdees();renderShoots();if(!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.shoot))renderShoot();renderNews();renderMoi();renderBiblio();renderCarnet();renderInstall();renderSync();renderTabs();if(curScreen==='ideaview'&&typeof renderIdeaView==='function')renderIdeaView();}
 
 function renderTabs(){const el=document.getElementById('tabs');
  if(MAC){const p=S.profile,dp=dayProgress();// app Mac : barre latérale (profil, recherche, créer, espaces, synchro)
   el.innerHTML='<button class="sws" data-act="go:moi" data-tab="moi" title="Moi"><span class="av">'+esc(initial(p.name))+'</span><span class="tl"><b>'+esc(p.name)+'</b><small>'+esc(p.role||'Mon espace')+'</small></span></button>'+
    '<button class="sbs" data-act="search" title="Rechercher (⌘K)">'+svg('search',16)+'<span>Rechercher</span><kbd>⌘K</kbd></button>'+
    '<button class="sbn" data-act="addmenu" title="Créer">'+svg('add',16)+'Nouveau</button>'+
-   '<div class="ssec">Espace</div>'+['home','jour','focus','shoots','idees','news','clients','biblio'].map(k=>'<button class="tab" data-act="go:'+k+'" data-tab="'+k+'" title="'+esc(PAGE[k][1])+'"><span class="ib">'+svg(PAGE[k][0],18)+'</span><span class="tl">'+esc(PAGE[k][1])+'</span>'+
+   '<div class="ssec">Espace</div>'+['home','jour','focus','shoots','idees','news','clients','biblio','carnet'].map(k=>'<button class="tab" data-act="go:'+k+'" data-tab="'+k+'" title="'+esc(PAGE[k][1])+'"><span class="ib">'+svg(PAGE[k][0],18)+'</span><span class="tl">'+esc(PAGE[k][1])+'</span>'+
     (k==='jour'&&dp.total?'<span class="cnt">'+dp.done+'/'+dp.total+'</span>':k==='idees'?'<span class="cnt">'+S.ideas.length+'</span>':k==='shoots'&&upShoots().length?'<span class="cnt">'+upShoots().length+'</span>':'')+'</button>').join('')+
    '<div class="sgap"></div><button class="tab" data-act="go:sync" data-tab="sync" title="Synchro"><span class="ib">'+svg('sync',18)+'</span><span class="tl">Synchro</span><span class="cnt">'+esc(syShort())+'</span></button>';
   syncTabs();return}
@@ -864,7 +864,7 @@ function renderBiblio(){biblioMigrate();const r=S.books.find(b=>b.status==='read
   +(bSearch?'<input class="blib-q" id="bQ" type="text" placeholder="Rechercher un titre, un auteur…" value="'+esc(bQuery)+'">':'')
   +'<div class="blib-tabs">'+[['list','Liste','list'],['month','Par mois','cal'],['genre','Genre','grid'],['author','Auteur','person'],['rating','Note','star'],['title','Titre','text']].map(t=>'<button class="blib-tab'+(view===t[0]?' on':'')+'" data-act="bview:'+t[0]+'">'+svg(t[2],15)+'<span>'+t[1]+'</span></button>').join('')+'</div></div>';
  h+='<div id="bGroups">'+biblioGridHTML()+'</div>';
- if(S.concepts.length)h+=sec('Carnet',null,null,S.concepts.length)+'<div class="notes">'+S.concepts.slice(0,30).map(c=>'<div class="quote serif">'+esc(c.explanation)+'<div class="qr">'+esc(c.ref)+'</div></div>').join('')+'</div>';
+ if(S.concepts.length)h+=sec('Carnet','Tout voir','go:carnet',S.concepts.length)+'<div class="notes">'+S.concepts.slice(0,6).map(c=>'<div class="quote serif">'+esc(c.explanation)+(c.ref?'<div class="qr">'+esc(c.ref)+'</div>':'')+'</div>').join('')+'</div>';
  document.getElementById('sc-biblio').innerHTML=wrap(h);
  if(bSearch){const el=document.getElementById('bQ');if(el){el.focus();el.oninput=()=>{bQuery=el.value;clearTimeout(bQT);bQT=setTimeout(()=>{const g=document.getElementById('bGroups');if(g)g.innerHTML=biblioGridHTML()},160)}}}
 }
@@ -941,6 +941,15 @@ async function pdfToBook(file){bookBusy=true;
 function bookDel(id){if(delArmId!==id||Date.now()-delArm>4000){delArm=Date.now();delArmId=id;render();hap('warning');setTimeout(()=>{if(delArmId===id&&Date.now()-delArm>=4000){delArmId=null;render()}},4100);return}
  delArmId=null;const b=S.books.find(x=>x.id===id);if(b){S.books=S.books.filter(x=>x!==b);delete S.readPos['b:'+id];save();render();hap('success');toast('Livre supprimé')}}
 
+/* ========== CARNET : passages gardés, rangés par source ========== */
+function carnetSrc(c){return c.src||((c.ref||'').split(' · ')[0])||'Autres'}
+function renderCarnet(){const el=document.getElementById('sc-carnet');if(!el)return;const notes=S.concepts||[];
+ let h=pageHead('carnet','Tes passages gardés — sélectionne du texte en lecture pour en ajouter.');
+ if(!notes.length){el.innerHTML=h+'<div class="empty"><div class="emoji">'+svg('bookmark',26)+'</div><b>Ton carnet est vide</b><p>Pendant une lecture, sélectionne un passage puis touche « Ajouter au carnet ».</p></div>';return}
+ const groups={},order=[];notes.forEach(c=>{const k=carnetSrc(c);if(!groups[k]){groups[k]=[];order.push(k)}groups[k].push(c)});
+ order.forEach(k=>{const arr=groups[k];h+=sec(k,null,null,arr.length)+'<div class="notes">'+arr.map(c=>'<div class="quote serif cnote"><button class="cnote-x" data-act="cardel:'+c.id+'" aria-label="Supprimer">'+svg('close',13)+'</button>'+esc(c.explanation)+(c.ref?'<div class="qr">'+esc(c.ref)+'</div>':'')+'</div>').join('')+'</div>'});
+ el.innerHTML=h}
+
 /* ========== LECTEUR IMMERSIF (livres + articles) ========== */
 // Texte d'exemple rédigé pour Me, affiché tant que l'import de livres n'est pas branché
 const BOOK_SAMPLE={kicker:'CHAPITRE 4',title:'Commencer petit',blocks:[
@@ -965,7 +974,25 @@ function rdData(kind,id){
  return{kind,id,key:'a:'+id,item:it,title:it.title,kicker:(it.site||'ARTICLE').toUpperCase(),meta:'',blocks:it.body}}
 // typographie française : espaces insécables autour des guillemets et avant : ; ! ?
 function typoFR(t){return t.replace(/« /g,'«\u00A0').replace(/ »/g,'\u00A0»').replace(/ :/g,'\u00A0:').replace(/ ([;!?])/g,'\u202F$1')}
-function rdBlocksHTML(blocks){return blocks.map(b=>{if(b[0]==='img')return '<figure><img src="'+esc(b[1])+'" alt="" loading="lazy" decoding="async" onerror="this.closest(\'figure\').remove()">'+(b[2]?'<figcaption>'+esc(b[2])+'</figcaption>':'')+'</figure>';if(b[0]==='vid')return '';const t=typoFR(esc(b[1]));return b[0]==='h2'?'<h2>'+t+'</h2>':b[0]==='q'?'<blockquote>'+t+'</blockquote>':b[0]==='li'?'<p class="li">'+t+'</p>':'<p>'+t+'</p>'}).join('')}
+function rdBlocksHTML(blocks){return blocks.map((b,i)=>{const at=' data-b="'+i+'"';if(b[0]==='img')return '<figure'+at+'><img src="'+esc(b[1])+'" alt="" loading="lazy" decoding="async" onerror="this.closest(\'figure\').remove()">'+(b[2]?'<figcaption>'+esc(b[2])+'</figcaption>':'')+'</figure>';if(b[0]==='vid')return '';const t=typoFR(esc(b[1]));return b[0]==='h2'?'<h2'+at+'>'+t+'</h2>':b[0]==='q'?'<blockquote'+at+'>'+t+'</blockquote>':b[0]==='li'?'<p class="li"'+at+'>'+t+'</p>':'<p'+at+'>'+t+'</p>'}).join('')}
+// chapitres : les vrais titres (h2) + les paragraphes qui ressemblent à des titres (PDF sans balises)
+function rdLooksHeading(s){if(!s)return false;const t=s.trim();if(t.length<3||t.length>64)return false;if(/[.!?,;:]$/.test(t))return false;
+ if(/^(chap(itre|ter)?|partie|part\b|section|livre|introduction|conclusion|pr[ée]face|[ée]pilogue|prologue|avant[- ]propos|sommaire|annexe|remerciements)\b/i.test(t))return true;
+ if(/^\d{1,3}[\.\)]\s+\S/.test(t))return true;
+ const L=t.replace(/[^A-Za-zÀ-ÿ]/g,'');if(L.length>=4&&L===L.toUpperCase())return true;
+ return false}
+function rdChapters(){if(!RD)return [];const out=[];RD.blocks.forEach((b,i)=>{if(b[0]==='h2')out.push({i,t:b[1],sub:false});else if(b[0]==='p'&&rdLooksHeading(b[1]))out.push({i,t:b[1],sub:true})});return out}
+function rdScrollToBlock(i){const sc=document.getElementById('rdScroll'),t=document.querySelector('#rdBody [data-b="'+i+'"]');if(!sc||!t)return;
+ const y=sc.scrollTop+(t.getBoundingClientRect().top-sc.getBoundingClientRect().top)-64;sc.scrollTo({top:Math.max(0,y),behavior:'smooth'})}
+function rdGoPage(n){const sc=document.getElementById('rdScroll');if(!sc||RD.kind!=='b')return;const b=RD.book;n=Math.max(1,Math.min(b.pages||1,n|0));
+ const frac=(b.pages>1)?(n-1)/(b.pages-1):0;sc.scrollTo({top:frac*(sc.scrollHeight-sc.clientHeight),behavior:'smooth'});
+ b.page=n;b.status=b.page>=b.pages?'done':'reading';save();const pg=document.getElementById('rdPage');if(pg)pg.textContent='p. '+b.page+' / '+b.pages}
+function rdMapHTML(){const ch=rdChapters(),isB=RD.kind==='b',b=RD.book;
+ let h='<div class="grip" data-act="rd-mapclose"></div><div class="rpe">PLAN DU LIVRE</div>';
+ if(isB)h+='<div class="rdm-go"><input id="rdGoPage" class="rdm-inp" type="number" min="1" max="'+b.pages+'" inputmode="numeric" placeholder="Page (1–'+b.pages+')"><button class="rpa acc" data-act="rd-gopage">Aller</button></div>';
+ if(ch.length)h+='<div class="rpe" style="margin:14px 2px 8px">CHAPITRES</div><div class="rdm-list">'+ch.map(c=>'<button class="rdm-ch'+(c.sub?' sub':'')+'" data-act="rd-goch:'+c.i+'">'+esc(c.t.length>72?c.t.slice(0,72)+'…':c.t)+'</button>').join('')+'</div>';
+ else h+='<div class="rph" style="margin-top:12px">Aucun chapitre détecté dans ce texte.</div>';
+ return h}
 function rdEndHTML(){if(RD.kind==='b'){const b=RD.book;
   return '<div class="rd-end" id="rdEnd"><div class="rde-k">'+(RD.sample?'FIN DE L\'EXTRAIT':'FIN DU CHAPITRE')+'</div><div class="rde-t">Où en es-tu dans « '+esc(b.title)+' » ?</div>'+
   '<div class="rde-pg"><button class="rp-b" data-act="rd-page:-10">−10</button><button class="rp-b" data-act="rd-page:-1">−1</button><div class="rde-n" id="rdPage">p. '+b.page+' / '+b.pages+'</div><button class="rp-b" data-act="rd-page:1">+1</button><button class="rp-b" data-act="rd-page:10">+10</button></div>'+
@@ -1002,7 +1029,10 @@ function openReader(kind,id){const d=rdData(kind,id);if(!d){if(kind==='a')openAr
   '<div class="rd-top"><div class="rd-tt"><b>'+esc(kind==='b'?d.book.title:(d.item.site||d.title))+'</b><span id="rdLeft"></span></div><button class="rd-aa" data-act="rd-aa" aria-label="Affichage">Aa</button></div>'+
   '<div class="rd-pop" id="rdPop"></div>'+
   '<button class="glass rd-exit" data-act="rd-exit" aria-label="Quitter la lecture">'+svg('close',22)+'</button>'+
+  '<button class="glass rd-mapb" data-act="rd-map" aria-label="Plan du livre">'+svg('list',22)+'</button>'+
   '<button class="glass rd-ask" data-act="rd-ask" aria-label="Assistant de lecture">'+svg('magic',22)+'</button>'+
+  '<button class="rd-selbtn" id="rdSelBtn" data-act="rd-save">'+svg('bookmark',16)+'Ajouter au carnet</button>'+
+  '<div class="rd-map-pnl" id="rdMap"></div>'+
   '<div class="rd-panel" id="rdPanel"></div>';
  rdApply(false);
  const sc=document.getElementById('rdScroll');sc.addEventListener('scroll',rdOnScroll,{passive:true});sc.addEventListener('click',rdOnTap);
@@ -1014,7 +1044,7 @@ function openReader(kind,id){const d=rdData(kind,id);if(!d){if(kind==='a')openAr
  if(MAC)setTimeout(()=>{try{sc.focus({preventScroll:true})}catch(e){}},50); // flèches / espace pour défiler
  hap('light')}
 function closeReader(){if(!RD)return;S.readPos[RD.key]=rdProgress();save();clearInterval(rdTimer);rdTimer=null;clearTimeout(rdChromeT);
- const el=document.getElementById('reader');el.classList.remove('chrome','pop','ask','scrolling');document.body.classList.remove('reading');
+ const el=document.getElementById('reader');el.classList.remove('chrome','pop','ask','map','scrolling');rdHideSelBtn();document.body.classList.remove('reading');
  if(isNative){statusBarFor(false);nat('StatusBar','show',{animation:'FADE'})}
  RD=null;macChrome();hap('light');render()}
 function setChrome(on){const el=document.getElementById('reader');if(!el)return;el.classList.toggle('chrome',on);if(!on)el.classList.remove('pop');clearTimeout(rdChromeT);
@@ -1022,6 +1052,7 @@ function setChrome(on){const el=document.getElementById('reader');if(!el)return;
  if(on)rdChromeT=setTimeout(()=>{if(!el.classList.contains('pop'))setChrome(false)},4000)}
 function rdOnTap(e){if(e.target.closest('[data-act],a,button'))return;const s=window.getSelection();if(s&&s.toString().trim())return;
  const el=document.getElementById('reader');if(el.classList.contains('ask')){el.classList.remove('ask');return}
+ if(el.classList.contains('map')){el.classList.remove('map');return}
  if(el.classList.contains('pop')){el.classList.remove('pop');setChrome(true);return}
  setChrome(!el.classList.contains('chrome'))}
 function rdOnScroll(){const sc=document.getElementById('rdScroll');if(!sc||!RD)return;const el=document.getElementById('reader');const y=sc.scrollTop;
@@ -1030,7 +1061,16 @@ function rdOnScroll(){const sc=document.getElementById('rdScroll');if(!sc||!RD)r
  rdUpdate();clearTimeout(rdSaveT);rdSaveT=setTimeout(()=>{if(RD){S.readPos[RD.key]=rdProgress();save()}},400)}
 // sélection de texte : mémorisée pour l'assistant (toucher le bouton peut l'effacer juste avant)
 document.addEventListener('selectionchange',()=>{if(!RD)return;const s=window.getSelection();const t=s?s.toString().replace(/\s+/g,' ').trim():'';const body=document.getElementById('rdBody');
- if(t&&body&&s.anchorNode&&body.contains(s.anchorNode))rdSel=t;else if(!t)rdSelClearedAt=Date.now()});
+ if(t&&body&&s.anchorNode&&body.contains(s.anchorNode)){rdSel=t;rdShowSelBtn(s)}else if(!t){rdSelClearedAt=Date.now();rdHideSelBtn()}});
+function rdShowSelBtn(s){const btn=document.getElementById('rdSelBtn'),el=document.getElementById('reader');if(!btn||!el)return;
+ try{const r=s.getRangeAt(0).getBoundingClientRect();if(!r||(!r.width&&!r.height))return;const rb=el.getBoundingClientRect();
+  let x=r.left+r.width/2-rb.left,y=r.top-rb.top-48;x=Math.max(72,Math.min(rb.width-72,x));if(y<12)y=r.bottom-rb.top+12;
+  btn.style.left=x+'px';btn.style.top=y+'px';btn.classList.add('on')}catch(e){}}
+function rdHideSelBtn(){const btn=document.getElementById('rdSelBtn');if(btn)btn.classList.remove('on')}
+function rdKeep(t){if(!t)return;const isB=RD.kind==='b',src=isB?RD.book.title:(RD.item.site||RD.item.title||'Article');
+ const ref=src+(isB?' · p. '+RD.book.page:'')+' · '+Math.round(rdProgress()*100)+' %';
+ S.concepts.unshift({id:uid(),title:t.split(' ').slice(0,6).join(' ')+'…',explanation:t.length>800?t.slice(0,800)+'…':t,ref,src,kind:RD.kind,rid:RD.id,page:isB?RD.book.page:0,pos:rdProgress(),at:Date.now()});
+ save();const el=document.getElementById('reader');el.classList.remove('ask');rdHideSelBtn();try{window.getSelection().removeAllRanges()}catch(e){}rdSel='';hap('success');toast('Ajouté au carnet');if(typeof renderCarnet==='function')renderCarnet()}
 function rdCurrentSel(){const s=window.getSelection();const t=s?s.toString().replace(/\s+/g,' ').trim():'';if(t)return t;return(rdSel&&Date.now()-rdSelClearedAt<1200)?rdSel:''}
 // résumé express : les phrases les plus porteuses du texte (extraction, pas d'IA)
 function summarize(blocks,n){const text=blocks.filter(b=>b[0]==='p'||b[0]==='q').map(b=>b[1]).join(' ');
@@ -1054,14 +1094,18 @@ function rdAct(cmd,arg){const el=document.getElementById('reader');if(!RD||!el)r
   case 'rd-exit':closeReader();break;
   case 'rd-ask':rdOpenAsk();break;
   case 'rd-close':el.classList.remove('ask');break;
-  case 'rd-aa':{const on=!el.classList.contains('pop');el.classList.toggle('pop',on);clearTimeout(rdChromeT);if(on)document.getElementById('rdPop').innerHTML=rdPopHTML();else setChrome(true);break}
+  case 'rd-aa':{const on=!el.classList.contains('pop');el.classList.remove('map');el.classList.toggle('pop',on);clearTimeout(rdChromeT);if(on)document.getElementById('rdPop').innerHTML=rdPopHTML();else setChrome(true);break}
+  case 'rd-map':{const on=!el.classList.contains('map');el.classList.remove('pop','ask');el.classList.toggle('map',on);if(on){document.getElementById('rdMap').innerHTML=rdMapHTML();setChrome(false)}break}
+  case 'rd-mapclose':el.classList.remove('map');break;
+  case 'rd-goch':el.classList.remove('map');rdScrollToBlock(+arg);hap('light');break;
+  case 'rd-gopage':{const inp=document.getElementById('rdGoPage'),n=inp?parseInt(inp.value,10):0;if(n>0){el.classList.remove('map');rdGoPage(n);hap('light')}break}
+  case 'rd-save':{const t=rdCurrentSel();if(!t){toast('Sélectionne d\'abord un passage');break}rdKeep(t);break}
   case 'rd-size':S.read.size=Math.max(15,Math.min(26,S.read.size+(+arg)));save();rdApply(true);hap('light');break;
   case 'rd-font':S.read.font=arg;save();rdApply(true);hap('light');break;
   case 'rd-lh':S.read.lh=Math.max(1.3,Math.min(2.1,Math.round(((S.read.lh||1.6)+(+arg)*0.1)*10)/10));save();rdApply(true);hap('light');break;
   case 'rd-illus':S.read.illus=(arg==='1');save();rdApply(true);hap('light');break;
   case 'rd-theme':S.read.theme=arg;save();rdApply(true);hap('light');break;
-  case 'rd-keep':{const t=rdPanelSel;if(!t)break;const ref=(RD.kind==='b'?RD.book.title+' · p. '+RD.book.page:(RD.item.site||RD.item.title))+' · '+Math.round(rdProgress()*100)+' %';
-   S.concepts.unshift({title:t.split(' ').slice(0,6).join(' ')+'…',explanation:t.length>600?t.slice(0,600)+'…':t,ref});save();el.classList.remove('ask');try{window.getSelection().removeAllRanges()}catch(e){}rdSel='';hap('success');toast('Gardé dans ton carnet');break}
+  case 'rd-keep':rdKeep(rdPanelSel);break;
   case 'rd-sum':{const box=document.getElementById('rdSum');const s=summarize(RD.blocks.filter(b=>b[0]!=='img'&&b[0]!=='vid'),3);box.innerHTML=s.length?'<div class="rph" style="margin:12px 2px 0">Les phrases clés du texte :</div><ol>'+s.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'<div class="rph" style="margin-top:12px">Texte trop court pour un résumé.</div>';hap('light');break}
   case 'rd-page':{const b=RD.book;const was=b.status;b.page=Math.max(0,Math.min(b.pages,b.page+(+arg)));b.status=b.page>=b.pages?'done':(b.page>0?'reading':b.status);if(b.status==='done'&&!b.finishedAt)b.finishedAt=Date.now();save();const n=document.getElementById('rdPage');if(n)n.textContent='p. '+b.page+' / '+b.pages;hap('light');if(b.status==='done'&&was!=='done')toast('Livre terminé 🎉');break}
   case 'rd-rate':{const b=RD.book,v=+arg;b.rating=(v===b.rating?0:v);save();document.querySelectorAll('#rdEnd .rde-star').forEach((el,i)=>{const on=(b.rating||0)>=i+1;el.classList.toggle('on',on);el.innerHTML=svg(on?'starf':'star',24)});hap('light');break}
@@ -1331,7 +1375,7 @@ function scheduleExpiry(){if(!isNative||!S.expiry)return;const exp=new Date(S.ex
 // 5 onglets ; les pages secondaires glissent depuis la droite sur iPhone (et repartent par la droite au retour)
 const TABS=['home','jour','focus','shoots','idees','news'];
 const DEPTH={home:0,jour:0,focus:0,idees:0,shoots:0,shoot:1,news:0,clients:1,biblio:1,moi:1,install:2,sync:2};
-const PARENT={shoot:'shoots',clients:'home',biblio:'home',moi:'home',install:'moi',sync:'moi',ideaview:'idees'};
+const PARENT={shoot:'shoots',clients:'home',biblio:'home',carnet:'home',moi:'home',install:'moi',sync:'moi',ideaview:'idees'};
 let curScreen='home',lastTab='home',navGen=0;const backOf={};
 function scr(s){return document.querySelector('.screen[data-s="'+s+'"]')}
 function go(s,how){if(MG)closeMag(true);if(!scr(s))s='home';const prev=curScreen;
@@ -1408,6 +1452,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'reader':if(open)closeSheet();openReader('b',arg);break;
   case 'bookimport':if(open)closeSheet();bookImport();break;
   case 'bookdel':bookDel(arg);break;
+  case 'cardel':S.concepts=S.concepts.filter(c=>c.id!==arg);save();renderCarnet();hap('light');break;
   case 'bview':S.read.bView=arg;save();renderBiblio();hap('light');break;
   case 'booksearch':bSearch=!bSearch;if(!bSearch)bQuery='';renderBiblio();hap('light');break;
   case 'readidea':if(open)closeSheet();openArticle(arg);break;

@@ -200,8 +200,8 @@ function sessionsBlock(){const el=document.querySelector('#sc-focus .fhero');if(
 
 /* ---------- matrice d'Eisenhower ---------- */
 let planView='day';
-const EIS=[[1,'Faire maintenant','Urgent et important','red'],[2,'Planifier','Important, pas urgent','blue'],[3,'Déléguer','Urgent, pas important','orange'],[4,'Éliminer','Ni urgent ni important','gray']];
-const EIS_OPTS=['—','Faire','Planifier','Déléguer','Éliminer'];
+const EIS=[[1,'Urgent','À faire tout de suite','red'],[2,'Important','Essentiel, à planifier','orange'],[3,'Anticiper','Préparer en avance','green'],[4,'Peaufiner','Fignoler à la fin','blue']];
+const EIS_OPTS=['—','Urgent','Important','Anticiper','Peaufiner'];
 function eisOf(label){const i=EIS_OPTS.indexOf(label);return i>0?i:0}
 function planSwitch(){return chips([['day','Jour'],['matrix','Matrice']],planView,'planview')}
 function renderMatrix(){const open_=S.tasks.filter(t=>!t.done),un=open_.filter(t=>!t.q);

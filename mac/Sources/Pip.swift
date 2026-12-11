@@ -10,6 +10,21 @@ final class FocusPip: NSObject {
     private var active = false, running = false, endAt = 0.0, remain = 0.0, label = ""
     private var lastShownSecs = -1
 
+    override init() {
+        super.init()
+        // si macOS masque la pastille (changement d'app, d'espace, réveil…), on la refait passer devant
+        let nc = NSWorkspace.shared.notificationCenter
+        nc.addObserver(self, selector: #selector(reassert), name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
+        nc.addObserver(self, selector: #selector(reassert), name: NSWorkspace.didActivateApplicationNotification, object: nil)
+        nc.addObserver(self, selector: #selector(reassert), name: NSWorkspace.didWakeNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(reassert), name: NSApplication.didResignActiveNotification, object: nil)
+    }
+
+    @objc private func reassert() {
+        guard active, let p = panel else { return }
+        p.orderFrontRegardless()
+    }
+
     /// reçoit l'état du focus (mêmes données que la barre des menus)
     func setFocus(_ b: [String: Any]) {
         active = b["active"] as? Bool ?? false
@@ -37,6 +52,7 @@ final class FocusPip: NSObject {
 
     @objc private func tick() {
         guard active, let pill = pill else { return }
+        if let p = panel, !p.isVisible { p.orderFrontRegardless() }   // filet de sécurité chaque seconde
         let s = currentSecs()
         let prev = lastShownSecs
         lastShownSecs = s
@@ -69,7 +85,8 @@ final class FocusPip: NSObject {
         p.isOpaque = false
         p.hasShadow = true
         p.isMovableByWindowBackground = true
-        p.hidesOnDeactivate = false
+        p.hidesOnDeactivate = false   // reste quand une autre app passe devant
+        p.canHide = false             // reste même si on masque Me (⌘H) ou qu'on change d'app
         p.contentView = pill
         p.setFrameAutosaveName("MeFocusPip")
         // par défaut : en haut à droite de l'écran principal

@@ -2,6 +2,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Me</title>
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap">
+<style>:root{--font-display:'Clash Display',var(--font)}</style>
 <meta name="theme-color" content="#F2F0EB">
 <meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1185,6 +1188,26 @@ body.mac .vpip{right:20px;bottom:20px;width:264px}
 .mgtr:disabled{opacity:.6}
 .mgvid span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);color:#fff}
 .mgtr{margin-top:14px}
+/* Top 5 viral du jour — fonds neutres, ombres légères, titres Clash Display, icônes pleines */
+.top5{background:var(--card);border-radius:20px;margin:0 0 14px;padding:2px 0 4px;box-shadow:0 1px 2px rgba(20,19,17,.05),0 10px 26px -18px rgba(20,19,17,.26)}
+[data-theme=dark] .top5{box-shadow:0 1px 2px rgba(0,0,0,.3),0 10px 26px -16px rgba(0,0,0,.5)}
+body.mac .top5{margin-bottom:18px}
+.top5-h{display:flex;align-items:center;gap:10px;padding:13px 15px 9px}
+.top5-h .t5ic{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--chip);color:var(--ink)}
+.top5-h .t5ic svg{width:17px;height:17px}
+.top5-h b{flex:1;font-family:var(--font-display);font-weight:600;font-size:18.5px;letter-spacing:-.015em;color:var(--ink)}
+.top5-h>span{font-size:12.5px;font-weight:500;color:var(--mut)}
+.t5row{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:12px 15px;background:none;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .12s ease}
+.t5row+.t5row{border-top:1px solid var(--hair)}
+.t5row:active{background:var(--card2)}
+.t5n{flex:none;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--ink);color:var(--card);font-family:var(--font-display);font-weight:700;font-size:13px;margin-top:1px}
+.t5b{min-width:0;flex:1}
+.t5t{display:block;font-family:var(--font-display);font-weight:600;font-size:15.5px;line-height:1.26;letter-spacing:-.01em;color:var(--ink)}
+.t5s{display:block;margin-top:3px;font-size:13.5px;line-height:1.42;color:var(--ink-s)}
+.t5m{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:11.5px;font-weight:600;color:var(--mut)}
+.t5pays{display:inline-flex;align-items:center;gap:4px;padding:2px 7px 2px 5px;border-radius:7px;background:var(--chip);color:var(--ink-s)}
+.t5pays svg{width:11px;height:11px}
+.t5dot{flex:none;width:3px;height:3px;border-radius:50%;background:var(--mut2)}
 .trs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 6px;scrollbar-width:none}
 .trc{flex:0 0 82%;max-width:340px;scroll-snap-align:start;position:relative;height:178px;border-radius:24px;overflow:hidden;background:#22211f;color:#fff;text-align:left}
 body.mac .trc{flex:1 0 220px;max-width:none}
@@ -2679,17 +2702,18 @@ function macNewsGrid(items){const L=items.slice(0,60);let k=L.findIndex((x,i)=>x
   (L.length?'<div class="nmgrid">'+L.map((x,i)=>{const w=x.img&&i%7===3;return '<button class="nmc'+(w?' wide':'')+(x.img?'':' noimg')+'" data-act="newsopen:'+x.id+'">'+nimg(x,'nmi',1)+'<span class="nmb">'+nkick(x)+'<span class="nt '+(w?'nt-l':'nt-m')+'">'+esc(x.title)+'</span>'+(x.ex?'<span class="nx">'+esc(x.ex)+'</span>':'')+'</span></button>'}).join('')+'</div>':'')}
 function renderNews(){const el=document.getElementById('sc-news');if(!el)return;nsLoad();const fs=feeds();if(newsSrc!=='all'&&!feedOf(newsSrc))newsSrc='all';
  const items=newsItems(),errs=fs.filter(f=>NS.err[f.id]).length;
- const sig=[MAC?1:0,newsSrc,todayKey(),fs.map(f=>f.id+':'+f.title+':'+f.kind).join(','),items.length,items.slice(0,60).map(x=>x.id+(x.img?1:0)).join(''),newsBusy?1:0,errs].join('|');
+ const vv=viralLoad();const vsig=vv?(vv.day||'')+':'+(vv.items||[]).length:'';
+ const sig=[MAC?1:0,newsSrc,todayKey(),fs.map(f=>f.id+':'+f.title+':'+f.kind).join(','),items.length,items.slice(0,60).map(x=>x.id+(x.img?1:0)).join(''),newsBusy?1:0,errs,vsig].join('|');
  if(sig===newsSig&&el.firstChild){const d=document.getElementById('nst');if(d)d.textContent=newsDesc();return}
  if(NF.drag||NF.anim)return;newsSig=sig;
  const ch=fs.length>1?chips([['all','À la une']].concat(fs.map(f=>[f.id,fname(f)])),newsSrc,'newsfilter'):'';
  const web=!isNative&&!MAC&&errs?'<div class="callout k k-orange nweb"><span class="ce">'+svg('bell',18)+'</span><div class="cb"><div class="ct">Le navigateur bloque certains sites</div><div class="cs">Ouvre Me sur ton iPhone ou ton Mac\u00a0: l\'app lit tous les flux.</div></div></div>':'';
  if(MAC){el.classList.remove('nscroll');
   const mb='<div class="nmbtn"><button class="btn light'+(newsBusy?' busy':'')+'" data-act="newsrefresh">'+svg('sync',15)+'Actualiser</button><button class="btn pri" data-act="newssrc">'+svg('rss',15)+'Sources</button></div>';
-  el.innerHTML=wrap(pageHead('news','<span id="nst">'+esc(newsDesc())+'</span>',mb)+ch+web+(!fs.length?newsEmpty():items.length?macNewsGrid(items):newsWait()));return}
+  el.innerHTML=wrap(pageHead('news','<span id="nst">'+esc(newsDesc())+'</span>',mb)+ch+web+viralCardHTML()+(!fs.length?newsEmpty():items.length?macNewsGrid(items):newsWait()));return}
  el.classList.add('nscroll');
  el.innerHTML='<div class="nhead"><span class="kick" id="nst">'+esc(newsDesc())+'</span><div class="nhd"><h1 class="ptitle">News</h1>'+(items.length?'<span class="npn" id="npn"></span>':'')+
-  '<button class="circ'+(newsBusy?' busy':'')+'" data-act="newsrefresh" aria-label="Actualiser">'+svg('sync',19)+'</button><button class="circ" data-act="newssrc" aria-label="Mes sources">'+svg('rss',19)+'</button></div>'+ch+web+'</div>'+
+  '<button class="circ'+(newsBusy?' busy':'')+'" data-act="newsrefresh" aria-label="Actualiser">'+svg('sync',19)+'</button><button class="circ" data-act="newssrc" aria-label="Mes sources">'+svg('rss',19)+'</button></div>'+ch+web+'</div>'+viralCardHTML()+
   '<div class="nstage" id="nstage">'+(!fs.length?newsEmpty():items.length?'':newsWait())+'</div>';
  if(fs.length&&items.length){NF.items=items;NF.pages=buildPages(items);if(NF.src!==newsSrc){NF.i=0;NF.src=newsSrc}NF.i=Math.max(0,Math.min(NF.i,NF.pages.length-1));nfMount()}}
 
@@ -3734,7 +3758,7 @@ function computeBuzz(){const items=buzzItems();if(items.length<4)return [];
 function refreshTrends(force){trLoad();const items=computeBuzz();const sig=items.map(x=>x.topic+x.id).join('|');
  if(!force&&sig===(TRENDS.sig||''))return;TRENDS={at:Date.now(),items,sig};try{localStorage.setItem('me-trends',JSON.stringify(TRENDS))}catch(e){}
  if(document.getElementById('sc-home'))renderHome()}
-/* ---------- Top 5 viral du jour (Google Trends + X + Reddit + YouTube), préparé toutes les 12 h par GitHub Actions ---------- */
+/* ---------- Top 5 viral du jour : préparé 1×/jour par Claude (recherche web) via GitHub Actions ---------- */
 let VIRAL=null;
 const VIRAL_URL='https://raw.githubusercontent.com/LondaSama/Me-app/data/trends.json';
 function viralLoad(){if(VIRAL)return VIRAL;try{VIRAL=JSON.parse(localStorage.getItem('me-viral')||'null')}catch(e){}return VIRAL}
@@ -3742,17 +3766,18 @@ async function viralFetch(force){const cur=viralLoad();const age=cur&&cur.fetche
  if(viralFetch._busy||(!force&&age<6*3600e3))return;viralFetch._busy=true;
  try{const txt=await nGet(VIRAL_URL,'application/json');const d=JSON.parse(txt);
   if(d&&Array.isArray(d.items)&&d.items.length){d.fetchedAt=Date.now();VIRAL=d;try{localStorage.setItem('me-viral',JSON.stringify(d))}catch(e){}
-   if(document.getElementById('sc-home'))renderHome()}}catch(e){}finally{viralFetch._busy=false}}
-function trendsSlide(){const el=document.querySelector('#sc-home .htitle');if(!el)return;
- const V=viralLoad();const hasViral=V&&Array.isArray(V.items)&&V.items.length>=3;
- const age=V&&V.fetchedAt?Date.now()-V.fetchedAt:Infinity;if(age>6*3600e3)viralFetch();   // rafraîchit en tâche de fond si vieux
- let label,card;
- if(hasViral){label='Viral aujourd’hui';
-  card=V.items.slice(0,5).map((x,i)=>'<button class="trc" data-act="viralopen:'+i+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'<span class="trb"><span class="trk">'+esc(x.topic)+(x.sources&&x.sources.length?' · '+esc(x.sources.join(' + ')):'')+'</span><b>'+esc(x.title)+'</b><small>'+esc(x.approx||'Tendance')+'</small></span></button>').join('');
- }else{const L=(trLoad().items||[]).filter(x=>x.id);if(L.length<2)return;label='Ca fait le buzz';
-  card=L.map(x=>'<button class="trc" data-act="newsopen:'+x.id+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'<span class="trb"><span class="trk">'+esc(x.topic)+'</span><b>'+esc(x.title)+'</b><small>'+esc(plural(x.count,'article'))+'</small></span></button>').join('');}
+   if(document.getElementById('sc-news'))renderNews()}}catch(e){}finally{viralFetch._busy=false}}
+function viralDateFr(day){if(!day)return '';const p=String(day).split('-');if(p.length<3)return '';const d=new Date(+p[0],+p[1]-1,+p[2]);if(isNaN(d))return '';return d.getDate()+' '+MOIS[d.getMonth()]}
+function viralCardHTML(){const V=viralLoad();const age=V&&V.fetchedAt?Date.now()-V.fetchedAt:Infinity;if(age>6*3600e3)viralFetch();
+ if(!V||!Array.isArray(V.items)||!V.items.length)return '';
+ const flame='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c0 3-4 4-4 8a4 4 0 0 0 8 0c0-1.2-.5-2-1-2.7.9.4 2 1.6 2 3.7a5 5 0 0 1-10 0c0-4.3 5-5.5 5-9Z"/></svg>';
+ const pin='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>';
+ const d=viralDateFr(V.day);
+ return '<div class="top5"><div class="top5-h"><span class="t5ic">'+flame+'</span><b>Top 5 du jour</b>'+(d?'<span>'+esc(d)+'</span>':'')+'</div>'+
+  V.items.slice(0,5).map((x,i)=>'<button class="t5row" data-act="viralopen:'+i+'"><span class="t5n">'+(i+1)+'</span><span class="t5b"><span class="t5t">'+esc(x.titre||x.title||'')+'</span>'+(x.resume?'<span class="t5s">'+esc(x.resume)+'</span>':'')+'<span class="t5m"><span class="t5pays">'+pin+esc(x.pays||'Monde')+'</span><span class="t5dot"></span><span>'+esc(x.source||'')+'</span></span></span></button>').join('')+'</div>'}
+function trendsSlide(){const el=document.querySelector('#sc-home .htitle');if(!el)return;const L=(trLoad().items||[]).filter(x=>x.id);if(L.length<2)return;
  const at=el.nextElementSibling&&el.nextElementSibling.classList.contains('search')?el.nextElementSibling:el;
- at.insertAdjacentHTML('afterend',sec(label,'News','go:news')+'<div class="trs">'+card+'</div>')}
+ at.insertAdjacentHTML('afterend',sec('Ca fait le buzz','News','go:news')+'<div class="trs">'+L.map(x=>'<button class="trc" data-act="newsopen:'+x.id+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'<span class="trb"><span class="trk">'+esc(x.topic)+'</span><b>'+esc(x.title)+'</b><small>'+esc(plural(x.count,'article'))+'</small></span></button>').join('')+'</div>')}
 
 /* ---------- sessions spontanées + minuteur en haut ---------- */
 let sesT=null;

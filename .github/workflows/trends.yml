@@ -1,9 +1,9 @@
-name: Tendances virales (12h)
+name: Top 5 viral du jour
 
 on:
   schedule:
-    - cron: '0 5,17 * * *'   # 05:00 et 17:00 UTC, toutes les 12 h
-  workflow_dispatch:
+    - cron: '45 12 * * *'   # 12:45 UTC = 12:45 à Dakar (UTC+0), chaque jour
+  workflow_dispatch:         # permet aussi de lancer à la main
 
 permissions:
   contents: write
@@ -20,9 +20,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Calculer le top 5 viral
+      - name: Générer le Top 5 (Claude + recherche web)
         env:
-          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
         run: node tools/trends.mjs
       - name: Publier trends.json sur la branche data
         run: |
@@ -35,5 +36,5 @@ jobs:
           git init -q
           git checkout -q -b data
           git add trends.json
-          git commit -q -m "maj tendances $(date -u +%FT%TZ)"
+          git commit -q -m "top 5 du $(date -u +%F)"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data

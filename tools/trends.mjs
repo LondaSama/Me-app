@@ -1,140 +1,93 @@
-// Agrégateur « Top 5 viral du jour » — tourne dans GitHub Actions (Node 20), toutes les 12 h.
-// Sources accessibles sans API payante : Google Trends (FR), X via trends24, YouTube (clé optionnelle), Reddit (best-effort).
-// Écrit trends.json. Chaque source est défensive : si une tombe, les autres suffisent.
-const GEO = 'FR';
-const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121 Safari/537.36';
+// « Top 5 viral du jour » — tourne dans GitHub Actions, 1×/jour.
+// Appelle l'API Claude avec l'outil de recherche web : 5 sujets vérifiés (24 h),
+// ordre imposé 1 Gabon · 1 Sénégal · 3 mondiaux, résumés français < 25 mots, rien d'inventé.
+// Écrit trends.json. La clé reste côté serveur (secret GitHub), jamais dans l'app.
+const API_KEY = process.env.ANTHROPIC_API_KEY;
+const MODEL = process.env.ANTHROPIC_MODEL || 'claude-opus-5-5';
+if (!API_KEY) { console.error('ANTHROPIC_API_KEY manquante'); process.exit(1); }
 
-async function get(url, headers = {}, timeout = 20000) {
-  const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), timeout);
-  try {
-    const r = await fetch(url, { headers: { 'User-Agent': UA, 'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.7', ...headers }, signal: ctl.signal, redirect: 'follow' });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return await r.text();
-  } finally { clearTimeout(t); }
-}
+const today = new Date().toISOString().slice(0, 10);
 
-const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[#@'’""«».!?,:;()\[\]-]/g, ' ').replace(/\s+/g, ' ').trim();
-const decodeEnt = s => (s || '')
-  .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-  .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n));
+const SYSTEM = `Tu es l'éditeur du fil "Top 5 viral du jour" d'une app perso. Tu réponds en français, uniquement avec des faits vérifiés.`;
 
-// ---------- Google Trends (recherches qui explosent, avec actu liée) ----------
-async function googleTrends() {
-  const xml = await get('https://trends.google.com/trending/rss?geo=' + GEO);
-  const out = [];
-  const items = xml.split(/<item>/).slice(1);
-  for (const it of items) {
-    const g = (tag) => { const m = new RegExp('<' + tag + '>([\\s\\S]*?)</' + tag + '>').exec(it); return m ? decodeEnt(m[1]).trim() : ''; };
-    const topic = g('title');
-    if (!topic) continue;
-    const trafficRaw = g('ht:approx_traffic');
-    const traffic = parseInt((trafficRaw || '0').replace(/[^\d]/g, '')) || 0;
-    // première actu liée (titre, lien, image, source)
-    const nTitle = g('ht:news_item_title'), nUrl = g('ht:news_item_url'), nImg = g('ht:news_item_picture'), nSrc = g('ht:news_item_source');
-    out.push({ topic, title: nTitle || topic, url: nUrl || ('https://www.google.com/search?q=' + encodeURIComponent(topic)), img: nImg || '', src: nSrc || '', traffic });
-  }
-  return out;
-}
+const PROMPT = `Nous sommes le ${today}. Avec l'outil de recherche web, trouve les sujets qui font LE PLUS parler sur les réseaux sociaux (TikTok, X, Instagram, YouTube, Facebook) ces dernières 24 heures.
 
-// ---------- X (Twitter) via trends24 : dernières tendances France ----------
-async function xTrends() {
-  const html = await get('https://trends24.in/' + (GEO === 'FR' ? 'france' : GEO.toLowerCase()) + '/');
-  // le bloc le plus récent est en tête de page : on prend les premiers liens de tendance, sans doublon
-  const seen = new Set(), names = [];
-  for (const m of html.matchAll(/trend-link[^>]*>([^<]+)<\/a>/g)) {
-    const n = decodeEnt(m[1]).trim();
-    if (!n || seen.has(n.toLowerCase())) continue;
-    seen.add(n.toLowerCase()); names.push(n);
-    if (names.length >= 30) break;
-  }
-  return names;
-}
+Donne EXACTEMENT 5 sujets, dans CET ordre précis :
+1. un sujet qui buzze au GABON,
+2. un sujet qui buzze au SÉNÉGAL,
+3, 4, 5. trois sujets qui buzzent dans le MONDE.
 
-// ---------- Reddit (best-effort : souvent 403 depuis un serveur) ----------
-async function redditTop() {
-  try {
-    const j = JSON.parse(await get('https://www.reddit.com/r/popular/top.json?limit=15&t=day', { 'User-Agent': 'me-app-trends/1.0 (by /u/me-app)' }));
-    return (j.data?.children || []).map(c => ({ title: decodeEnt(c.data.title), url: 'https://www.reddit.com' + c.data.permalink, score: c.data.score || 0 })).filter(x => x.title);
-  } catch (e) { return []; }
-}
+Règles strictes :
+- Chaque sujet doit être VÉRIFIÉ par au moins une source d'actualité fiable, avec un vrai lien d'article récent. N'invente RIEN. Si une info n'est pas vérifiable, ne la mets pas.
+- Si aucun sujet viral n'est vérifiable pour le Gabon (ou le Sénégal) aujourd'hui, prends le sujet le plus discuté de ce pays dans l'actualité récente.
+- Tout en français.
+- Pour chaque sujet : un titre court (max 7 mots), un résumé d'UNE phrase de MOINS DE 25 mots qui dit ce qui se passe ET pourquoi ça buzze, le nom de la source, l'URL exacte de l'article, et la date (AAAA-MM-JJ).
 
-// ---------- YouTube (optionnel, clé gratuite dans les secrets) ----------
-async function youtubePopular() {
-  const key = process.env.YT_API_KEY;
-  if (!key) return [];
-  try {
-    const j = JSON.parse(await get('https://www.googleapis.com/youtube/v3/videos?part=snippet&chart=mostPopular&regionCode=' + GEO + '&maxResults=15&key=' + key));
-    return (j.items || []).map(v => ({ title: v.snippet?.title || '', channel: v.snippet?.channelTitle || '', url: 'https://www.youtube.com/watch?v=' + v.id, img: v.snippet?.thumbnails?.medium?.url || '' })).filter(x => x.title);
-  } catch (e) { return []; }
-}
+Réponds UNIQUEMENT avec un tableau JSON valide, sans texte autour, sans balises de code, de cette forme exacte :
+[{"rank":1,"pays":"Gabon","titre":"...","resume":"...","source":"...","url":"https://...","date":"${today}"}, ... 5 objets ...]`;
 
-const containsAny = (hay, needleTokens) => { const h = ' ' + norm(hay) + ' '; return needleTokens.some(t => t.length >= 4 && h.includes(' ' + t + ' ')); };
-
-async function main() {
-  const [gt, xt, rd, yt] = await Promise.all([
-    googleTrends().catch(e => (console.error('google', e.message), [])),
-    xTrends().catch(e => (console.error('x', e.message), [])),
-    redditTop().catch(() => []),
-    youtubePopular().catch(() => []),
-  ]);
-  console.error(`sources: google=${gt.length} x=${xt.length} reddit=${rd.length} youtube=${yt.length}`);
-
-  const xNorm = xt.map(norm).filter(Boolean);
-  const maxTraffic = Math.max(1, ...gt.map(g => g.traffic));
-
-  // on part de Google Trends (volume réel) et on crédite les sujets confirmés ailleurs
-  const scored = gt.map(g => {
-    const topTokens = norm(g.topic).split(' ').filter(w => w.length >= 4);
-    const onX = xNorm.some(x => topTokens.some(tk => x.includes(tk)) || norm(g.topic).includes(x));
-    const onReddit = rd.some(r => containsAny(r.title, topTokens));
-    const onYt = yt.some(v => containsAny(v.title, topTokens));
-    const sources = ['Google Trends'];
-    if (onX) sources.push('X');
-    if (onReddit) sources.push('Reddit');
-    if (onYt) sources.push('YouTube');
-    // score : volume de recherche normalisé + fort bonus par plateforme additionnelle (= viralité multi-canal)
-    const score = g.traffic / maxTraffic + (onX ? 0.8 : 0) + (onReddit ? 0.4 : 0) + (onYt ? 0.4 : 0);
-    return { topic: cap(g.topic), title: g.title, url: g.url, img: g.img, origin: g.src, sources, traffic: g.traffic, score };
+async function callClaude() {
+  const body = {
+    model: MODEL,
+    max_tokens: 4000,
+    system: SYSTEM,
+    tools: [{ type: 'web_search_20260318', name: 'web_search', max_uses: 10 }],
+    messages: [{ role: 'user', content: PROMPT }],
+  };
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'x-api-key': API_KEY,
+      'anthropic-version': '2023-06-01',
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify(body),
   });
-
-  // tendances X fortes absentes de Google Trends (ex. hashtags d'un événement live) : on en garde 1-2
-  const gtNorm = gt.map(g => norm(g.topic));
-  let xRank = 0;
-  for (const x of xt) {
-    xRank++;
-    const nx = norm(x);
-    if (!nx || nx.length < 3) continue;
-    if (gtNorm.some(g => g.includes(nx) || nx.split(' ').some(tk => tk.length >= 4 && g.includes(tk)))) continue;
-    scored.push({ topic: x.replace(/^#/, ''), title: x, url: 'https://twitter.com/search?q=' + encodeURIComponent(x), img: '', origin: 'X', sources: ['X'], traffic: 0, score: 0.5 - xRank * 0.01 });
+  if (!r.ok) {
+    // repli : si l'outil daté n'est pas supporté par le compte, on retente avec la variante de base
+    const txt = await r.text();
+    if (r.status === 400 && /web_search_20260318/.test(txt)) {
+      body.tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: 10 }];
+      const r2 = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      if (!r2.ok) throw new Error('API ' + r2.status + ' ' + (await r2.text()).slice(0, 300));
+      return r2.json();
+    }
+    throw new Error('API ' + r.status + ' ' + txt.slice(0, 300));
   }
+  return r.json();
+}
 
-  scored.sort((a, b) => b.score - a.score);
-  // dédoublonnage par mots
-  const used = new Set(), items = [];
-  for (const s of scored) {
-    const toks = norm(s.topic).split(' ').filter(w => w.length >= 4);
-    if (toks.length && toks.every(t => used.has(t))) continue;
-    toks.forEach(t => used.add(t));
-    items.push({
-      rank: items.length + 1,
-      topic: s.topic,
-      title: s.title,
-      url: s.url,
-      img: s.img || '',
-      sources: s.sources,
-      approx: s.traffic ? approxFmt(s.traffic) : '',
-    });
-    if (items.length === 5) break;
-  }
+function extractJSON(resp) {
+  const text = (resp.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n');
+  const a = text.indexOf('['), b = text.lastIndexOf(']');
+  if (a < 0 || b < 0) throw new Error('pas de JSON dans la réponse : ' + text.slice(0, 200));
+  return JSON.parse(text.slice(a, b + 1));
+}
 
-  const doc = { at: new Date().toISOString(), geo: GEO, items, from: { google: gt.length, x: xt.length, reddit: rd.length, youtube: yt.length } };
+function validate(items) {
+  if (!Array.isArray(items) || items.length < 5) throw new Error('moins de 5 sujets');
+  const clean = items.slice(0, 5).map((x, i) => {
+    const resume = String(x.resume || '').trim();
+    const words = resume.split(/\s+/).filter(Boolean);
+    return {
+      rank: i + 1,
+      pays: String(x.pays || '').trim(),
+      titre: String(x.titre || '').trim().slice(0, 90),
+      resume: words.length > 25 ? words.slice(0, 25).join(' ') + '…' : resume,
+      source: String(x.source || '').trim().slice(0, 60),
+      url: String(x.url || '').trim(),
+      date: String(x.date || today).slice(0, 10),
+    };
+  });
+  for (const c of clean) if (!c.titre || !/^https?:\/\//.test(c.url)) throw new Error('sujet incomplet : ' + JSON.stringify(c));
+  return clean;
+}
+
+(async () => {
+  const resp = await callClaude();
+  const items = validate(extractJSON(resp));
+  const doc = { at: new Date().toISOString(), day: today, items, generatedBy: 'claude+web' };
   const fs = await import('fs');
   fs.writeFileSync('trends.json', JSON.stringify(doc, null, 1));
-  console.error('écrit trends.json :', items.map(i => i.topic + ' [' + i.sources.join('+') + ']').join(' | '));
-}
-
-function cap(s) { s = (s || '').trim(); return s.charAt(0).toUpperCase() + s.slice(1); }
-function approxFmt(n) { return n >= 1000 ? Math.round(n / 1000) + 'k+ recherches' : n + '+ recherches'; }
-
-main().catch(e => { console.error('échec', e); process.exit(1); });
+  console.error('écrit trends.json :', items.map(i => '[' + i.pays + '] ' + i.titre).join(' | '));
+})().catch(e => { console.error('échec', e.message); process.exit(1); });

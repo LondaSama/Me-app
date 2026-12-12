@@ -941,11 +941,14 @@ async function pdfToBook(file){bookBusy=true;
   try{const md=await pdf.getMetadata();if(md&&md.info){if(md.info.Title&&md.info.Title.trim())title=md.info.Title.trim();if(md.info.Author&&md.info.Author.trim())author=md.info.Author.trim()}}catch(e){}
   const colors=['#C94B3A','#3E6B8C','#5B7A52','#8C5A3E','#6D5B8C','#B06A2E'];
   const chars=paras.reduce((a,x)=>a+x.length,0);
-  const bid=uid();let stored=false;try{stored=await pdfPut(bid,file)}catch(e){}
-  if(!stored)toast('Livre importé sans le PDF d\'origine (mode PDF indisponible)');
+  // on enregistre le livre AVANT tout : rien ne doit empêcher sa sauvegarde (l'iPhone perdait le livre si le stockage du PDF bloquait)
+  const bid=uid();
   const b={id:bid,title,author,color:colors[S.books.length%colors.length],cover,pages:n,page:0,status:'reading',body};
   S.books.unshift(b);save();render();hap('success');
   toast(chars>600000?'Livre importé (volumineux : la synchro peut être lente)':'Livre importé');
+  // le PDF d'origine est gardé ensuite, sans bloquer (délai de sécurité pour iOS) ; sert au lecteur PDF
+  const stored=await Promise.race([pdfPut(bid,file).then(()=>true).catch(()=>false),new Promise(r=>setTimeout(()=>r(false),8000))]);
+  if(!stored)toast('Livre ajouté. Le mode PDF ne sera pas dispo pour ce livre sur cet appareil.');
   openReader('b',b.id);
  }catch(e){toast('Import impossible : '+((e&&e.message)||'PDF illisible'))}
  bookBusy=false}

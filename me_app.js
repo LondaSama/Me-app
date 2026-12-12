@@ -723,18 +723,17 @@ function macNewsGrid(items){const L=items.slice(0,60);let k=L.findIndex((x,i)=>x
   (L.length?'<div class="nmgrid">'+L.map((x,i)=>{const w=x.img&&i%7===3;return '<button class="nmc'+(w?' wide':'')+(x.img?'':' noimg')+'" data-act="newsopen:'+x.id+'">'+nimg(x,'nmi',1)+'<span class="nmb">'+nkick(x)+'<span class="nt '+(w?'nt-l':'nt-m')+'">'+esc(x.title)+'</span>'+(x.ex?'<span class="nx">'+esc(x.ex)+'</span>':'')+'</span></button>'}).join('')+'</div>':'')}
 function renderNews(){const el=document.getElementById('sc-news');if(!el)return;nsLoad();const fs=feeds();if(newsSrc!=='all'&&!feedOf(newsSrc))newsSrc='all';
  const items=newsItems(),errs=fs.filter(f=>NS.err[f.id]).length;
- const vv=viralLoad();const vsig=vv?(vv.day||'')+':'+(vv.items||[]).length:'';
- const sig=[MAC?1:0,newsSrc,todayKey(),fs.map(f=>f.id+':'+f.title+':'+f.kind).join(','),items.length,items.slice(0,60).map(x=>x.id+(x.img?1:0)).join(''),newsBusy?1:0,errs,vsig].join('|');
+ const sig=[MAC?1:0,newsSrc,todayKey(),fs.map(f=>f.id+':'+f.title+':'+f.kind).join(','),items.length,items.slice(0,60).map(x=>x.id+(x.img?1:0)).join(''),newsBusy?1:0,errs].join('|');
  if(sig===newsSig&&el.firstChild){const d=document.getElementById('nst');if(d)d.textContent=newsDesc();return}
  if(NF.drag||NF.anim)return;newsSig=sig;
  const ch=fs.length>1?chips([['all','À la une']].concat(fs.map(f=>[f.id,fname(f)])),newsSrc,'newsfilter'):'';
  const web=!isNative&&!MAC&&errs?'<div class="callout k k-orange nweb"><span class="ce">'+svg('bell',18)+'</span><div class="cb"><div class="ct">Le navigateur bloque certains sites</div><div class="cs">Ouvre Me sur ton iPhone ou ton Mac\u00a0: l\'app lit tous les flux.</div></div></div>':'';
  if(MAC){el.classList.remove('nscroll');
   const mb='<div class="nmbtn"><button class="btn light'+(newsBusy?' busy':'')+'" data-act="newsrefresh">'+svg('sync',15)+'Actualiser</button><button class="btn pri" data-act="newssrc">'+svg('rss',15)+'Sources</button></div>';
-  el.innerHTML=wrap(pageHead('news','<span id="nst">'+esc(newsDesc())+'</span>',mb)+ch+web+viralCardHTML()+(!fs.length?newsEmpty():items.length?macNewsGrid(items):newsWait()));return}
+  el.innerHTML=wrap(pageHead('news','<span id="nst">'+esc(newsDesc())+'</span>',mb)+ch+web+(!fs.length?newsEmpty():items.length?macNewsGrid(items):newsWait()));return}
  el.classList.add('nscroll');
  el.innerHTML='<div class="nhead"><span class="kick" id="nst">'+esc(newsDesc())+'</span><div class="nhd"><h1 class="ptitle">News</h1>'+(items.length?'<span class="npn" id="npn"></span>':'')+
-  '<button class="circ'+(newsBusy?' busy':'')+'" data-act="newsrefresh" aria-label="Actualiser">'+svg('sync',19)+'</button><button class="circ" data-act="newssrc" aria-label="Mes sources">'+svg('rss',19)+'</button></div>'+ch+web+'</div>'+viralCardHTML()+
+  '<button class="circ'+(newsBusy?' busy':'')+'" data-act="newsrefresh" aria-label="Actualiser">'+svg('sync',19)+'</button><button class="circ" data-act="newssrc" aria-label="Mes sources">'+svg('rss',19)+'</button></div>'+ch+web+'</div>'+
   '<div class="nstage" id="nstage">'+(!fs.length?newsEmpty():items.length?'':newsWait())+'</div>';
  if(fs.length&&items.length){NF.items=items;NF.pages=buildPages(items);if(NF.src!==newsSrc){NF.i=0;NF.src=newsSrc}NF.i=Math.max(0,Math.min(NF.i,NF.pages.length-1));nfMount()}}
 
@@ -798,7 +797,6 @@ function magSave(){if(!MG)return;const x=MG.x,a=MG.a,f=feedOf(x.src);if(x.link&&
  if(body&&body.length>2){it.body=body;it.mins=a.mins;it.site=fname(f)}S.ideas.unshift(it);save();render();hap('success');toast('Gardé dans Idées · À lire')}
 function newsAct(cmd,arg){switch(cmd){
  case 'newsopen':openNews(arg);return true;
- case 'viralopen':{const V=viralLoad();const it=V&&V.items&&V.items[+arg||0];if(it&&it.url)openExt(it.url);hap('light');return true}
  case 'newsfilter':newsSrc=arg||'all';NF.i=0;newsSig='';renderNews();hap('light');return true;
  case 'newsrefresh':if(!feeds().length){openSources();return true}refreshNews(true);hap('light');return true;
  case 'newssrc':openSources();return true;
@@ -1586,7 +1584,7 @@ function boot(){load();syInit(FRESH);
  try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.theme==='auto'&&!RD)setTheme('auto')})}catch(e){}
  if(isNative||matchMedia('(display-mode:standalone)').matches||navigator.standalone)document.body.classList.add('standalone');
  if(isNative)document.body.classList.add('native');
- restoreFocus();sesWatch();setTimeout(refreshTrends,900);setTimeout(viralFetch,1400);
+ restoreFocus();sesWatch();setTimeout(refreshTrends,900);
  if(isNative)nativeBoot();
  else if(MAC)macAppBoot();
  else{if(S.notif&&'Notification'in window&&Notification.permission==='granted')scheduleMorning();

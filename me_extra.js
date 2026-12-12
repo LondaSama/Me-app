@@ -158,23 +158,6 @@ function computeBuzz(){const items=buzzItems();if(items.length<4)return [];
 function refreshTrends(force){trLoad();const items=computeBuzz();const sig=items.map(x=>x.topic+x.id).join('|');
  if(!force&&sig===(TRENDS.sig||''))return;TRENDS={at:Date.now(),items,sig};try{localStorage.setItem('me-trends',JSON.stringify(TRENDS))}catch(e){}
  if(document.getElementById('sc-home'))renderHome()}
-/* ---------- Top 5 viral du jour : préparé 1×/jour par Claude (recherche web) via GitHub Actions ---------- */
-let VIRAL=null;
-const VIRAL_URL='https://raw.githubusercontent.com/LondaSama/Me-app/data/trends.json';
-function viralLoad(){if(VIRAL)return VIRAL;try{VIRAL=JSON.parse(localStorage.getItem('me-viral')||'null')}catch(e){}return VIRAL}
-async function viralFetch(force){const cur=viralLoad();const age=cur&&cur.fetchedAt?Date.now()-cur.fetchedAt:Infinity;
- if(viralFetch._busy||(!force&&age<6*3600e3))return;viralFetch._busy=true;
- try{const txt=await nGet(VIRAL_URL,'application/json');const d=JSON.parse(txt);
-  if(d&&Array.isArray(d.items)&&d.items.length){d.fetchedAt=Date.now();VIRAL=d;try{localStorage.setItem('me-viral',JSON.stringify(d))}catch(e){}
-   if(document.getElementById('sc-news'))renderNews()}}catch(e){}finally{viralFetch._busy=false}}
-function viralDateFr(day){if(!day)return '';const p=String(day).split('-');if(p.length<3)return '';const d=new Date(+p[0],+p[1]-1,+p[2]);if(isNaN(d))return '';return d.getDate()+' '+MOIS[d.getMonth()]}
-function viralCardHTML(){const V=viralLoad();const age=V&&V.fetchedAt?Date.now()-V.fetchedAt:Infinity;if(age>6*3600e3)viralFetch();
- if(!V||!Array.isArray(V.items)||!V.items.length)return '';
- const flame='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c0 3-4 4-4 8a4 4 0 0 0 8 0c0-1.2-.5-2-1-2.7.9.4 2 1.6 2 3.7a5 5 0 0 1-10 0c0-4.3 5-5.5 5-9Z"/></svg>';
- const pin='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>';
- const d=viralDateFr(V.day);
- return '<div class="top5"><div class="top5-h"><span class="t5ic">'+flame+'</span><b>Top 5 du jour</b>'+(d?'<span>'+esc(d)+'</span>':'')+'</div>'+
-  V.items.slice(0,5).map((x,i)=>'<button class="t5row" data-act="viralopen:'+i+'"><span class="t5n">'+(i+1)+'</span><span class="t5b"><span class="t5t">'+esc(x.titre||x.title||'')+'</span>'+(x.resume?'<span class="t5s">'+esc(x.resume)+'</span>':'')+'<span class="t5m"><span class="t5pays">'+pin+esc(x.pays||'Monde')+'</span><span class="t5dot"></span><span>'+esc(x.source||'')+'</span></span></span></button>').join('')+'</div>'}
 function trendsSlide(){const el=document.querySelector('#sc-home .htitle');if(!el)return;const L=(trLoad().items||[]).filter(x=>x.id);if(L.length<2)return;
  const at=el.nextElementSibling&&el.nextElementSibling.classList.contains('search')?el.nextElementSibling:el;
  at.insertAdjacentHTML('afterend',sec('Ca fait le buzz','News','go:news')+'<div class="trs">'+L.map(x=>'<button class="trc" data-act="newsopen:'+x.id+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'<span class="trb"><span class="trk">'+esc(x.topic)+'</span><b>'+esc(x.title)+'</b><small>'+esc(plural(x.count,'article'))+'</small></span></button>').join('')+'</div>')}

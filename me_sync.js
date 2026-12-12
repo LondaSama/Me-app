@@ -95,8 +95,11 @@ function syMergeCore(loc,rem){const out={V:{},M:{},T:{},changed:false,ahead:fals
   const rt=rHas?remM[path]:(path in remT?+remT[path]:-1);
   if(lt<0&&rt<0)continue;
   if(coll&&syIsColl(path)){
-   if(coll==='adopt'){if(rHas){out.V[path]=remV[path];out.M[path]=rt}else if(rt>=cut)out.T[path]=rt;
-    if(lHas?(!rHas||!sySame(loc.V[path],remV[path])):rHas)out.changed=true}
+   if(coll==='adopt'){
+    if(rHas){out.V[path]=remV[path];out.M[path]=rt;if(!lHas||!sySame(loc.V[path],remV[path]))out.changed=true}
+    else if(lHas&&(+loc.M[path]||0)>0){out.V[path]=loc.V[path];out.M[path]=lt;out.ahead=true}  // on n'efface JAMAIS une vraie donnée locale (ex. un livre ajouté sur l'iPhone) en adoptant les listes de l'autre
+    else if(lHas){out.changed=true}                                                            // simple exemple local jamais modifié : il cède
+    else if(rt>=cut){out.T[path]=rt;out.changed=true}}
    else{if(lHas){out.V[path]=loc.V[path];out.M[path]=lt}else if(lt>=cut)out.T[path]=lt;
     if(rHas?(!lHas||!sySame(loc.V[path],remV[path])):lHas)out.ahead=true}
    continue}

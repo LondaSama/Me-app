@@ -2915,7 +2915,8 @@ async function pdfToBook(file){bookBusy=true;
   // on enregistre le livre AVANT tout : rien ne doit empêcher sa sauvegarde (l'iPhone perdait le livre si le stockage du PDF bloquait)
   const bid=uid();
   const b={id:bid,title,author,color:colors[S.books.length%colors.length],cover,pages:n,page:0,status:'reading',body};
-  S.books.unshift(b);save();render();hap('success');
+  S.books.unshift(b);try{if(typeof SY!=='undefined'&&SY&&SY.pristine){SY.pristine=false;sySave()}}catch(e){}  // cet appareil a une vraie donnée : il ne doit plus « adopter » les listes de l'autre et perdre ce livre
+  save();render();hap('success');
   toast(chars>600000?'Livre importé (volumineux : la synchro peut être lente)':'Livre importé');
   // le PDF d'origine est gardé ensuite, sans bloquer (délai de sécurité pour iOS) ; sert au lecteur PDF
   const stored=await Promise.race([pdfPut(bid,file).then(()=>true).catch(()=>false),new Promise(r=>setTimeout(()=>r(false),8000))]);
@@ -4023,8 +4024,11 @@ function syMergeCore(loc,rem){const out={V:{},M:{},T:{},changed:false,ahead:fals
   const rt=rHas?remM[path]:(path in remT?+remT[path]:-1);
   if(lt<0&&rt<0)continue;
   if(coll&&syIsColl(path)){
-   if(coll==='adopt'){if(rHas){out.V[path]=remV[path];out.M[path]=rt}else if(rt>=cut)out.T[path]=rt;
-    if(lHas?(!rHas||!sySame(loc.V[path],remV[path])):rHas)out.changed=true}
+   if(coll==='adopt'){
+    if(rHas){out.V[path]=remV[path];out.M[path]=rt;if(!lHas||!sySame(loc.V[path],remV[path]))out.changed=true}
+    else if(lHas&&(+loc.M[path]||0)>0){out.V[path]=loc.V[path];out.M[path]=lt;out.ahead=true}  // on n'efface JAMAIS une vraie donnée locale (ex. un livre ajouté sur l'iPhone) en adoptant les listes de l'autre
+    else if(lHas){out.changed=true}                                                            // simple exemple local jamais modifié : il cède
+    else if(rt>=cut){out.T[path]=rt;out.changed=true}}
    else{if(lHas){out.V[path]=loc.V[path];out.M[path]=lt}else if(lt>=cut)out.T[path]=lt;
     if(rHas?(!lHas||!sySame(loc.V[path],remV[path])):lHas)out.ahead=true}
    continue}

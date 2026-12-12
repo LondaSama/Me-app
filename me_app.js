@@ -959,7 +959,8 @@ async function pdfToBook(file){bookBusy=true;
   // on enregistre le livre AVANT tout : rien ne doit empêcher sa sauvegarde (l'iPhone perdait le livre si le stockage du PDF bloquait)
   const bid=uid();
   const b={id:bid,title,author,color:colors[S.books.length%colors.length],cover,pages:n,page:0,status:'reading',body};
-  S.books.unshift(b);save();render();hap('success');
+  S.books.unshift(b);try{if(typeof SY!=='undefined'&&SY&&SY.pristine){SY.pristine=false;sySave()}}catch(e){}  // cet appareil a une vraie donnée : il ne doit plus « adopter » les listes de l'autre et perdre ce livre
+  save();render();hap('success');
   toast(chars>600000?'Livre importé (volumineux : la synchro peut être lente)':'Livre importé');
   // le PDF d'origine est gardé ensuite, sans bloquer (délai de sécurité pour iOS) ; sert au lecteur PDF
   const stored=await Promise.race([pdfPut(bid,file).then(()=>true).catch(()=>false),new Promise(r=>setTimeout(()=>r(false),8000))]);

@@ -2242,6 +2242,21 @@ function pdfDB(){return new Promise((res,rej)=>{const r=indexedDB.open('me-pdf',
 async function pdfPut(id,blob){const buf=blob instanceof ArrayBuffer?blob:await blob.arrayBuffer();const db=await pdfDB();return new Promise((res,rej)=>{const t=db.transaction('f','readwrite');t.objectStore('f').put(buf,id);t.oncomplete=()=>res(true);t.onerror=()=>rej(t.error)})}
 async function pdfGet(id){try{const db=await pdfDB();return await new Promise(res=>{const q=db.transaction('f').objectStore('f').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
 async function pdfDel(id){try{const db=await pdfDB();db.transaction('f','readwrite').objectStore('f').delete(id)}catch(e){}}
+function abToB64(ab){const u=new Uint8Array(ab);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+function b64ToAb(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer}
+// récupère le PDF : local d'abord, sinon depuis le Mac sur le même Wi-Fi (puis mis en cache local)
+async function pdfEnsure(id){let f=null;try{f=await pdfGet(id)}catch(e){}if(f)return f;
+ if(isNative&&typeof SY!=='undefined'&&SY&&SY.mac){try{const ab=await pdfFetchMac(id);if(ab){try{await pdfPut(id,ab)}catch(e){}return ab}}catch(e){}}
+ return null}
+// Mac : recopie sur le disque les PDF des livres déjà importés (depuis IndexedDB) pour pouvoir les servir à l'iPhone
+async function pdfSyncToMac(){if(!MAC)return;let done={};try{done=JSON.parse(localStorage.getItem('me-pdfmac')||'{}')}catch(e){}
+ for(const b of (S.books||[])){if(!b||!b.id||done[b.id])continue;let f=null;try{f=await pdfGet(b.id)}catch(e){}if(!f)continue;
+  try{const ab=f.arrayBuffer?await f.arrayBuffer():f;const ok=await mac('pdfStore',{id:b.id,b64:abToB64(ab)});if(ok){done[b.id]=1;try{localStorage.setItem('me-pdfmac',JSON.stringify(done))}catch(e){}}}catch(e){}}}
+async function pdfFetchMac(id){const m=SY.mac;if(!m)return null;const port=m.port||47470;
+ const tries=[m.addr,m.host].concat(m.ips||[]).filter((a,i,arr)=>a&&arr.indexOf(a)===i);
+ for(const a of tries){try{const r=await netReq({url:'http://'+a+':'+port+'/me/pdf/'+encodeURIComponent(id),method:'GET',timeout:20000});
+   if(r.status===200&&typeof r.data==='string'&&r.data.length>100)return b64ToAb(r.data.trim())}catch(e){}}
+ return null}
 function pdfAttach(b,ok){const inp=document.createElement('input');inp.type='file';inp.accept='application/pdf,.pdf';inp.style.display='none';document.body.appendChild(inp);
  inp.addEventListener('change',async()=>{const f=inp.files&&inp.files[0];inp.remove();if(!f)return;
   try{toast('Enregistrement du PDF…');await pdfPut(b.id,f);ok()}catch(e){toast('Impossible de garder le PDF : '+((e&&e.message)||'stockage indisponible'))}});
@@ -2281,6 +2296,7 @@ async function pdfToBook(file){bookBusy=true;
   // le PDF d'origine est gardé ensuite, sans bloquer (délai de sécurité pour iOS) ; sert au lecteur PDF
   const stored=await Promise.race([pdfPut(bid,file).then(()=>true).catch(()=>false),new Promise(r=>setTimeout(()=>r(false),8000))]);
   if(!stored)toast('Livre ajouté. Le mode PDF ne sera pas dispo pour ce livre sur cet appareil.');
+  if(MAC){try{const ab=await file.arrayBuffer();await mac('pdfStore',{id:bid,b64:abToB64(ab)})}catch(e){}}  // copie servie à l'iPhone sur le Wi-Fi
   openReader('b',b.id);
  }catch(e){toast('Import impossible : '+((e&&e.message)||'PDF illisible'))}
  bookBusy=false}
@@ -2390,10 +2406,10 @@ function rdApply(keep){const el=document.getElementById('reader');const p=keep?r
  macChrome()}
 function openReader(kind,id){openReaderNow(kind,id,null);
  if(kind==='b'){const b=S.books.find(x=>x.id===id);
-  if(b&&b.view==='pdf'){let acted=false;const t=setTimeout(()=>{acted=true},2500);
-   pdfGet(id).then(f=>{if(acted)return;acted=true;clearTimeout(t);
+  if(b&&b.view==='pdf'){let acted=false;const t=setTimeout(()=>{acted=true},12000);
+   pdfEnsure(id).then(f=>{if(acted)return;acted=true;clearTimeout(t);
      if(f&&RD&&RD.kind==='b'&&RD.id===id)openReaderNow('b',id,f);
-     else if(!f&&b.view==='pdf'){b.view='text';save()}
+     else if(!f&&b.view==='pdf'){b.view='text';save();toast('PDF introuvable ici — ouvre Me sur le Mac (même Wi-Fi) ou ré-importe le livre')}
    }).catch(()=>{clearTimeout(t)})}}}
 function openReaderNow(kind,id,pdfFile){const d=rdData(kind,id);if(!d){if(kind==='a')openArticleEdit(id);return}
  RD=d;RD.pdf=!!pdfFile;const words=d.blocks.reduce((a,b)=>a+(b[0]==='img'||b[0]==='vid'?0:(b[1]||'').split(/\s+/).length),0);RD.mins=Math.max(1,Math.round(words/230));
@@ -2483,7 +2499,7 @@ function rdAct(cmd,arg){const el=document.getElementById('reader');if(!RD||!el)r
   case 'rd-lh':S.read.lh=Math.max(1.3,Math.min(2.1,Math.round(((S.read.lh||1.6)+(+arg)*0.1)*10)/10));save();rdApply(true);hap('light');break;
   case 'rd-view':{const b=RD&&RD.book;if(!b)break;if((arg==='pdf')===!!RD.pdf)break;
    const goPdf=()=>{b.view='pdf';save();const id=b.id;closeReader();openReader('b',id)};
-   if(arg==='pdf'){pdfGet(b.id).then(f=>{if(f)goPdf();else{toast('Ce livre a été importé sans son PDF — choisis le fichier pour voir les vraies pages');pdfAttach(b,goPdf)}}).catch(()=>{toast('Choisis le fichier PDF de ce livre');pdfAttach(b,goPdf)})}
+   if(arg==='pdf'){toast('Préparation du PDF…');pdfEnsure(b.id).then(f=>{if(f)goPdf();else{toast('Ce livre a été importé sans son PDF — choisis le fichier, ou ouvre-le une fois sur le même Wi-Fi que le Mac');pdfAttach(b,goPdf)}}).catch(()=>{pdfAttach(b,goPdf)})}
    else{b.view='text';save();const id=b.id;closeReader();openReader('b',id)}break}
   case 'rd-illus':S.read.illus=(arg==='1');save();rdApply(true);hap('light');break;
   case 'rd-theme':S.read.theme=arg;save();rdApply(true);hap('light');break;
@@ -3656,7 +3672,8 @@ async function macBoot(){
   mac('log',{msg:'récupération : '+n+' élément(s) restauré(s)'})}}catch(e){mac('log',{msg:'récupération échouée : '+e})}
  mac('log',{msg:'page chargée · chiffrement '+(window.crypto&&crypto.subtle?'disponible':'INDISPONIBLE')+' · contexte sûr '+window.isSecureContext+' · jumelé '+!!(SY&&SY.key)+' · cloud '+!!(SY&&SY.cloud)+' · appareil neuf '+!!(SY&&SY.pristine)+' · iPhones '+Object.keys((SY&&SY.peers)||{}).length+' · barre de titre '+(MACINFO.tb||0)+'/'+(MACINFO.tlx||0)+' · page '+innerWidth+'×'+innerHeight});
  macPersistSoon();   // la copie sur le disque suit l'état du démarrage (mises à jour comprises)
- setTimeout(async()=>{MACSRV=(await mac('server'))||{};renderSync()},2500)}
+ setTimeout(async()=>{MACSRV=(await mac('server'))||{};renderSync()},2500);
+ setTimeout(()=>{try{pdfSyncToMac()}catch(e){}},4000)}  // PDF des livres déjà importés : recopiés pour l'iPhone
 // appelé par l'app Mac (menus, barre des menus, réveil, minuterie)
 window.meNative={
  go(s){if(document.body.classList.contains('lockon'))return;if(RD)closeReader();closeSheet();go(s)},

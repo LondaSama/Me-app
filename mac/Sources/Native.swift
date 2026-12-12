@@ -47,6 +47,7 @@ final class Native {
             reply(true)
         case "http": Native.http(b, reply: reply)
         case "persist": reply(Store.persist(b))
+        case "pdfStore": reply(Store.pdfStore(b["id"] as? String ?? "", b["b64"] as? String ?? ""))
         case "restore": reply(Store.restore())
         case "recover": reply(Store.recover())
         case "loginItem": reply(Native.loginItem(b["on"] as? Bool))
@@ -268,6 +269,28 @@ enum Store {
         guard let s = try? String(contentsOf: f, encoding: .utf8), !s.isEmpty else { return nil }
         try? FileManager.default.moveItem(at: f, to: dir.appendingPathComponent("recuperer-fait.json"))
         return s
+    }
+
+    // PDF d'origine des livres : gardé sur le disque pour être servi à l'iPhone sur le Wi-Fi local
+    static var pdfDir: URL { dir.appendingPathComponent("pdf", isDirectory: true) }
+    private static func pdfSafeId(_ id: String) -> String {
+        return String(id.unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) || $0 == "_" || $0 == "-" })
+    }
+    static func pdfStore(_ id: String, _ b64: String) -> Bool {
+        let safe = pdfSafeId(id)
+        guard !safe.isEmpty, !b64.isEmpty, let data = Data(base64Encoded: b64) else { return false }
+        let fm = FileManager.default
+        try? fm.createDirectory(at: pdfDir, withIntermediateDirectories: true)
+        let f = pdfDir.appendingPathComponent(safe + ".pdf")
+        do { try data.write(to: f, options: [.atomic]) } catch { return false }
+        try? fm.setAttributes([.posixPermissions: 0o600], ofItemAtPath: f.path)
+        return true
+    }
+    /// renvoie le PDF encodé en base64 (texte), ou nil s'il n'existe pas
+    static func pdfBase64(_ id: String) -> Data? {
+        let safe = pdfSafeId(id)
+        guard !safe.isEmpty, let data = try? Data(contentsOf: pdfDir.appendingPathComponent(safe + ".pdf")) else { return nil }
+        return Data(data.base64EncodedString().utf8)
     }
 
     static func restore() -> Any? {

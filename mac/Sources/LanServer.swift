@@ -54,6 +54,13 @@ final class LanServer {
     }
 
     private func route(_ r: HTTPReq, _ respond: @escaping (Int, String, Data) -> Void) {
+        // PDF d'un livre, servi à l'iPhone sur le Wi-Fi local (base64)
+        if r.method == "GET", r.path.hasPrefix("/me/pdf/") {
+            let id = String(r.path.dropFirst("/me/pdf/".count))
+            if let b64 = Store.pdfBase64(id) { respond(200, "text/plain; charset=utf-8", b64) }
+            else { respond(404, "text/plain", Data("absent".utf8)) }
+            return
+        }
         switch (r.method, r.path) {
         case ("OPTIONS", _):
             respond(204, "text/plain", Data())

@@ -368,7 +368,8 @@ async function macBoot(){
   mac('log',{msg:'récupération : '+n+' élément(s) restauré(s)'})}}catch(e){mac('log',{msg:'récupération échouée : '+e})}
  mac('log',{msg:'page chargée · chiffrement '+(window.crypto&&crypto.subtle?'disponible':'INDISPONIBLE')+' · contexte sûr '+window.isSecureContext+' · jumelé '+!!(SY&&SY.key)+' · cloud '+!!(SY&&SY.cloud)+' · appareil neuf '+!!(SY&&SY.pristine)+' · iPhones '+Object.keys((SY&&SY.peers)||{}).length+' · barre de titre '+(MACINFO.tb||0)+'/'+(MACINFO.tlx||0)+' · page '+innerWidth+'×'+innerHeight});
  macPersistSoon();   // la copie sur le disque suit l'état du démarrage (mises à jour comprises)
- setTimeout(async()=>{MACSRV=(await mac('server'))||{};renderSync()},2500)}
+ setTimeout(async()=>{MACSRV=(await mac('server'))||{};renderSync()},2500);
+ setTimeout(()=>{try{pdfSyncToMac()}catch(e){}},4000)}  // PDF des livres déjà importés : recopiés pour l'iPhone
 // appelé par l'app Mac (menus, barre des menus, réveil, minuterie)
 window.meNative={
  go(s){if(document.body.classList.contains('lockon'))return;if(RD)closeReader();closeSheet();go(s)},

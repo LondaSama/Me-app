@@ -2129,6 +2129,7 @@ function magSave(){if(!MG)return;const x=MG.x,a=MG.a,f=feedOf(x.src);if(x.link&&
  if(body&&body.length>2){it.body=body;it.mins=a.mins;it.site=fname(f)}S.ideas.unshift(it);save();render();hap('success');toast('Gardé dans Idées · À lire')}
 function newsAct(cmd,arg){switch(cmd){
  case 'newsopen':openNews(arg);return true;
+ case 'viralopen':{const V=viralLoad();const it=V&&V.items&&V.items[+arg||0];if(it&&it.url)openExt(it.url);hap('light');return true}
  case 'newsfilter':newsSrc=arg||'all';NF.i=0;newsSig='';renderNews();hap('light');return true;
  case 'newsrefresh':if(!feeds().length){openSources();return true}refreshNews(true);hap('light');return true;
  case 'newssrc':openSources();return true;
@@ -2916,7 +2917,7 @@ function boot(){load();syInit(FRESH);
  try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.theme==='auto'&&!RD)setTheme('auto')})}catch(e){}
  if(isNative||matchMedia('(display-mode:standalone)').matches||navigator.standalone)document.body.classList.add('standalone');
  if(isNative)document.body.classList.add('native');
- restoreFocus();sesWatch();setTimeout(refreshTrends,900);
+ restoreFocus();sesWatch();setTimeout(refreshTrends,900);setTimeout(viralFetch,1400);
  if(isNative)nativeBoot();
  else if(MAC)macAppBoot();
  else{if(S.notif&&'Notification'in window&&Notification.permission==='granted')scheduleMorning();
@@ -3109,9 +3110,25 @@ function computeBuzz(){const items=buzzItems();if(items.length<4)return [];
 function refreshTrends(force){trLoad();const items=computeBuzz();const sig=items.map(x=>x.topic+x.id).join('|');
  if(!force&&sig===(TRENDS.sig||''))return;TRENDS={at:Date.now(),items,sig};try{localStorage.setItem('me-trends',JSON.stringify(TRENDS))}catch(e){}
  if(document.getElementById('sc-home'))renderHome()}
-function trendsSlide(){const el=document.querySelector('#sc-home .htitle');if(!el)return;const L=(trLoad().items||[]).filter(x=>x.id);if(L.length<2)return;
+/* ---------- Top 5 viral du jour (Google Trends + X + Reddit + YouTube), préparé toutes les 12 h par GitHub Actions ---------- */
+let VIRAL=null;
+const VIRAL_URL='https://raw.githubusercontent.com/LondaSama/Me-app/data/trends.json';
+function viralLoad(){if(VIRAL)return VIRAL;try{VIRAL=JSON.parse(localStorage.getItem('me-viral')||'null')}catch(e){}return VIRAL}
+async function viralFetch(force){const cur=viralLoad();const age=cur&&cur.fetchedAt?Date.now()-cur.fetchedAt:Infinity;
+ if(viralFetch._busy||(!force&&age<6*3600e3))return;viralFetch._busy=true;
+ try{const txt=await nGet(VIRAL_URL,'application/json');const d=JSON.parse(txt);
+  if(d&&Array.isArray(d.items)&&d.items.length){d.fetchedAt=Date.now();VIRAL=d;try{localStorage.setItem('me-viral',JSON.stringify(d))}catch(e){}
+   if(document.getElementById('sc-home'))renderHome()}}catch(e){}finally{viralFetch._busy=false}}
+function trendsSlide(){const el=document.querySelector('#sc-home .htitle');if(!el)return;
+ const V=viralLoad();const hasViral=V&&Array.isArray(V.items)&&V.items.length>=3;
+ const age=V&&V.fetchedAt?Date.now()-V.fetchedAt:Infinity;if(age>6*3600e3)viralFetch();   // rafraîchit en tâche de fond si vieux
+ let label,card;
+ if(hasViral){label='Viral aujourd’hui';
+  card=V.items.slice(0,5).map((x,i)=>'<button class="trc" data-act="viralopen:'+i+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'<span class="trb"><span class="trk">'+esc(x.topic)+(x.sources&&x.sources.length?' · '+esc(x.sources.join(' + ')):'')+'</span><b>'+esc(x.title)+'</b><small>'+esc(x.approx||'Tendance')+'</small></span></button>').join('');
+ }else{const L=(trLoad().items||[]).filter(x=>x.id);if(L.length<2)return;label='Ca fait le buzz';
+  card=L.map(x=>'<button class="trc" data-act="newsopen:'+x.id+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'<span class="trb"><span class="trk">'+esc(x.topic)+'</span><b>'+esc(x.title)+'</b><small>'+esc(plural(x.count,'article'))+'</small></span></button>').join('');}
  const at=el.nextElementSibling&&el.nextElementSibling.classList.contains('search')?el.nextElementSibling:el;
- at.insertAdjacentHTML('afterend',sec('Ca fait le buzz','News','go:news')+'<div class="trs">'+L.map(x=>'<button class="trc" data-act="newsopen:'+x.id+'">'+(x.img?'<img src="'+esc(x.img)+'" alt="" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'<span class="trb"><span class="trk">'+esc(x.topic)+'</span><b>'+esc(x.title)+'</b><small>'+esc(plural(x.count,'article'))+'</small></span></button>').join('')+'</div>')}
+ at.insertAdjacentHTML('afterend',sec(label,'News','go:news')+'<div class="trs">'+card+'</div>')}
 
 /* ---------- sessions spontanées + minuteur en haut ---------- */
 let sesT=null;

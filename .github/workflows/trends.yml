@@ -1,0 +1,39 @@
+name: Tendances virales (12h)
+
+on:
+  schedule:
+    - cron: '0 5,17 * * *'   # 05:00 et 17:00 UTC, toutes les 12 h
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trends
+  cancel-in-progress: true
+
+jobs:
+  trends:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Calculer le top 5 viral
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+        run: node tools/trends.mjs
+      - name: Publier trends.json sur la branche data
+        run: |
+          test -s trends.json
+          git config --global user.email "trends-bot@users.noreply.github.com"
+          git config --global user.name "trends-bot"
+          tmp=$(mktemp -d)
+          cp trends.json "$tmp/"
+          cd "$tmp"
+          git init -q
+          git checkout -q -b data
+          git add trends.json
+          git commit -q -m "maj tendances $(date -u +%FT%TZ)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data

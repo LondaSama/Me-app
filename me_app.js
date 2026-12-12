@@ -797,6 +797,7 @@ function magSave(){if(!MG)return;const x=MG.x,a=MG.a,f=feedOf(x.src);if(x.link&&
  if(body&&body.length>2){it.body=body;it.mins=a.mins;it.site=fname(f)}S.ideas.unshift(it);save();render();hap('success');toast('Gardé dans Idées · À lire')}
 function newsAct(cmd,arg){switch(cmd){
  case 'newsopen':openNews(arg);return true;
+ case 'viralopen':{const V=viralLoad();const it=V&&V.items&&V.items[+arg||0];if(it&&it.url)openExt(it.url);hap('light');return true}
  case 'newsfilter':newsSrc=arg||'all';NF.i=0;newsSig='';renderNews();hap('light');return true;
  case 'newsrefresh':if(!feeds().length){openSources();return true}refreshNews(true);hap('light');return true;
  case 'newssrc':openSources();return true;
@@ -1584,7 +1585,7 @@ function boot(){load();syInit(FRESH);
  try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.theme==='auto'&&!RD)setTheme('auto')})}catch(e){}
  if(isNative||matchMedia('(display-mode:standalone)').matches||navigator.standalone)document.body.classList.add('standalone');
  if(isNative)document.body.classList.add('native');
- restoreFocus();sesWatch();setTimeout(refreshTrends,900);
+ restoreFocus();sesWatch();setTimeout(refreshTrends,900);setTimeout(viralFetch,1400);
  if(isNative)nativeBoot();
  else if(MAC)macAppBoot();
  else{if(S.notif&&'Notification'in window&&Notification.permission==='granted')scheduleMorning();

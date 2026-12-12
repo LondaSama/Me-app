@@ -1,0 +1,52 @@
+{
+ "at": "2026-12-12T13:00:00.000Z",
+ "day": "2026-12-12",
+ "generatedBy": "seed",
+ "items": [
+  {
+   "rank": 1,
+   "pays": "Gabon",
+   "titre": "Rougeole : alerte à Libreville",
+   "resume": "Flambée de rougeole dans le Grand Libreville : 76 cas confirmés, trois décès, et vaccination d'urgence des moins de cinq ans.",
+   "source": "Sunugal24",
+   "url": "https://www.sunugal24.net/gabon-rougeole-grand-libreville-flambee-trois-deces/",
+   "date": "2026-12-12"
+  },
+  {
+   "rank": 2,
+   "pays": "Sénégal",
+   "titre": "Cheikh Bara Ndiaye en garde à vue",
+   "resume": "Le chroniqueur Cheikh Bara Ndiaye placé en garde à vue ; son camp Pastef annonce une riposte, l'affaire enflamme les réseaux.",
+   "source": "Senego",
+   "url": "https://senego.com/la-matinale-senego-cheikh-bara-ndiaye-interpelle-pastef-riposte_2034093.html",
+   "date": "2026-12-12"
+  },
+  {
+   "rank": 3,
+   "pays": "Monde",
+   "titre": "Netanyahou quitte le pouvoir",
+   "resume": "Benjamin Netanyahou quitte le pouvoir en Israël ; des scènes de liesse à Tel-Aviv font le tour des réseaux sociaux.",
+   "source": "Euronews",
+   "url": "https://fr.euronews.com/video/2026/12/12/linfo-du-jour-12-decembre-2026-soir",
+   "date": "2026-12-12"
+  },
+  {
+   "rank": 4,
+   "pays": "Monde",
+   "titre": "Explosions dans une usine en Serbie",
+   "resume": "Des explosions dans une usine de munitions en Serbie font au moins onze morts et plus de 1 300 blessés.",
+   "source": "Euronews",
+   "url": "https://fr.euronews.com/video/2026/12/12/linfo-du-jour-12-decembre-2026-mi-journee",
+   "date": "2026-12-12"
+  },
+  {
+   "rank": 5,
+   "pays": "Monde",
+   "titre": "Menaces en ligne visant Mbappé",
+   "resume": "En France, six mineurs interpellés pour des messages de « violence sous-traitée » diffusés en ligne et visant Kylian Mbappé.",
+   "source": "Franceinfo",
+   "url": "https://www.franceinfo.fr/replay-jt/franceinfo/le-fil-info-apres-midi/le-fil-info-apres-midi-du-samedi-12-decembre-2026_8299293.html",
+   "date": "2026-12-12"
+  }
+ ]
+}

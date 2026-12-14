@@ -3,6 +3,7 @@ import Capacitor
 import WebKit
 import SwiftUI
 import Translation
+import WatchConnectivity
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -32,6 +33,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func applicationDidBecomeActive(_ application: UIApplication) {
         // Branche la page web sur le lecteur vidéo intégré (une seule fois).
         MeViewer.attach(to: window?.rootViewController as? CAPBridgeViewController)
+        // Branche la passerelle Apple Watch (tâches + focus).
+        MeWatch.attach(to: window?.rootViewController as? CAPBridgeViewController)
     }
 
     func applicationWillTerminate(_ application: UIApplication) {
@@ -213,6 +216,55 @@ final class MeTranslator: NSObject, WKScriptMessageHandlerWithReply {
             model.config?.invalidate()
         }
     }
+}
+
+/// Passerelle Apple Watch : la page web envoie {cmd:"sync", payload:{tasks, focus, at}}
+/// via window.webkit.messageHandlers.meWatch ; on relaie à la montre par WatchConnectivity.
+/// La montre renvoie {action:"toggle", id} ; on appelle window.meWatchApply(...) côté web.
+final class MeWatch: NSObject, WKScriptMessageHandler, WCSessionDelegate {
+    static let shared = MeWatch()
+    private var attached = false
+    private weak var web: WKWebView?
+    private var last: [String: Any] = [:]
+
+    static func attach(to vc: CAPBridgeViewController?) {
+        guard !shared.attached, let vc = vc, let web = vc.webView else { return }
+        web.configuration.userContentController.add(shared, name: "meWatch")
+        shared.web = web
+        shared.attached = true
+        if WCSession.isSupported() {
+            WCSession.default.delegate = shared
+            WCSession.default.activate()
+        }
+    }
+
+    func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard let b = message.body as? [String: Any], (b["cmd"] as? String) == "sync",
+              let payload = b["payload"] as? [String: Any] else { return }
+        last = payload
+        guard WCSession.isSupported() else { return }
+        let s = WCSession.default
+        guard s.activationState == .activated else { return }
+        try? s.updateApplicationContext(payload)
+    }
+
+    private func relayToWeb(_ msg: [String: Any]) {
+        guard let action = msg["action"] as? String else { return }
+        guard let data = try? JSONSerialization.data(withJSONObject: msg), let json = String(data: data, encoding: .utf8) else { return }
+        _ = action
+        DispatchQueue.main.async {
+            self.web?.evaluateJavaScript("window.meWatchApply && window.meWatchApply(\(json))", completionHandler: nil)
+        }
+    }
+
+    // WCSessionDelegate
+    func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
+        if activationState == .activated, !last.isEmpty { try? session.updateApplicationContext(last) }
+    }
+    func sessionDidBecomeInactive(_ session: WCSession) {}
+    func sessionDidDeactivate(_ session: WCSession) { session.activate() }
+    func session(_ session: WCSession, didReceiveMessage message: [String: Any]) { relayToWeb(message) }
+    func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any]) { relayToWeb(userInfo) }
 }
 
 final class MeViewerPage: UIViewController {

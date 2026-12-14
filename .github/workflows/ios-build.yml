@@ -36,6 +36,9 @@ jobs:
       - name: Copier l'app web dans le projet iOS (+ CocoaPods)
         run: npx cap sync ios
 
+      - name: Ajouter la cible Apple Watch
+        run: ruby ios/watch/add_watch_target.rb
+
       - name: Versions
         run: |
           xcodebuild -version
@@ -71,6 +74,12 @@ jobs:
           for p in CapacitorLocalNotifications CapacitorHaptics CapacitorStatusBar CapacitorKeyboard CapacitorPreferences CapacitorApp; do test -d "$APP/Frameworks/$p.framework"; done
           test -f "$APP/public/index.html"
           grep -q "capacitorExports" "$APP/public/index.html"
+          # app Apple Watch embarquée (tâches + focus)
+          if [ -d "$APP/Watch/MeWatch.app" ] && [ -f "$APP/Watch/MeWatch.app/MeWatch" ]; then
+            echo "✓ App Apple Watch embarquée"; du -sh "$APP/Watch/MeWatch.app"
+          else
+            echo "::warning::App Apple Watch NON embarquée dans cette build"
+          fi
           # synchro avec le Mac : code présent, lien meapp:// et accès au réseau local déclarés
           grep -q "syLan" "$APP/public/index.html"
           /usr/libexec/PlistBuddy -c "Print :CFBundleURLTypes:0:CFBundleURLSchemes:0" "$APP/Info.plist" | grep -qx meapp

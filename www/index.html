@@ -2087,7 +2087,18 @@ function rollDay(){if(S.lastDay!==todayKey()){S.lastDay=todayKey();carryTasks();
 function carryTasks(){const tk=todayKey(),tn=dnum(tk),lim=dnum(addDays(tk,-60));
  S.tasks=S.tasks.filter(t=>!(t.done&&dnum(tDate(t))<lim));
  S.tasks.forEach(t=>{if(!t.done&&dnum(tDate(t))<tn){t.date=tk;t.late=1}})}
-function save(){try{localStorage.setItem('me-state',JSON.stringify(S))}catch(e){}syOnSave();macPersistSoon()}
+function save(){try{localStorage.setItem('me-state',JSON.stringify(S))}catch(e){}syOnSave();macPersistSoon();meWatchPushSoon()}
+/* ---------- passerelle Apple Watch (tâches du jour + mode focus) ---------- */
+function meWatchPayload(){
+ const tasks=todayTasks().map(t=>({id:t.id,title:t.title||'',block:t.block||'',done:!!t.done}));
+ const a=S.activeFocus;
+ const focus=(a&&a.total)?{active:true,label:a.label||'Focus',running:!!a.running,endAt:a.endAt||0}:{active:false};
+ return {tasks:tasks,focus:focus,at:Date.now()};
+}
+let meWatchT=null;
+function meWatchPushSoon(){if(!isNative)return;clearTimeout(meWatchT);meWatchT=setTimeout(meWatchPush,400)}
+function meWatchPush(){try{const h=isNative&&window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.meWatch;if(h)h.postMessage({cmd:'sync',payload:meWatchPayload()})}catch(e){}}
+window.meWatchApply=function(m){try{if(m&&m.action==='toggle'&&m.id&&typeof toggleTask==='function')toggleTask(m.id)}catch(e){}};
 
 /* ---------- helpers ---------- */
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -3540,7 +3551,7 @@ function boot(){load();syInit(FRESH);
  try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.theme==='auto'&&!RD)setTheme('auto')})}catch(e){}
  if(isNative||matchMedia('(display-mode:standalone)').matches||navigator.standalone)document.body.classList.add('standalone');
  if(isNative)document.body.classList.add('native');
- restoreFocus();sesWatch();setTimeout(refreshTrends,900);
+ restoreFocus();sesWatch();setTimeout(refreshTrends,900);setTimeout(meWatchPush,1500);
  if(isNative)nativeBoot();
  else if(MAC)macAppBoot();
  else{if(S.notif&&'Notification'in window&&Notification.permission==='granted')scheduleMorning();

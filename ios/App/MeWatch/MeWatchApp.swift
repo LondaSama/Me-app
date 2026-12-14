@@ -67,10 +67,10 @@ final class Store: NSObject, ObservableObject, WCSessionDelegate {
         let s = WCSession.default
         if s.activationState == .activated && s.isReachable {
             s.sendMessage(msg, replyHandler: nil, errorHandler: { _ in
-                try? s.transferUserInfo(msg) as Void
+                _ = s.transferUserInfo(msg)
             })
         } else {
-            s.transferUserInfo(msg)
+            _ = s.transferUserInfo(msg)
         }
     }
 

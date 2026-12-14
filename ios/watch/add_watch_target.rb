@@ -21,8 +21,8 @@ watch = project.new_target(:application, 'MeWatch', :watchos, '9.0', nil, :swift
 group = project.main_group.find_subpath('MeWatch', true)
 group.set_source_tree('SOURCE_ROOT')
 group.set_path('MeWatch')
-src  = group.new_reference('MeWatch/MeWatchApp.swift')
-group.new_reference('MeWatch/Info.plist')
+src  = group.new_reference('MeWatchApp.swift')   # relatif au groupe (ios/App/MeWatch)
+group.new_reference('Info.plist')
 watch.add_file_references([src])
 
 watch.build_configurations.each do |c|

@@ -203,7 +203,25 @@ let planView='day';
 const EIS=[[1,'Urgent','À faire tout de suite','red'],[2,'Important','Essentiel, à planifier','orange'],[3,'Anticiper','Préparer en avance','green'],[4,'Peaufiner','Fignoler à la fin','blue']];
 const EIS_OPTS=['—','Urgent','Important','Anticiper','Peaufiner'];
 function eisOf(label){const i=EIS_OPTS.indexOf(label);return i>0?i:0}
-function planSwitch(){return chips([['day','Jour'],['matrix','Matrice']],planView,'planview')}
+function planSwitch(){return chips([['day','Jour'],['kanban','Kanban'],['matrix','Matrice']],planView,'planview')}
+/* ---------- types de tâche + chrono réel ---------- */
+const TASK_TYPES=['Montage','Infographie','Organisation','Site web'];
+let kanbanBy='client';
+function fmtDur(sec){sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;if(h)return h+' h '+(m<10?'0':'')+m;if(m)return m+' min';return s+' s'}
+function taskSpent(t){return (t.spent||0)+(t.runAt?(Date.now()-t.runAt)/1000:0)}
+/* ---------- Kanban des tâches : par client ou par type ---------- */
+function renderKanban(){const by=kanbanBy,open_=S.tasks.filter(t=>!t.done),groups=[];
+ if(by==='client'){S.clients.forEach(c=>groups.push({name:c.name,drop:'kc:'+c.name,list:open_.filter(t=>t.client===c.name)}));
+  groups.push({name:'Perso',drop:'kc:',list:open_.filter(t=>!t.client)});}
+ else{TASK_TYPES.forEach(ty=>groups.push({name:ty,drop:'kt:'+ty,list:open_.filter(t=>t.type===ty)}));
+  groups.push({name:'Sans type',drop:'kt:',list:open_.filter(t=>!t.type)});}
+ const sub=t=>{const a=by==='client'?(t.type||''):(t.client||'Perso');const e=t.est?t.est+' min':'';const s=taskSpent(t)>=1?'⏱ '+fmtDur(taskSpent(t)):'';return [a,e,s].filter(Boolean).join(' · ')};
+ const card=t=>'<div class="eit'+(t.runAt?' run':'')+'" draggable="true" data-drag="t:'+t.id+'"><button class="eib" data-act="sheet:task:'+t.id+'"><b>'+esc(t.title)+'</b><span>'+esc(sub(t))+'</span></button><button class="chk" data-act="toggletask:'+t.id+'" aria-label="Marquer comme fait">'+svg('check',13)+'</button></div>';
+ const col=g=>'<section class="padcol" data-drop="'+g.drop+'"><header><b>'+esc(g.name)+'</b><span class="padn">'+g.list.length+'</span></header>'+(g.list.length?g.list.map(card).join(''):'<div class="kempty">Aucune tâche</div>')+'</section>';
+ const h=pageHead('jour','Tes tâches en colonnes — glisse une carte pour la déplacer.')+planSwitch()+
+  chips([['client','Par client'],['type','Par type']],by,'kanbanby')+
+  '<div class="pad kpad">'+groups.map(col).join('')+'</div>';
+ document.getElementById('sc-jour').innerHTML=wrap(h)}
 function renderMatrix(){const open_=S.tasks.filter(t=>!t.done),un=open_.filter(t=>!t.q);
  let h=pageHead('jour','Urgent ou important ? Chaque tâche à sa place.')+planSwitch()+'<div class="eis">'+EIS.map(q=>{const L=open_.filter(t=>t.q===q[0]);return '<div class="eq k-'+q[3]+'" data-drop="q:'+q[0]+'"><div class="eqh"><span class="eqd"></span><div class="eqt"><b>'+q[1]+'</b><span>'+q[2]+'</span></div><i class="eqn">'+L.length+'</i></div>'+(L.length?L.map(eisCard).join(''):'<div class="eqe">Rien ici</div>')+'</div>'}).join('')+'</div>';
  if(un.length)h+=sec('À classer',null,null,un.length)+'<div class="tlist">'+un.map(eisCard).join('')+'</div>';
@@ -315,7 +333,9 @@ document.addEventListener('dragend',()=>{dragRef=''});
 document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('[data-drop]');if(!z||!dragRef)return;e.preventDefault();
  const[k,id]=dragRef.split(':'),[zk,zid]=z.dataset.drop.split(':');dragRef='';
  if(k==='i'&&zk==='c'){const i=S.ideas.find(x=>x.id===id);if(i){i.col=zid;save();renderIdees()}}
- else if(k==='t'&&zk==='q'){const t=S.tasks.find(x=>x.id===id);if(t){t.q=+zid;save();renderJour()}}});
+ else if(k==='t'&&zk==='q'){const t=S.tasks.find(x=>x.id===id);if(t){t.q=+zid;save();renderJour()}}
+ else if(k==='t'&&zk==='kc'){const t=S.tasks.find(x=>x.id===id);if(t){t.client=zid||null;save();renderKanban();hap('light')}}
+ else if(k==='t'&&zk==='kt'){const t=S.tasks.find(x=>x.id===id);if(t){if(zid)t.type=zid;else delete t.type;save();renderKanban();hap('light')}}});
 
 /* ---------- actions ---------- */
 function extraAct(cmd,arg){const p=arg.split(':'),id=p[0],i=+p[1];
@@ -332,6 +352,7 @@ function extraAct(cmd,arg){const p=arg.split(':'),id=p[0],i=+p[1];
   case 'sesmore':{const s=curSession();if(s){s.endAt=Math.max(Date.now(),s.endAt)+600000;s.mins+=10;save();openSession();sesWatch()}return true}
   case 'sesdel':S.profile.sessions=sessions().filter(s=>s.id!==id);save();render();return true;
   case 'planview':planView=arg;renderJour();hap('light');return true;
+  case 'kanbanby':kanbanBy=arg;renderKanban();hap('light');return true;
   case 'eis':{const t=S.tasks.find(x=>x.id===id);if(t){t.q=t.q===i?0:i;save();render();refreshSheet();hap('light')}return true}
   case 'cadd':cAdd(p[0],p[1]);return true;
   case 'cx':{const c=client();if(c&&c.checks[i]){c.checks.splice(i,1);save();render();refreshSheet()}return true}

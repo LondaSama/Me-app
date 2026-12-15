@@ -314,7 +314,7 @@ function upcomingHTML(){const tk=todayKey(),tn=dnum(tk),by={};
 function planSide(sel){const pk=S.parking.filter(p=>!p.done).length;
  return calHTML(sel)+sec('À venir')+upcomingHTML()+
  '<button class="card tool" data-act="park"><span class="kic k-orange">'+svg('bolt',18)+'</span><span class="tb"><b>Parking à distractions</b><span>'+(pk?plural(pk,'note')+' en attente':'Note ce qui t\'interrompt')+'</span></span>'+svg('caret',16)+'</button>'}
-function renderJour(){if(planView==='matrix'){renderMatrix();return}const tk=todayKey(),sel=planDate||tk,isT=sel===tk,past=dnum(sel)<dnum(tk);
+function renderJour(){if(planView==='matrix'){renderMatrix();return}if(planView==='kanban'){renderKanban();return}const tk=todayKey(),sel=planDate||tk,isT=sel===tk,past=dnum(sel)<dnum(tk);
  const all=tasksOn(sel).sort(byBlock),nd=all.filter(t=>!t.done).length,dp=dayProgress(),DW=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
  let h='<div class="phead"><div class="phb"><span class="kick">'+esc(dayLine(kd(sel)))+'</span><h1 class="ptitle">'+esc(relDay(sel))+'</h1></div>'+
   (isT?ring(dp.total?dp.done/dp.total:0,54,5,'<b>'+dp.done+'</b><small>sur '+dp.total+'</small>'):'<button class="btn light sm tday" data-act="planday:'+tk+'">'+svg('undo',14)+'Aujourd\'hui</button>')+'</div>';
@@ -1283,10 +1283,11 @@ function build(d){let h=xb();
   (d.foot?'<div class="callout"><span class="ce">'+svg(d.fe,18)+'</span><div class="cb"><div class="cp">'+d.foot+'</div></div></div>':'')}
  else if(d.type==='client'){h+=clientSheet(d.c)}
  else if(d.type==='task'){const t=d.t,rel=t.done||tDate(t)!==todayKey()?'':relTime(t.block);const armed=delArmId===t.id&&Date.now()-delArm<4000,sho=t.shoot&&shootOf(t.shoot);
+  const chrono='<div class="chrono'+(t.runAt?' run':'')+'"><div class="chl"><span class="chk2">'+(t.runAt?'Chrono en cours':'Temps passé')+'</span><span class="chv" id="taskChrono">'+fmtDur(taskSpent(t))+'</span></div>'+(t.est?'<div class="che">Estimé&nbsp;: '+t.est+' min</div>':'')+(t.done?'':'<button class="btn '+(t.runAt?'light':'pri')+' full tight" data-act="'+(t.runAt?'taskstop':'taskstart')+':'+t.id+'">'+svg(t.runAt?'clock':'playf',15)+(t.runAt?'Arrêter le chrono':'Démarrer')+'</button>')+'</div>';
   h+=shHead('check','Bloc · '+shortDay(tDate(t))+(t.block?' · '+t.block:'')+(rel?' · '+rel:''),t.title)+
-  '<div class="props">'+prop('cal','Date',esc(cap1(shortDay(tDate(t)))))+prop('clock','Heure',t.block?esc(t.block):'<span class="mut">Sans horaire</span>')+prop('clients','Client',t.client?clientTag(t.client):'<span class="mut">Perso</span>')+prop('check','Statut',t.done?tag('Fait','green'):tag(t.late?'Reporté':'À faire','orange'))+'</div>'+
-  (sho?'<button class="btn pri full" data-act="shoot:'+sho.id+'">'+svg('clap',16)+'Ouvrir le tournage</button>':t.done?'':'<button class="btn pri full" data-act="startfocus:'+t.id+'">'+svg('playf',15)+'Lancer le focus</button>')+
-  '<button class="btn light full'+(t.done&&!sho?'':' tight')+'" data-act="toggletask:'+t.id+'">'+svg(t.done?'undo':'check',17)+(t.done?'Remettre à faire':'Marquer comme fait')+'</button>'+
+  '<div class="props">'+prop('cal','Date',esc(cap1(shortDay(tDate(t)))))+prop('clock','Heure',t.block?esc(t.block):'<span class="mut">Sans horaire</span>')+prop('clients','Client',t.client?clientTag(t.client):'<span class="mut">Perso</span>')+prop('flag','Type',t.type?tag(t.type,'blue'):'<span class="mut">—</span>')+prop('check','Statut',t.done?tag('Fait','green'):tag(t.late?'Reporté':'À faire','orange'))+'</div>'+
+  (sho?'<button class="btn pri full" data-act="shoot:'+sho.id+'">'+svg('clap',16)+'Ouvrir le tournage</button>':chrono)+
+  '<button class="btn light full tight" data-act="toggletask:'+t.id+'">'+svg(t.done?'undo':'check',17)+(t.done?'Remettre à faire':'Marquer comme fait et arrêter')+'</button>'+
   eisPicker(t)+
   '<div class="btns grow"><button class="btn light" data-act="taskedit:'+t.id+'">'+svg('edit',16)+'Modifier</button><button class="btn light red" data-act="taskdel:'+t.id+'">'+svg('trash',16)+(armed?'Confirmer':'Supprimer')+'</button></div>'}
  else if(d.type==='plan'){h+=shHead('flag',d.eye,d.name)+'<div class="tags">'+d.meta.map(m=>tag(m)).join('')+'</div>'+
@@ -1483,12 +1484,17 @@ function promptSheet(opts){
  const fields=opts.fields.map(f=>(f.label?'<label class="fl" for="'+f.id+'">'+esc(f.label)+'</label>':'')+(f.type==='textarea'?'<textarea class="field" id="'+f.id+'" placeholder="'+esc(f.ph)+'">'+esc(f.val||'')+'</textarea>':'<input class="field" id="'+f.id+'" placeholder="'+esc(f.ph)+'" value="'+esc(f.val||'')+'" '+(f.input||'')+' autocomplete="off">')).join('');
  let segs='';if(opts.seg){const sel=opts.seg.sel;segs='<div class="fl">'+esc(opts.seg.label)+'</div><div class="seg" id="pseg">'+opts.seg.options.map((o,i)=>'<span class="segb'+((sel!=null?o===sel:i===0)?' on':'')+'" data-seg="'+esc(o)+'">'+esc(o)+'</span>').join('')+'</div>'}
  if(opts.seg2)segs+='<div class="fl">'+esc(opts.seg2.label)+'</div><div class="seg" id="pseg2">'+opts.seg2.options.map(o=>'<span class="segb'+(o===opts.seg2.sel?' on':'')+'" data-seg="'+esc(o)+'">'+esc(o)+'</span>').join('')+'</div>';
+ if(opts.seg3)segs+='<div class="fl">'+esc(opts.seg3.label)+'</div><div class="seg wrap" id="pseg3">'+opts.seg3.options.map(o=>'<span class="segb'+(o===opts.seg3.sel?' on':'')+'" data-seg="'+esc(o)+'">'+esc(o)+'</span>').join('')+'</div>';
  showSheet(xb()+shHead(opts.icon,opts.eye,opts.title,opts.desc)+'<div style="height:10px"></div>'+fields+segs+'<button class="btn pri full" data-act="promptok">'+esc(opts.ok||'Enregistrer')+'</button>','prompt');
- promptSheet._cb=opts.onok;if(opts.seg)setupSeg('pseg');if(opts.seg2)setupSeg('pseg2');setTimeout(()=>{const f=document.getElementById(opts.fields[0].id);if(f)f.focus()},MAC?60:350);
+ promptSheet._cb=opts.onok;if(opts.seg)setupSeg('pseg');if(opts.seg2)setupSeg('pseg2');if(opts.seg3)setupSeg('pseg3');setTimeout(()=>{const f=document.getElementById(opts.fields[0].id);if(f)f.focus()},MAC?60:350);
 }
 
 /* ========== CLICK DELEGATION ========== */
-function toggleTask(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;t.done=!t.done;if(t.shoot){const s=shootOf(t.shoot);if(s)s.status=t.done?'shot':'prep'}hap(t.done?'success':'light');save();justToggled=id;render();refreshSheet();justToggled=null}
+function toggleTask(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;
+ if(!t.done&&t.runAt){t.spent=(t.spent||0)+Math.round((Date.now()-t.runAt)/1000);delete t.runAt}  // on fige le chrono au moment où on coche
+ t.done=!t.done;if(t.shoot){const s=shootOf(t.shoot);if(s)s.status=t.done?'shot':'prep'}hap(t.done?'success':'light');save();justToggled=id;render();refreshSheet();justToggled=null}
+function taskStart(id){const t=S.tasks.find(x=>x.id===id);if(!t||t.runAt||t.done)return;t.runAt=Date.now();hap('light');save();refreshSheet()}
+function taskStop(id){const t=S.tasks.find(x=>x.id===id);if(!t||!t.runAt)return;t.spent=(t.spent||0)+Math.round((Date.now()-t.runAt)/1000);delete t.runAt;hap('light');save();refreshSheet();render()}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const act=el.dataset.act;const[cmd,...rest]=act.split(':');const arg=rest.join(':');
  switch(cmd){
   case 'go':if(open)closeSheet();go(arg);break;
@@ -1509,6 +1515,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'togglecheck':{const[cid,idx]=arg.split(':');const c=S.clients.find(x=>x.id===cid);if(c){c.checks[+idx][1]=!c.checks[+idx][1];hap(c.checks[+idx][1]?'success':'light');save();justToggled='c'+cid+':'+idx;refreshSheet();render();justToggled=null}break;}
   case 'toggletask':toggleTask(arg);break;
   case 'taskedit':openTaskEdit(arg);break;
+  case 'taskstart':taskStart(arg);break;
+  case 'taskstop':taskStop(arg);break;
   case 'clientdel':{if(delArmId!==arg||Date.now()-delArm>4000){delArm=Date.now();delArmId=arg;refreshSheet();hap('warning');setTimeout(()=>{if(delArmId===arg&&Date.now()-delArm>=4000){delArmId=null;refreshSheet()}},4100);break}
    delArmId=null;const c=S.clients.find(x=>x.id===arg);if(c){S.clients=S.clients.filter(x=>x!==c);S.tasks.forEach(t=>{if(t.client===c.name)t.client=null});save();closeSheet();render();hap('success');toast('Client supprimé')}break;}
   case 'taskdel':{if(delArmId!==arg||Date.now()-delArm>4000){delArm=Date.now();delArmId=arg;refreshSheet();hap('warning');setTimeout(()=>{if(delArmId===arg&&Date.now()-delArm>=4000){delArmId=null;refreshSheet()}},4100);break}
@@ -1559,14 +1567,15 @@ function openPark(){const list=S.parking.length?'<div class="list" style="margin
  setTimeout(()=>{const f=document.getElementById('parkIn');if(f)f.focus()},MAC?60:350);
 }
 function openAddTask(k){const dk=k||(curScreen==='jour'&&planDate)||todayKey();
- promptSheet({icon:'check',eye:cap1(shortDay(dk)),title:'Nouveau bloc',fields:[{id:'tT',ph:'Ex. Monter la vidéo promo'},{id:'tD',ph:'',val:isoOf(dk),input:'type="date"',label:'Date'},{id:'tH',ph:'09:00',val:'',input:'type="time"',label:'Heure (optionnel)'}],seg:{label:'Client',options:['Perso'].concat(S.clients.map(c=>c.name))},seg2:{label:'Priorité',options:EIS_OPTS,sel:'—'},ok:'Ajouter',onok:()=>{
+ promptSheet({icon:'check',eye:cap1(shortDay(dk)),title:'Nouveau bloc',fields:[{id:'tT',ph:'Ex. Monter la vidéo promo'},{id:'tD',ph:'',val:isoOf(dk),input:'type="date"',label:'Date'},{id:'tH',ph:'09:00',val:'',input:'type="time"',label:'Heure (optionnel)'},{id:'tE',ph:'30',val:'',input:'type="number" min="0" inputmode="numeric"',label:'Temps estimé (min, optionnel)'}],seg:{label:'Client',options:['Perso'].concat(S.clients.map(c=>c.name))},seg3:{label:'Type',options:['—'].concat(TASK_TYPES),sel:'—'},seg2:{label:'Priorité',options:EIS_OPTS,sel:'—'},ok:'Ajouter',onok:()=>{
  const q=eisOf(segVal('pseg2'));const t=document.getElementById('tT').value.trim();if(!t){toast('Écris un titre');return}const b=document.getElementById('tH').value;const cl=segVal('pseg');
- const dd=keyOfIso(document.getElementById('tD').value);
- S.tasks.push({id:uid(),client:cl&&cl!=='Perso'?cl:null,title:t,block:b||'',done:false,date:dd,q});save();closeSheet();render();hap('light');toast(dd===todayKey()?'Bloc ajouté':'Bloc ajouté · '+shortDay(dd));}});
+ const dd=keyOfIso(document.getElementById('tD').value);const est=parseInt(document.getElementById('tE').value,10);const ty=segVal('pseg3');
+ const nt={id:uid(),client:cl&&cl!=='Perso'?cl:null,title:t,block:b||'',done:false,date:dd,q};if(est>0)nt.est=est;if(ty&&ty!=='—')nt.type=ty;
+ S.tasks.push(nt);save();closeSheet();render();hap('light');toast(dd===todayKey()?'Bloc ajouté':'Bloc ajouté · '+shortDay(dd));}});
 }
 function openTaskEdit(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;
- promptSheet({icon:'edit',eye:'Modifier le bloc',title:t.title,fields:[{id:'tT',ph:'Titre',val:t.title},{id:'tD',ph:'',val:isoOf(tDate(t)),input:'type="date"',label:'Date'},{id:'tH',ph:'09:00',val:t.block||'',input:'type="time"',label:'Heure (optionnel)'}],seg:{label:'Client',options:['Perso'].concat(S.clients.map(c=>c.name)),sel:t.client&&clientOf(t.client)?t.client:'Perso'},seg2:{label:'Priorité',options:EIS_OPTS,sel:EIS_OPTS[t.q||0]},ok:'Enregistrer',onok:()=>{t.q=eisOf(segVal('pseg2'));
-  const v=document.getElementById('tT').value.trim();if(!v){toast('Écris un titre');return}t.title=v;t.block=document.getElementById('tH').value||'';t.date=keyOfIso(document.getElementById('tD').value);delete t.late;const cl=segVal('pseg');t.client=cl&&cl!=='Perso'?cl:null;if(t.shoot){const s=shootOf(t.shoot);if(s){s.date=t.date;s.time=t.block}}
+ promptSheet({icon:'edit',eye:'Modifier le bloc',title:t.title,fields:[{id:'tT',ph:'Titre',val:t.title},{id:'tD',ph:'',val:isoOf(tDate(t)),input:'type="date"',label:'Date'},{id:'tH',ph:'09:00',val:t.block||'',input:'type="time"',label:'Heure (optionnel)'},{id:'tE',ph:'30',val:t.est||'',input:'type="number" min="0" inputmode="numeric"',label:'Temps estimé (min, optionnel)'}],seg:{label:'Client',options:['Perso'].concat(S.clients.map(c=>c.name)),sel:t.client&&clientOf(t.client)?t.client:'Perso'},seg3:{label:'Type',options:['—'].concat(TASK_TYPES),sel:t.type||'—'},seg2:{label:'Priorité',options:EIS_OPTS,sel:EIS_OPTS[t.q||0]},ok:'Enregistrer',onok:()=>{t.q=eisOf(segVal('pseg2'));
+  const v=document.getElementById('tT').value.trim();if(!v){toast('Écris un titre');return}t.title=v;t.block=document.getElementById('tH').value||'';t.date=keyOfIso(document.getElementById('tD').value);delete t.late;const cl=segVal('pseg');t.client=cl&&cl!=='Perso'?cl:null;const est=parseInt(document.getElementById('tE').value,10);if(est>0)t.est=est;else delete t.est;const ty=segVal('pseg3');if(ty&&ty!=='—')t.type=ty;else delete t.type;if(t.shoot){const s=shootOf(t.shoot);if(s){s.date=t.date;s.time=t.block}}
   save();render();openSheet('task:'+t.id);hap('light');toast('Bloc modifié')}})}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;
  if(a==='parkadd'){const v=document.getElementById('parkIn').value.trim();if(v){S.parking.unshift({id:uid(),text:v,done:false});save();openPark();render();toast('Parké — reviens-y après');}}
@@ -1596,6 +1605,7 @@ function boot(){load();syInit(FRESH);
  if(isNative||matchMedia('(display-mode:standalone)').matches||navigator.standalone)document.body.classList.add('standalone');
  if(isNative)document.body.classList.add('native');
  restoreFocus();sesWatch();setTimeout(refreshTrends,900);setTimeout(meWatchPush,1500);
+ setInterval(()=>{if(open&&curSheetKey&&curSheetKey.indexOf('task:')===0){const t=S.tasks.find(x=>x.id===curSheetKey.slice(5));if(t&&t.runAt){const el=document.getElementById('taskChrono');if(el)el.textContent=fmtDur(taskSpent(t))}}},1000);
  if(isNative)nativeBoot();
  else if(MAC)macAppBoot();
  else{if(S.notif&&'Notification'in window&&Notification.permission==='granted')scheduleMorning();

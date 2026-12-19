@@ -49,7 +49,7 @@ const IC={
  undo:{b:'<path d="M7.6 5.3 4.4 8.5l3.2 3.2"/><path d="M4.6 8.5h7.2a3.95 3.95 0 0 1 0 7.9H8.9"/>'},
  clap:{b:'<path d="M3.2 8.7h13.6v6.4a1.9 1.9 0 0 1-1.9 1.9H5.1a1.9 1.9 0 0 1-1.9-1.9z"/><path d="m3.2 8.7-.5-2.2a1.2 1.2 0 0 1 .9-1.45l10.75-2.4a1.2 1.2 0 0 1 1.45.9l.5 2.2z"/><path d="m6.6 7.95.5-2.7M10.4 7.1l.5-2.7"/>'},
  box:{b:'<path d="M3.6 6.5 10 3.3l6.4 3.2v7L10 16.7l-6.4-3.2z"/><path d="M3.6 6.5 10 9.7l6.4-3.2M10 9.7v7"/>'},
- list:{b:'<path d="M7.6 5.6h8.8M7.6 10h8.8M7.6 14.4h8.8"/><path d="M3.75 5.6h.05M3.75 10h.05M3.75 14.4h.05" stroke-width="2.3"/>'},
+ list:{b:'<path d="M7.6 5.6h8.8M7.6 10h8.8M7.6 14.4h8.8"/><path d="M3.75 5.6h.05M3.75 10h.05M3.75 14.4h.05" stroke-width="1.9"/>'},
  doc:{b:'<path d="M5.6 2.9h6l3.9 3.9v9a1.4 1.4 0 0 1-1.4 1.4H5.6a1.4 1.4 0 0 1-1.4-1.4V4.3a1.4 1.4 0 0 1 1.4-1.4z"/><path d="M11.4 3v3.9h3.9M7.3 10.6h5.4M7.3 13.5h3.6"/>'},
  pin:{b:'<path d="M10 17.3s-5.3-4.7-5.3-9a5.3 5.3 0 0 1 10.6 0c0 4.3-5.3 9-5.3 9z"/><circle cx="10" cy="8.3" r="1.9"/>'},
  minus:{b:'<path d="M4.6 10h10.8"/>'},
@@ -61,7 +61,7 @@ const IC={
  ext:{b:'<path d="M11.6 3.7h4.7v4.7M16.1 3.9 9.7 10.3"/><path d="M14.3 11.7v3.2a1.4 1.4 0 0 1-1.4 1.4H5.1a1.4 1.4 0 0 1-1.4-1.4V7.1a1.4 1.4 0 0 1 1.4-1.4h3.2"/>'}
 };
 // trait constant (~1,5 px affiché) quelle que soit la taille de l'icône
-function svg(n,s,c){const g=IC[n]||IC.caret;s=s||20;const sw=Math.max(1.3,Math.min(1.9,30/s)).toFixed(2);
+function svg(n,s,c){const g=IC[n]||IC.caret;s=s||20;const sw=Math.max(1.05,Math.min(1.5,24/s)).toFixed(2);
  return '<svg viewBox="0 0 20 20" width="'+s+'" height="'+s+'" '+(g.f?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round"')+' style="display:block;flex:none'+(c?';color:'+c:'')+'" aria-hidden="true">'+g.b+'</svg>'}
 
 /* ---------- pont natif (Capacitor, app iPhone) ---------- */
@@ -1081,7 +1081,7 @@ function rdPopHTML(){const st=S.read,th=rdTheme(),lh=st.lh||1.6,ill=st.illus!==f
  '<div class="rp-lbl">Forme</div><div class="rp-row"><button class="rp-b'+(st.font==='serif'?' on':'')+'" data-act="rd-font:serif" style="font-family:ui-serif,Georgia,serif">Serif</button><button class="rp-b'+(st.font==='sans'?' on':'')+'" data-act="rd-font:sans" style="font-family:-apple-system,system-ui,sans-serif">Sans</button></div>'+
  '<div class="rp-lbl">Illustrations</div><div class="rp-row"><button class="rp-b'+(ill?' on':'')+'" data-act="rd-illus:1"'+(ill?' aria-pressed="true"':'')+'>Avec</button><button class="rp-b'+(!ill?' on':'')+'" data-act="rd-illus:0"'+(!ill?' aria-pressed="true"':'')+'>Sans</button></div>'+
  '<div class="rp-lbl">Couleur de la page</div><div class="rp-sws">'+[['papier','Papier','#FFFFFF','#37352F'],['creme','Crème','#FBF6EC','#4A4038'],['sepia','Sépia','#F4ECDD','#46372A'],['gris','Gris','#DADAD6','#2E2E2B'],['encre','Encre','#10151E','#C3CCD8'],['nuit','Nuit','#191919','#D9D9D6']].map(t=>'<button class="rp-sw'+(th===t[0]?' on':'')+'" data-act="rd-theme:'+t[0]+'" style="background:'+t[2]+';color:'+t[3]+'" title="'+t[1]+'"><span>Aa</span>'+t[1]+'</button>').join('')+'</div>'}
-function rdIco(k){const s='width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"';
+function rdIco(k){const s='width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"';
  if(k==='lh-')return '<svg '+s+'><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
  return '<svg '+s+'><path d="M4 4h16M4 12h16M4 20h16"/></svg>'}
 function rdApply(keep){const el=document.getElementById('reader');const p=keep?rdProgress():0;

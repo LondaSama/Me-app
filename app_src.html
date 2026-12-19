@@ -1226,6 +1226,21 @@ body.mac .trc{flex:1 0 220px;max-width:none}
 .stepprog .pbar{flex:1}
 .runchip{display:inline-flex;align-items:center;gap:3px;margin-left:7px;padding:1px 7px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-size:10.5px;font-weight:700}
 .runchip>svg{width:11px;height:11px}
+/* e-ink : typo fine et posée (poids légers, petites capitales lettrées modérées, chiffres nets) + traits fins */
+:root{--round:var(--font)}
+h1,h2,h3{font-weight:600}
+.ptitle,.htitle{font-weight:500;letter-spacing:-.022em}
+.sec h2,.h,.calt b,.sh-t,.ccn,.bkt,.tc-t,.wkv,.ftime,.hbig{font-weight:600}
+.hbig small,.sec h2 .n,.chip .n{font-weight:500}
+.kick,.ck,.hk{text-transform:uppercase;letter-spacing:.09em;font-weight:600;font-size:11px}
+.btn,.chip,.addl{font-weight:540}
+.tag,.prio,.nsq,.ci,.dc span,.dw{font-weight:600}
+.ring .ri2 b,.chv,.wkv,.dn{font-weight:600}
+/* traits plus fins */
+.chk::before{box-shadow:inset 0 0 0 1.25px var(--line)}
+.addl,.ccard.add{border-width:1px}
+.agn{box-shadow:inset 0 0 0 1.75px var(--k-fg,var(--ink))}
+.ring .rt,.ring .rp{stroke-width:3}
 .eib{flex:1;min-width:0;display:flex;flex-direction:column;text-align:left;color:var(--ink)}.eib b{font-size:13px;line-height:1.25;overflow-wrap:anywhere}.eib span{font-size:11px;color:var(--mut)}
 .eisp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .eisp button{display:flex;flex-direction:column;padding:10px;border-radius:14px;background:var(--chip);color:var(--ink);text-align:left}

@@ -264,7 +264,7 @@ function gearBox(s){if(gearFor!==s.id){gearFor=s.id;gearMode=null}
  let list='';
  if(mode==='back')list=taken.length?'<div class="todos">'+L.map((g,i)=>g[1]?'<div class="irow'+(g[2]?' on':'')+'"><button class="ibt" data-act="sgr:'+s.id+':'+i+'"><span class="chk'+(g[2]?' on':'')+'">'+svg('check',13)+'</span><span class="tt">'+esc(g[0])+'</span></button></div>':'').join('')+'</div>':'';
  else list=L.length?'<div class="todos">'+L.map((g,i)=>itemRow(g[0],g[1],'sg:'+s.id+':'+i,'sgx:'+s.id+':'+i,popKey==='g'+i)).join('')+'</div>':'';
- return '<div class="sbox" id="s-matos"><div class="ssh"><div><b>Matos</b><span>'+sub+'</span></div>'+ring(d?n/d:0,46,4,'<b>'+n+'<small>/'+d+'</small></b>','hot')+'</div>'+
+ return '<div class="sbox" id="s-matos"><div class="ssh"><div><b>Matos</b><span>'+sub+'</span></div>'+ring(d?n/d:0,46,2,'<b>'+n+'<small>/'+d+'</small></b>','hot')+'</div>'+
   chips([['pick','Embarquer'],['back','Ranger']],mode,'gmode')+list+(mode==='pick'?addInline('g',s.id,'Ajouter du matos (ex. drone)')+'<div class="slinks">'+(taken.length?'<button class="sl" data-act="shootreset:'+s.id+'">'+svg('undo',14)+'Tout décocher</button>':'')+'<button class="sl" data-act="kitload:'+s.id+'">'+svg('box',14)+'Ajouter mon kit de base</button></div>':'')+'</div>'}
 
 /* ---------- idées : tableau en colonnes ---------- */

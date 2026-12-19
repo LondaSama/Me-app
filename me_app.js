@@ -49,7 +49,7 @@ const IC={
  undo:{b:'<path d="M7.6 5.3 4.4 8.5l3.2 3.2"/><path d="M4.6 8.5h7.2a3.95 3.95 0 0 1 0 7.9H8.9"/>'},
  clap:{b:'<path d="M3.2 8.7h13.6v6.4a1.9 1.9 0 0 1-1.9 1.9H5.1a1.9 1.9 0 0 1-1.9-1.9z"/><path d="m3.2 8.7-.5-2.2a1.2 1.2 0 0 1 .9-1.45l10.75-2.4a1.2 1.2 0 0 1 1.45.9l.5 2.2z"/><path d="m6.6 7.95.5-2.7M10.4 7.1l.5-2.7"/>'},
  box:{b:'<path d="M3.6 6.5 10 3.3l6.4 3.2v7L10 16.7l-6.4-3.2z"/><path d="M3.6 6.5 10 9.7l6.4-3.2M10 9.7v7"/>'},
- list:{b:'<path d="M7.6 5.6h8.8M7.6 10h8.8M7.6 14.4h8.8"/><path d="M3.75 5.6h.05M3.75 10h.05M3.75 14.4h.05" stroke-width="1.9"/>'},
+ list:{b:'<path d="M7.6 5.6h8.8M7.6 10h8.8M7.6 14.4h8.8"/><path d="M3.75 5.6h.05M3.75 10h.05M3.75 14.4h.05" stroke-width="1.6"/>'},
  doc:{b:'<path d="M5.6 2.9h6l3.9 3.9v9a1.4 1.4 0 0 1-1.4 1.4H5.6a1.4 1.4 0 0 1-1.4-1.4V4.3a1.4 1.4 0 0 1 1.4-1.4z"/><path d="M11.4 3v3.9h3.9M7.3 10.6h5.4M7.3 13.5h3.6"/>'},
  pin:{b:'<path d="M10 17.3s-5.3-4.7-5.3-9a5.3 5.3 0 0 1 10.6 0c0 4.3-5.3 9-5.3 9z"/><circle cx="10" cy="8.3" r="1.9"/>'},
  minus:{b:'<path d="M4.6 10h10.8"/>'},
@@ -61,7 +61,7 @@ const IC={
  ext:{b:'<path d="M11.6 3.7h4.7v4.7M16.1 3.9 9.7 10.3"/><path d="M14.3 11.7v3.2a1.4 1.4 0 0 1-1.4 1.4H5.1a1.4 1.4 0 0 1-1.4-1.4V7.1a1.4 1.4 0 0 1 1.4-1.4h3.2"/>'}
 };
 // trait constant (~1,5 px affiché) quelle que soit la taille de l'icône
-function svg(n,s,c){const g=IC[n]||IC.caret;s=s||20;const sw=Math.max(1.05,Math.min(1.5,24/s)).toFixed(2);
+function svg(n,s,c){const g=IC[n]||IC.caret;s=s||20;const sw=Math.max(.7,Math.min(1.3,19/s)).toFixed(2);
  return '<svg viewBox="0 0 20 20" width="'+s+'" height="'+s+'" '+(g.f?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round"')+' style="display:block;flex:none'+(c?';color:'+c:'')+'" aria-hidden="true">'+g.b+'</svg>'}
 
 /* ---------- pont natif (Capacitor, app iPhone) ---------- */
@@ -76,7 +76,7 @@ function mac(cmd,args){if(!MAC)return Promise.resolve(null);try{return Promise.r
 const hasNotif=isNative||MAC; // vraies notifications du système (programmées, app fermée comprise)
 
 /* ---------- state ---------- */
-const THEMES={clair:{bg:'#F6F4EE',side:'#E9E4DA'},sombre:{bg:'#1A1916',side:'#1E1D19'}};
+const THEMES={clair:{bg:'#F6F4EE',side:'#E6E1D7'},sombre:{bg:'#121212',side:'#171716'}};
 // thème : « auto » suit l'apparence du système. Les anciens fonds sombres (encre, ardoise…) passent en « auto ».
 function themeNorm(t){return t==='clair'||t==='sombre'?t:'auto'}
 function themeNow(){const t=typeof S!=='undefined'&&S?S.theme:'auto';if(t==='clair'||t==='sombre')return t;try{return matchMedia('(prefers-color-scheme: dark)').matches?'sombre':'clair'}catch(e){return 'clair'}}
@@ -260,7 +260,7 @@ function renderHome(){const p=S.profile,dp=dayProgress(),st=streakDays(),eve=isE
  if(isNative&&ed!==null&&ed<=2)h+='<button class="callout k k-red" data-act="go:install"><span class="ce">'+svg('bell',18)+'</span><span class="cb"><span class="ct">Me expire '+(ed<=0?'aujourd\'hui':ed===1?'demain':'dans '+ed+' jours')+'</span><span class="cs">Re-signe-la avec Sideloadly depuis ton Mac : 2 minutes, tes données restent.</span></span></button>';
  const hero='<div class="hero dark" data-act="go:jour" role="button">'+waves()+
   '<div class="hx"><div class="hl2"><span class="hk">Ta journée</span><span class="hbig">'+dp.done+'<small>/'+dp.total+'</small></span><span class="hs">'+(!dp.total?'Aucun bloc prévu':dp.done===dp.total?'Tous tes blocs sont bouclés':'blocs bouclés'+(next&&next.block?' · prochain à '+esc(next.block):''))+'</span></div>'+
-  ring(dp.total?dp.done/dp.total:0,78,7,'<b>'+dp.pct+'<small>%</small></b>','hot')+'</div>'+
+  ring(dp.total?dp.done/dp.total:0,78,2.5,'<b>'+dp.pct+'<small>%</small></b>','hot')+'</div>'+
   '<div class="hf">'+(next?'<button class="btn light sm" data-act="startfocus:'+next.id+'">'+svg('playf',13)+'Lancer le focus</button>':'<button class="btn light sm" data-act="addtask">'+svg('add',15)+'Nouveau bloc</button>')+
   '<span class="hst"><span>'+svg('clock',15)+esc(fmtMin(S.focus.todayMin))+'</span><span>'+svg('fire',15)+st+' j</span></span></div></div>';
  const todo=tasks.filter(t=>!t.done),done=tasks.filter(t=>t.done),shown=homeFilter==='done'?done:todo,lim=MAC?6:4;
@@ -317,7 +317,7 @@ function planSide(sel){const pk=S.parking.filter(p=>!p.done).length;
 function renderJour(){if(planView==='matrix'){renderMatrix();return}if(planView==='kanban'){renderKanban();return}const tk=todayKey(),sel=planDate||tk,isT=sel===tk,past=dnum(sel)<dnum(tk);
  const all=tasksOn(sel).sort(byBlock),nd=all.filter(t=>!t.done).length,dp=dayProgress(),DW=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
  let h='<div class="phead"><div class="phb"><span class="kick">'+esc(dayLine(kd(sel)))+'</span><h1 class="ptitle">'+esc(relDay(sel))+'</h1></div>'+
-  (isT?ring(dp.total?dp.done/dp.total:0,54,5,'<b>'+dp.done+'</b><small>sur '+dp.total+'</small>'):'<button class="btn light sm tday" data-act="planday:'+tk+'">'+svg('undo',14)+'Aujourd\'hui</button>')+'</div>';
+  (isT?ring(dp.total?dp.done/dp.total:0,54,2,'<b>'+dp.done+'</b><small>sur '+dp.total+'</small>'):'<button class="btn light sm tday" data-act="planday:'+tk+'">'+svg('undo',14)+'Aujourd\'hui</button>')+'</div>';
  const wk='<div class="week">'+weekOf(sel).map(d=>{const k=dayKey(d);return '<button class="day'+(k===sel?' on':'')+(k===tk?' today':'')+'" data-act="planday:'+k+'" aria-label="'+esc(dayLine(d))+'"><span class="dw">'+DW[(d.getDay()+6)%7]+'</span><span class="dn">'+d.getDate()+'</span><i'+(dayHas(k)?' class="has"':'')+'></i></button>'}).join('')+'</div>';
  const frise=list=>{const cur=isT?all.find(t=>!t.done):null;let lastP=-1,r='<div class="tl">';list.forEach(t=>{const p=periodOf(t.block);if(p!==lastP){r+='<div class="tlp"><span></span><span class="tlr"></span><span class="tlpl">'+PERIODS[p]+'</span></div>';lastP=p}r+=tlItem(t,!!cur&&t.id===cur.id)});return r+'</div>'};
  let m='';

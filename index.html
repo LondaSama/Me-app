@@ -1221,6 +1221,11 @@ body.mac .trc{flex:1 0 220px;max-width:none}
 .chv{font-size:26px;font-weight:780;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
 .che{font-size:12.5px;color:var(--mut);margin-top:3px}
 .chrono .btn{margin-top:12px}
+.stepprog{display:flex;align-items:center;gap:10px;margin:10px 0 4px}
+.stepp-l{font-size:12.5px;font-weight:700;color:var(--ink);flex:none;min-width:58px}
+.stepprog .pbar{flex:1}
+.runchip{display:inline-flex;align-items:center;gap:3px;margin-left:7px;padding:1px 7px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-size:10.5px;font-weight:700}
+.runchip>svg{width:11px;height:11px}
 .eib{flex:1;min-width:0;display:flex;flex-direction:column;text-align:left;color:var(--ink)}.eib b{font-size:13px;line-height:1.25;overflow-wrap:anywhere}.eib span{font-size:11px;color:var(--mut)}
 .eisp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .eisp button{display:flex;flex-direction:column;padding:10px;border-radius:14px;background:var(--chip);color:var(--ink);text-align:left}
@@ -1626,9 +1631,9 @@ function weekDates(){const t=new Date(),off=(t.getDay()+6)%7;return Array.from({
 function dayLine(d){return cap1(d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))}
 function tlItem(t,cur){const rel=t.done||tDate(t)!==todayKey()?'':relTime(t.block),lt=t.late&&!t.done?'<span class="late">reporté</span>':'';
  const node='<button class="node'+(t.done?' on':'')+(justToggled===t.id?' pop':'')+'" data-act="toggletask:'+t.id+'" aria-label="'+(t.done?'Remettre à faire':'Marquer comme fait')+'">'+(t.done?svg('check',12):'')+'</button>';
- const c=cur?'<div class="tcur dark" data-act="sheet:task:'+t.id+'" role="button">'+waves()+'<span class="tct">'+esc(t.title)+'</span><span class="tcs">'+(t.client?esc(t.client):'Perso')+(rel?' · '+rel:'')+'</span>'+
+ const c=cur?'<div class="tcur dark" data-act="sheet:task:'+t.id+'" role="button">'+waves()+'<span class="tct">'+esc(t.title)+'</span><span class="tcs">'+(t.client?esc(t.client):'Perso')+(rel?' · '+rel:'')+(t.steps&&t.steps.length?' · '+t.steps.filter(s=>s[1]).length+'/'+t.steps.length:'')+(t.runAt?'<span class="runchip">'+svg('clock',11)+'en cours</span>':'')+'</span>'+
    '<span class="tcf"><button class="btn light sm" data-act="startfocus:'+t.id+'">'+svg('playf',12)+'Lancer le focus</button><button class="sq" data-act="toggletask:'+t.id+'" aria-label="Marquer comme fait">'+svg('check',17)+'</button></span></div>'
-  :'<button class="tlc" data-act="sheet:task:'+t.id+'"><span class="tlt2">'+esc(t.title)+'</span><span class="tls">'+(t.client?clientDot(t.client)+esc(t.client):'Perso')+(rel?'<span class="sep">·</span>'+rel:'')+lt+'</span></button>';
+  :'<button class="tlc" data-act="sheet:task:'+t.id+'"><span class="tlt2">'+esc(t.title)+'</span><span class="tls">'+(t.client?clientDot(t.client)+esc(t.client):'Perso')+(rel?'<span class="sep">·</span>'+rel:'')+lt+(t.steps&&t.steps.length?'<span class="sep">·</span>'+t.steps.filter(s=>s[1]).length+'/'+t.steps.length:'')+(t.runAt?'<span class="runchip">'+svg('clock',11)+'en cours</span>':'')+'</span></button>';
  return '<div class="tli'+(t.done?' done':'')+(cur?' cur':'')+'"><span class="tlh">'+esc(t.block||'')+'</span><span class="tlr">'+node+'</span>'+c+'</div>'}
 const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 function weekOf(k){const d=kd(k),off=(d.getDay()+6)%7;return Array.from({length:7},(_,i)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()-off+i))}
@@ -1737,6 +1742,12 @@ function renderShoots(){const el=document.getElementById('sc-shoots');if(!el)ret
  if(past.length)h+=sec('Tournages passés',null,null,past.length)+'<div class="list">'+past.slice(0,10).map(s=>{const st=shootState(s);return '<button class="row" data-act="shoot:'+s.id+'"><span class="ri">'+svg('clap',17)+'</span><span class="rb"><span class="rt">'+esc(s.title)+'</span><span class="rs">'+esc(cap1(shortDay(s.date)))+' · '+esc(s.client||'Perso')+'</span></span>'+tag(st[0],st[1])+chev()+'</button>'}).join('')+'</div>';
  el.innerHTML=wrap(h)}
 function itemRow(text,on,ta,da,pop,num){return '<div class="irow'+(on?' on':'')+'"><button class="ibt" data-act="'+ta+'"><span class="chk'+(on?' on':'')+(pop?' pop':'')+'">'+svg('check',13)+'</span>'+(num?'<span class="inum">'+num+'</span>':'')+'<span class="tt">'+esc(text)+'</span></button><button class="ix" data-act="'+da+'" aria-label="Retirer">'+svg('close',14)+'</button></div>'}
+// étapes d'une tâche + barre de progression (ex. 2/4 = 50%)
+function taskStepsHTML(t){const st=t.steps||[],tt=st.length,dn=st.filter(s=>s[1]).length,pct=tt?Math.round(dn/tt*100):0;
+ return '<div class="h">Étapes'+(tt?'<span class="n">'+dn+'/'+tt+'</span>':'')+'</div>'+
+  (tt?'<div class="stepprog"><span class="stepp-l">'+pct+'% fait</span>'+pbar(pct)+'</div>':'')+
+  (tt?'<div class="todos">'+st.map((s,i)=>itemRow(s[0],s[1],'togglestep:'+t.id+':'+i,'delstep:'+t.id+':'+i,justToggled==='st'+t.id+':'+i)).join('')+'</div>':'')+
+  '<div class="iadd"><input class="field" id="ca-step" data-cadd="step:'+t.id+'" placeholder="Ajouter une étape" autocomplete="off"><button class="btn pri" data-act="cadd:step:'+t.id+'" aria-label="Ajouter">'+svg('add',17)+'</button></div>'}
 function addInline(kind,id,ph){return '<div class="iadd"><input class="field" id="ia-'+kind+'" data-add="'+kind+':'+id+'" placeholder="'+esc(ph)+'" enterkeyhint="done" autocomplete="off"><button class="btn pri" data-act="sadd:'+kind+':'+id+'" aria-label="Ajouter">'+svg('add',17)+'</button></div>'}
 function autoGrow(t){if(!t||!t.offsetParent)return;t.style.height='auto';t.style.height=Math.max(t.scrollHeight+2,t.classList.contains('script')?220:140)+'px'}
 function renderShoot(){const el=document.getElementById('sc-shoot');if(!el)return;const s=curShoot&&shootOf(curShoot);
@@ -2629,6 +2640,7 @@ function build(d){let h=xb();
   '<div class="props">'+prop('cal','Date',esc(cap1(shortDay(tDate(t)))))+prop('clock','Heure',t.block?esc(t.block):'<span class="mut">Sans horaire</span>')+prop('clients','Client',t.client?clientTag(t.client):'<span class="mut">Perso</span>')+prop('flag','Type',t.type?tag(t.type,'blue'):'<span class="mut">—</span>')+prop('check','Statut',t.done?tag('Fait','green'):tag(t.late?'Reporté':'À faire','orange'))+'</div>'+
   (sho?'<button class="btn pri full" data-act="shoot:'+sho.id+'">'+svg('clap',16)+'Ouvrir le tournage</button>':chrono)+
   '<button class="btn light full tight" data-act="toggletask:'+t.id+'">'+svg(t.done?'undo':'check',17)+(t.done?'Remettre à faire':'Marquer comme fait et arrêter')+'</button>'+
+  taskStepsHTML(t)+
   eisPicker(t)+
   '<div class="btns grow"><button class="btn light" data-act="taskedit:'+t.id+'">'+svg('edit',16)+'Modifier</button><button class="btn light red" data-act="taskdel:'+t.id+'">'+svg('trash',16)+(armed?'Confirmer':'Supprimer')+'</button></div>'}
  else if(d.type==='plan'){h+=shHead('flag',d.eye,d.name)+'<div class="tags">'+d.meta.map(m=>tag(m)).join('')+'</div>'+
@@ -2854,6 +2866,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'calm':{const d=kd(planDate||todayKey());let y=(calYM||[d.getFullYear(),d.getMonth()])[0],mo=(calYM||[d.getFullYear(),d.getMonth()])[1]+(+arg||0);if(mo<0){mo=11;y--}if(mo>11){mo=0;y++}calYM=[y,mo];renderJour();hap('light');break;}
   case 'calday':{planDate=arg&&arg!==todayKey()?arg:null;calYM=null;planFilter='all';renderJour();hap('light');if(!MAC){const sc=document.getElementById('sc-jour');if(sc)sc.scrollTo({top:0,behavior:reduce?'auto':'smooth'})}break;}
   case 'togglecheck':{const[cid,idx]=arg.split(':');const c=S.clients.find(x=>x.id===cid);if(c){c.checks[+idx][1]=!c.checks[+idx][1];hap(c.checks[+idx][1]?'success':'light');save();justToggled='c'+cid+':'+idx;refreshSheet();render();justToggled=null}break;}
+  case 'togglestep':{const[tid,idx]=arg.split(':');const t=S.tasks.find(x=>x.id===tid);if(t&&t.steps&&t.steps[+idx]){t.steps[+idx][1]=!t.steps[+idx][1];hap(t.steps[+idx][1]?'success':'light');save();justToggled='st'+tid+':'+idx;refreshSheet();render();justToggled=null}break;}
+  case 'delstep':{const[tid,idx]=arg.split(':');const t=S.tasks.find(x=>x.id===tid);if(t&&t.steps){t.steps.splice(+idx,1);save();refreshSheet();render()}break;}
   case 'toggletask':toggleTask(arg);break;
   case 'taskedit':openTaskEdit(arg);break;
   case 'taskstart':taskStart(arg);break;
@@ -3227,6 +3241,7 @@ function clientSheet(c){const dn=c.checks.filter(x=>x[1]).length,tt=c.checks.len
   '<button class="btn pri full" data-act="startfocus">'+svg('playf',15)+'Focus sur ce client</button>'+
   '<button class="btn light full tight" data-act="clientdel:'+c.id+'" style="color:var(--red)">'+svg('trash',16)+(delArmId===c.id&&Date.now()-delArm<4000?'Confirmer la suppression':'Supprimer ce client')+'</button>'}
 function cAdd(kind,id){const inp=document.getElementById(kind==='s'?'seA':'ca-'+kind),v=inp?inp.value.trim():'';if(!v){if(inp)inp.focus();return}
+ if(kind==='step'){const t=S.tasks.find(x=>x.id===id);if(t){(t.steps=t.steps||[]).push([v,false]);save();refreshSheet();render()}hap('light');const n=document.getElementById('ca-step');if(n){n.value='';n.focus()}return}
  if(kind==='s'){const s=curSession();if(!s)return;s.tasks.push([v,false]);save();openSession()}
  else{const c=S.clients.find(x=>x.id===id);if(!c)return;if(kind==='p')(c.projects=c.projects||[]).push([v,false]);else c.checks.push([v,false]);save();render();refreshSheet()}
  hap('light');const n=document.getElementById(kind==='s'?'seA':'ca-'+kind);if(n)n.focus()}

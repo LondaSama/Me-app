@@ -246,6 +246,7 @@ function clientSheet(c){const dn=c.checks.filter(x=>x[1]).length,tt=c.checks.len
   '<button class="btn pri full" data-act="startfocus">'+svg('playf',15)+'Focus sur ce client</button>'+
   '<button class="btn light full tight" data-act="clientdel:'+c.id+'" style="color:var(--red)">'+svg('trash',16)+(delArmId===c.id&&Date.now()-delArm<4000?'Confirmer la suppression':'Supprimer ce client')+'</button>'}
 function cAdd(kind,id){const inp=document.getElementById(kind==='s'?'seA':'ca-'+kind),v=inp?inp.value.trim():'';if(!v){if(inp)inp.focus();return}
+ if(kind==='step'){const t=S.tasks.find(x=>x.id===id);if(t){(t.steps=t.steps||[]).push([v,false]);save();refreshSheet();render()}hap('light');const n=document.getElementById('ca-step');if(n){n.value='';n.focus()}return}
  if(kind==='s'){const s=curSession();if(!s)return;s.tasks.push([v,false]);save();openSession()}
  else{const c=S.clients.find(x=>x.id===id);if(!c)return;if(kind==='p')(c.projects=c.projects||[]).push([v,false]);else c.checks.push([v,false]);save();render();refreshSheet()}
  hap('light');const n=document.getElementById(kind==='s'?'seA':'ca-'+kind);if(n)n.focus()}

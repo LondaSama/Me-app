@@ -76,7 +76,7 @@ function mac(cmd,args){if(!MAC)return Promise.resolve(null);try{return Promise.r
 const hasNotif=isNative||MAC; // vraies notifications du système (programmées, app fermée comprise)
 
 /* ---------- state ---------- */
-const THEMES={clair:{bg:'#F2F0EB',side:'#EAE7E1'},sombre:{bg:'#121211',side:'#171716'}};
+const THEMES={clair:{bg:'#F6F4EE',side:'#E9E4DA'},sombre:{bg:'#1A1916',side:'#1E1D19'}};
 // thème : « auto » suit l'apparence du système. Les anciens fonds sombres (encre, ardoise…) passent en « auto ».
 function themeNorm(t){return t==='clair'||t==='sombre'?t:'auto'}
 function themeNow(){const t=typeof S!=='undefined'&&S?S.theme:'auto';if(t==='clair'||t==='sombre')return t;try{return matchMedia('(prefers-color-scheme: dark)').matches?'sombre':'clair'}catch(e){return 'clair'}}

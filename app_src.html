@@ -677,7 +677,11 @@ body.reading .reader{opacity:1;pointer-events:auto;transform:none}
 .rd-pdf{display:flex;flex-direction:column;align-items:center;gap:12px}
 .pdfp{position:relative;flex:none;background:#fff;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.25),0 8px 28px var(--rshadow);overflow:hidden}
 .pdfp canvas{display:block}
-.reader.pdfmode .rd-ask,.reader.pdfmode .rd-selbtn{display:none}
+.reader.pdfmode .rd-ask{display:none}
+.pdft{position:absolute;inset:0;overflow:hidden;line-height:1;z-index:2;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.pdft span{position:absolute;white-space:pre;color:transparent;transform-origin:0 0;cursor:text}
+.pdft ::selection{background:rgba(238,122,60,.32)}
+.pdft ::-moz-selection{background:rgba(238,122,60,.32)}
 .reader.pdfmode .rd-end{max-width:35em;margin-left:auto;margin-right:auto}
 .reader.no-illus .rd-body img,.reader.no-illus .rd-body figure{display:none}
 .rd-body ::selection{background:rgba(238,122,60,.26)}

@@ -1019,7 +1019,7 @@ const BOOK_SAMPLE={kicker:'CHAPITRE 4',title:'Commencer petit',blocks:[
  ['p',"À l'inverse, ajoute de la friction à ce qui te disperse. Déconnecte les réseaux sur l'ordinateur, coupe les notifications, garde une feuille près de toi pour noter les idées qui surgissent au lieu de les suivre. Tu n'as pas besoin de plus de discipline : tu as besoin de moins de tentations à portée de main."],
  ['p',"Cette semaine, choisis une seule tâche que tu repousses. Écris son premier geste de deux minutes sur un post-it, colle-le là où tu commences ta journée, et fais-le avant d'ouvrir quoi que ce soit d'autre. Rien de plus. Demain, recommence."]
 ]};
-let RD=null,rdTimer=null,rdChromeT=null,rdScrollT=null,rdSaveT=null,rdLastY=0,rdSel='',rdSelClearedAt=0,rdPanelSel='';
+let RD=null,rdTimer=null,rdChromeT=null,rdScrollT=null,rdSaveT=null,rdLastY=0,rdSel='',rdSelClearedAt=0,rdPanelSel='',rdSelPage=0;
 function rdTheme(){const t=S.read.theme;return t==='auto'?(themeNow()==='clair'?'papier':'nuit'):t}
 function rdIsLight(){return rdTheme()!=='nuit'}
 function rdData(kind,id){
@@ -1071,8 +1071,17 @@ async function rdPdfRender(div){if(!RD||!RD.pdfDoc||div.dataset.r==='1')return;d
  try{const pg=await RD.pdfDoc.getPage(+div.dataset.p),W=RD.pdfW,v1=pg.getViewport({scale:1}),k=W/v1.width,dpr=Math.min(2,window.devicePixelRatio||1),vp=pg.getViewport({scale:k*dpr});
   let cv=div.querySelector('canvas');if(!cv){cv=document.createElement('canvas');div.appendChild(cv)}
   cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);cv.style.width=W+'px';cv.style.height=Math.round(v1.height*k)+'px';div.style.height=cv.style.height;
-  await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;pg.cleanup&&pg.cleanup()}catch(e){div.dataset.r='0'}}
-function rdPdfFree(div){div.dataset.r='0';const cv=div.querySelector('canvas');if(cv){cv.width=0;cv.height=0}}
+  await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;await rdPdfText(pg,div,k);pg.cleanup&&pg.cleanup()}catch(e){div.dataset.r='0'}}
+// Les pages PDF sont dessinees en canvas : sans cette couche de texte transparente,
+// rien n'est selectionnable et le carnet reste inatteignable.
+async function rdPdfText(pg,div,k){try{if(div.querySelector('.pdft'))return;
+ const tc=await pg.getTextContent();if(!tc||!tc.items||!tc.items.length)return;
+ if(!RD||div.dataset.r!=='1')return;
+ const vp=pg.getViewport({scale:k}),layer=document.createElement('div');layer.className='pdft';
+ div.style.setProperty('--scale-factor',k);div.appendChild(layer);
+ const task=pdfjsLib.renderTextLayer({textContentSource:tc,textContent:tc,container:layer,viewport:vp,textDivs:[]});
+ await (task&&task.promise?task.promise:task)}catch(e){}}
+function rdPdfFree(div){div.dataset.r='0';const cv=div.querySelector('canvas');if(cv){cv.width=0;cv.height=0}const tl=div.querySelector('.pdft');if(tl)tl.remove()}
 function rdPdfStop(){try{if(rdIO)rdIO.disconnect()}catch(e){}rdIO=null;try{if(RD&&RD.pdfDoc)RD.pdfDoc.destroy()}catch(e){}}
 function rdPdfPage(p){const N=RD.pdfN||RD.book.pages||1;return Math.max(1,Math.min(N,Math.round(p*(N-1))+1))}
 function rdProgress(){const sc=document.getElementById('rdScroll');if(!sc)return 0;const max=sc.scrollHeight-sc.clientHeight;return max>0?Math.min(1,Math.max(0,sc.scrollTop/max)):1}
@@ -1148,15 +1157,15 @@ function rdOnScroll(){const sc=document.getElementById('rdScroll');if(!sc||!RD)r
  rdUpdate();clearTimeout(rdSaveT);rdSaveT=setTimeout(()=>{if(RD){S.readPos[RD.key]=rdProgress();save()}},400)}
 // sélection de texte : mémorisée pour l'assistant (toucher le bouton peut l'effacer juste avant)
 document.addEventListener('selectionchange',()=>{if(!RD)return;const s=window.getSelection();const t=s?s.toString().replace(/\s+/g,' ').trim():'';const body=document.getElementById('rdBody');
- if(t&&body&&s.anchorNode&&body.contains(s.anchorNode)){rdSel=t;rdShowSelBtn(s)}else if(!t){rdSelClearedAt=Date.now();rdHideSelBtn()}});
+ if(t&&body&&s.anchorNode&&body.contains(s.anchorNode)){rdSel=t;try{const an=s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement;const pp=an&&an.closest?an.closest('.pdfp'):null;rdSelPage=pp?+pp.dataset.p:0}catch(e){rdSelPage=0}rdShowSelBtn(s)}else if(!t){rdSelClearedAt=Date.now();rdHideSelBtn()}});
 function rdShowSelBtn(s){const btn=document.getElementById('rdSelBtn'),el=document.getElementById('reader');if(!btn||!el)return;
  try{const r=s.getRangeAt(0).getBoundingClientRect();if(!r||(!r.width&&!r.height))return;const rb=el.getBoundingClientRect();
   let x=r.left+r.width/2-rb.left,y=r.top-rb.top-48;x=Math.max(72,Math.min(rb.width-72,x));if(y<12)y=r.bottom-rb.top+12;
   btn.style.left=x+'px';btn.style.top=y+'px';btn.classList.add('on')}catch(e){}}
 function rdHideSelBtn(){const btn=document.getElementById('rdSelBtn');if(btn)btn.classList.remove('on')}
 function rdKeep(t){if(!t)return;const isB=RD.kind==='b',src=isB?RD.book.title:(RD.item.site||RD.item.title||'Article');
- const ref=src+(isB?' · p. '+RD.book.page:'')+' · '+Math.round(rdProgress()*100)+' %';
- S.concepts.unshift({id:uid(),title:t.split(' ').slice(0,6).join(' ')+'…',explanation:t.length>800?t.slice(0,800)+'…':t,ref,src,kind:RD.kind,rid:RD.id,page:isB?RD.book.page:0,pos:rdProgress(),at:Date.now()});
+ const pno=rdSelPage||RD.book.page;const ref=src+(isB?' · p. '+pno:'')+' · '+Math.round(rdProgress()*100)+' %';
+ S.concepts.unshift({id:uid(),title:t.split(' ').slice(0,6).join(' ')+'…',explanation:t.length>800?t.slice(0,800)+'…':t,ref,src,kind:RD.kind,rid:RD.id,page:isB?pno:0,pos:rdProgress(),at:Date.now()});
  save();const el=document.getElementById('reader');el.classList.remove('ask');rdHideSelBtn();try{window.getSelection().removeAllRanges()}catch(e){}rdSel='';hap('success');toast('Ajouté au carnet');if(typeof renderCarnet==='function')renderCarnet()}
 function rdCurrentSel(){const s=window.getSelection();const t=s?s.toString().replace(/\s+/g,' ').trim():'';if(t)return t;return(rdSel&&Date.now()-rdSelClearedAt<1200)?rdSel:''}
 // résumé express : les phrases les plus porteuses du texte (extraction, pas d'IA)

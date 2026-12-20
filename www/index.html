@@ -3705,9 +3705,10 @@ function videoInfo(u){u=u||'';let m;
  if(/^https:\/\/[^?#]+\.(mp4|m4v|mov)([?#]|$)/i.test(u))return{src:u,file:true,thumb:''};
  return null}
 /* ---- couverture d'un lien (og:image, oEmbed TikTok) : Insta, TikTok, X, etc. ---- */
-// UA « crawler » : Insta/Facebook/Threads ne donnent leurs balises d'aperçu (og:title/description/image)
-// qu'à un robot d'aperçu de lien connu. Ailleurs on garde l'UA normale.
-function fetchUA(host){return /instagram\.com|facebook\.com|fb\.watch|fb\.me|threads\.net/i.test(host||'')
+// UA « crawler » : Insta/Facebook/Threads/TikTok ne donnent leurs balises d'aperçu
+// (og:title/description/image) qu'à un robot d'aperçu de lien connu. A une UA normale,
+// TikTok renvoie une coquille JavaScript sans aucune balise. Ailleurs on garde l'UA normale.
+function fetchUA(host){return /instagram\.com|facebook\.com|fb\.watch|fb\.me|threads\.net|tiktok\.com/i.test(host||'')
   ? 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)' : navigator.userAgent}
 async function fetchHtml(url,ua){try{const H=P.CapacitorHttp,hd={'Accept':'text/html,application/xhtml+xml,application/json','Accept-Language':'fr-FR,fr;q=0.9,en;q=0.7','User-Agent':ua||navigator.userAgent};
   if(MAC){const r=await mac('http',{url,method:'GET',headers:hd,timeout:15000});return r&&typeof r.body==='string'?r.body:''}
@@ -3742,10 +3743,13 @@ async function enrichIdea(i,force){
  if(coverBusy[i.id]||(coverTried[i.id]&&!force))return;
  coverBusy[i.id]=1;
  try{const v=videoInfo(i.url);let meta={title:'',desc:'',img:(v&&v.thumb)||''};
-  if(/tiktok\.com/i.test(host)){const t=await fetchHtml('https://www.tiktok.com/oembed?url='+encodeURIComponent(i.url));
-   if(t){try{const j=JSON.parse(t);meta.img=meta.img||j.thumbnail_url||'';meta.title=j.title||'';meta.desc=j.author_name?'@'+j.author_name:''}catch(e){}}}
   if(!meta.img||!meta.title||needText){const o=ogMeta(await fetchHtml(i.url,fetchUA(host)),i.url);
    meta.title=meta.title||o.title;meta.desc=meta.desc||o.desc;meta.img=meta.img||o.img}
+  // L'oEmbed TikTok ne renvoie plus ni thumbnail_url ni title : on ne le tente qu'en dernier recours.
+  if(!meta.img&&/tiktok\.com/i.test(host)){const t=await fetchHtml('https://www.tiktok.com/oembed?url='+encodeURIComponent(i.url));
+   if(t){try{const j=JSON.parse(t);meta.img=meta.img||j.thumbnail_url||'';meta.title=meta.title||j.title||'';meta.desc=meta.desc||(j.author_name?'@'+j.author_name:'')}catch(e){}}}
+  // TikTok ne sert aucune description : a defaut, le compte, lisible dans l'URL.
+  if(!meta.desc&&/tiktok\.com/i.test(host)){const h=(i.url||'').match(/tiktok\.com\/@([A-Za-z0-9._]{1,30})/i);if(h)meta.desc='@'+h[1]}
   if(!meta.img&&/instagram\.com/i.test(host))meta.img=igMediaUrl(i.url);
   coverTried[i.id]=1;
   if(S.ideas.indexOf(i)<0)return;
